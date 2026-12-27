@@ -1,0 +1,1100 @@
+[
+    {
+      "id": "2026-12-25-primary",
+      "date": "2026-12-26",
+      "scheduled_date": "2026-12-25",
+      "moved": true,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-01-01-primary",
+      "date": "2027-01-02",
+      "scheduled_date": "2027-01-01",
+      "moved": true,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-01-05-secondary",
+      "date": "2027-01-05",
+      "scheduled_date": "2027-01-05",
+      "moved": false,
+      "slot": "secondary",
+      "kinds": [
+        "trash"
+      ],
+      "summary": "Trash"
+    },
+    {
+      "id": "2027-01-08-primary",
+      "date": "2027-01-08",
+      "scheduled_date": "2027-01-08",
+      "moved": false,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-01-12-secondary",
+      "date": "2027-01-12",
+      "scheduled_date": "2027-01-12",
+      "moved": false,
+      "slot": "secondary",
+      "kinds": [
+        "trash"
+      ],
+      "summary": "Trash"
+    },
+    {
+      "id": "2027-01-15-primary",
+      "date": "2027-01-15",
+      "scheduled_date": "2027-01-15",
+      "moved": false,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-01-22-primary",
+      "date": "2027-01-23",
+      "scheduled_date": "2027-01-22",
+      "moved": true,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-01-26-secondary",
+      "date": "2027-01-26",
+      "scheduled_date": "2027-01-26",
+      "moved": false,
+      "slot": "secondary",
+      "kinds": [
+        "trash"
+      ],
+      "summary": "Trash"
+    },
+    {
+      "id": "2027-01-29-primary",
+      "date": "2027-01-29",
+      "scheduled_date": "2027-01-29",
+      "moved": false,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-02-02-secondary",
+      "date": "2027-02-02",
+      "scheduled_date": "2027-02-02",
+      "moved": false,
+      "slot": "secondary",
+      "kinds": [
+        "trash"
+      ],
+      "summary": "Trash"
+    },
+    {
+      "id": "2027-02-05-primary",
+      "date": "2027-02-05",
+      "scheduled_date": "2027-02-05",
+      "moved": false,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-02-09-secondary",
+      "date": "2027-02-09",
+      "scheduled_date": "2027-02-09",
+      "moved": false,
+      "slot": "secondary",
+      "kinds": [
+        "trash"
+      ],
+      "summary": "Trash"
+    },
+    {
+      "id": "2027-02-12-primary",
+      "date": "2027-02-12",
+      "scheduled_date": "2027-02-12",
+      "moved": false,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-02-19-primary",
+      "date": "2027-02-20",
+      "scheduled_date": "2027-02-19",
+      "moved": true,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-02-23-secondary",
+      "date": "2027-02-23",
+      "scheduled_date": "2027-02-23",
+      "moved": false,
+      "slot": "secondary",
+      "kinds": [
+        "trash"
+      ],
+      "summary": "Trash"
+    },
+    {
+      "id": "2027-02-26-primary",
+      "date": "2027-02-26",
+      "scheduled_date": "2027-02-26",
+      "moved": false,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-03-02-secondary",
+      "date": "2027-03-02",
+      "scheduled_date": "2027-03-02",
+      "moved": false,
+      "slot": "secondary",
+      "kinds": [
+        "trash"
+      ],
+      "summary": "Trash"
+    },
+    {
+      "id": "2027-03-05-primary",
+      "date": "2027-03-05",
+      "scheduled_date": "2027-03-05",
+      "moved": false,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-03-09-secondary",
+      "date": "2027-03-09",
+      "scheduled_date": "2027-03-09",
+      "moved": false,
+      "slot": "secondary",
+      "kinds": [
+        "trash"
+      ],
+      "summary": "Trash"
+    },
+    {
+      "id": "2027-03-12-primary",
+      "date": "2027-03-12",
+      "scheduled_date": "2027-03-12",
+      "moved": false,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-03-16-secondary",
+      "date": "2027-03-16",
+      "scheduled_date": "2027-03-16",
+      "moved": false,
+      "slot": "secondary",
+      "kinds": [
+        "trash"
+      ],
+      "summary": "Trash"
+    },
+    {
+      "id": "2027-03-19-primary",
+      "date": "2027-03-19",
+      "scheduled_date": "2027-03-19",
+      "moved": false,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-03-26-primary",
+      "date": "2027-03-27",
+      "scheduled_date": "2027-03-26",
+      "moved": true,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-03-30-secondary",
+      "date": "2027-03-30",
+      "scheduled_date": "2027-03-30",
+      "moved": false,
+      "slot": "secondary",
+      "kinds": [
+        "trash"
+      ],
+      "summary": "Trash"
+    },
+    {
+      "id": "2027-04-02-primary",
+      "date": "2027-04-02",
+      "scheduled_date": "2027-04-02",
+      "moved": false,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-04-06-secondary",
+      "date": "2027-04-06",
+      "scheduled_date": "2027-04-06",
+      "moved": false,
+      "slot": "secondary",
+      "kinds": [
+        "trash"
+      ],
+      "summary": "Trash"
+    },
+    {
+      "id": "2027-04-09-primary",
+      "date": "2027-04-09",
+      "scheduled_date": "2027-04-09",
+      "moved": false,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-04-13-secondary",
+      "date": "2027-04-13",
+      "scheduled_date": "2027-04-13",
+      "moved": false,
+      "slot": "secondary",
+      "kinds": [
+        "trash"
+      ],
+      "summary": "Trash"
+    },
+    {
+      "id": "2027-04-16-primary",
+      "date": "2027-04-16",
+      "scheduled_date": "2027-04-16",
+      "moved": false,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-04-20-secondary",
+      "date": "2027-04-20",
+      "scheduled_date": "2027-04-20",
+      "moved": false,
+      "slot": "secondary",
+      "kinds": [
+        "trash"
+      ],
+      "summary": "Trash"
+    },
+    {
+      "id": "2027-04-23-primary",
+      "date": "2027-04-23",
+      "scheduled_date": "2027-04-23",
+      "moved": false,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-04-27-secondary",
+      "date": "2027-04-27",
+      "scheduled_date": "2027-04-27",
+      "moved": false,
+      "slot": "secondary",
+      "kinds": [
+        "trash"
+      ],
+      "summary": "Trash"
+    },
+    {
+      "id": "2027-04-30-primary",
+      "date": "2027-04-30",
+      "scheduled_date": "2027-04-30",
+      "moved": false,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-05-04-secondary",
+      "date": "2027-05-04",
+      "scheduled_date": "2027-05-04",
+      "moved": false,
+      "slot": "secondary",
+      "kinds": [
+        "trash"
+      ],
+      "summary": "Trash"
+    },
+    {
+      "id": "2027-05-07-primary",
+      "date": "2027-05-07",
+      "scheduled_date": "2027-05-07",
+      "moved": false,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-05-11-secondary",
+      "date": "2027-05-11",
+      "scheduled_date": "2027-05-11",
+      "moved": false,
+      "slot": "secondary",
+      "kinds": [
+        "trash"
+      ],
+      "summary": "Trash"
+    },
+    {
+      "id": "2027-05-14-primary",
+      "date": "2027-05-14",
+      "scheduled_date": "2027-05-14",
+      "moved": false,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-05-18-secondary",
+      "date": "2027-05-18",
+      "scheduled_date": "2027-05-18",
+      "moved": false,
+      "slot": "secondary",
+      "kinds": [
+        "trash"
+      ],
+      "summary": "Trash"
+    },
+    {
+      "id": "2027-05-21-primary",
+      "date": "2027-05-21",
+      "scheduled_date": "2027-05-21",
+      "moved": false,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-05-25-secondary",
+      "date": "2027-05-25",
+      "scheduled_date": "2027-05-25",
+      "moved": false,
+      "slot": "secondary",
+      "kinds": [
+        "trash"
+      ],
+      "summary": "Trash"
+    },
+    {
+      "id": "2027-05-28-primary",
+      "date": "2027-05-28",
+      "scheduled_date": "2027-05-28",
+      "moved": false,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-06-04-primary",
+      "date": "2027-06-05",
+      "scheduled_date": "2027-06-04",
+      "moved": true,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-06-08-secondary",
+      "date": "2027-06-08",
+      "scheduled_date": "2027-06-08",
+      "moved": false,
+      "slot": "secondary",
+      "kinds": [
+        "trash"
+      ],
+      "summary": "Trash"
+    },
+    {
+      "id": "2027-06-11-primary",
+      "date": "2027-06-11",
+      "scheduled_date": "2027-06-11",
+      "moved": false,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-06-15-secondary",
+      "date": "2027-06-15",
+      "scheduled_date": "2027-06-15",
+      "moved": false,
+      "slot": "secondary",
+      "kinds": [
+        "trash"
+      ],
+      "summary": "Trash"
+    },
+    {
+      "id": "2027-06-18-primary",
+      "date": "2027-06-18",
+      "scheduled_date": "2027-06-18",
+      "moved": false,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-06-22-secondary",
+      "date": "2027-06-22",
+      "scheduled_date": "2027-06-22",
+      "moved": false,
+      "slot": "secondary",
+      "kinds": [
+        "trash"
+      ],
+      "summary": "Trash"
+    },
+    {
+      "id": "2027-06-25-primary",
+      "date": "2027-06-25",
+      "scheduled_date": "2027-06-25",
+      "moved": false,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-06-29-secondary",
+      "date": "2027-06-29",
+      "scheduled_date": "2027-06-29",
+      "moved": false,
+      "slot": "secondary",
+      "kinds": [
+        "trash"
+      ],
+      "summary": "Trash"
+    },
+    {
+      "id": "2027-07-02-primary",
+      "date": "2027-07-02",
+      "scheduled_date": "2027-07-02",
+      "moved": false,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-07-09-primary",
+      "date": "2027-07-10",
+      "scheduled_date": "2027-07-09",
+      "moved": true,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-07-13-secondary",
+      "date": "2027-07-13",
+      "scheduled_date": "2027-07-13",
+      "moved": false,
+      "slot": "secondary",
+      "kinds": [
+        "trash"
+      ],
+      "summary": "Trash"
+    },
+    {
+      "id": "2027-07-16-primary",
+      "date": "2027-07-16",
+      "scheduled_date": "2027-07-16",
+      "moved": false,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-07-20-secondary",
+      "date": "2027-07-20",
+      "scheduled_date": "2027-07-20",
+      "moved": false,
+      "slot": "secondary",
+      "kinds": [
+        "trash"
+      ],
+      "summary": "Trash"
+    },
+    {
+      "id": "2027-07-23-primary",
+      "date": "2027-07-23",
+      "scheduled_date": "2027-07-23",
+      "moved": false,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-07-27-secondary",
+      "date": "2027-07-27",
+      "scheduled_date": "2027-07-27",
+      "moved": false,
+      "slot": "secondary",
+      "kinds": [
+        "trash"
+      ],
+      "summary": "Trash"
+    },
+    {
+      "id": "2027-07-30-primary",
+      "date": "2027-07-30",
+      "scheduled_date": "2027-07-30",
+      "moved": false,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-08-03-secondary",
+      "date": "2027-08-03",
+      "scheduled_date": "2027-08-03",
+      "moved": false,
+      "slot": "secondary",
+      "kinds": [
+        "trash"
+      ],
+      "summary": "Trash"
+    },
+    {
+      "id": "2027-08-06-primary",
+      "date": "2027-08-06",
+      "scheduled_date": "2027-08-06",
+      "moved": false,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-08-10-secondary",
+      "date": "2027-08-10",
+      "scheduled_date": "2027-08-10",
+      "moved": false,
+      "slot": "secondary",
+      "kinds": [
+        "trash"
+      ],
+      "summary": "Trash"
+    },
+    {
+      "id": "2027-08-13-primary",
+      "date": "2027-08-13",
+      "scheduled_date": "2027-08-13",
+      "moved": false,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-08-17-secondary",
+      "date": "2027-08-17",
+      "scheduled_date": "2027-08-17",
+      "moved": false,
+      "slot": "secondary",
+      "kinds": [
+        "trash"
+      ],
+      "summary": "Trash"
+    },
+    {
+      "id": "2027-08-20-primary",
+      "date": "2027-08-20",
+      "scheduled_date": "2027-08-20",
+      "moved": false,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-08-24-secondary",
+      "date": "2027-08-24",
+      "scheduled_date": "2027-08-24",
+      "moved": false,
+      "slot": "secondary",
+      "kinds": [
+        "trash"
+      ],
+      "summary": "Trash"
+    },
+    {
+      "id": "2027-08-27-primary",
+      "date": "2027-08-27",
+      "scheduled_date": "2027-08-27",
+      "moved": false,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-08-31-secondary",
+      "date": "2027-08-31",
+      "scheduled_date": "2027-08-31",
+      "moved": false,
+      "slot": "secondary",
+      "kinds": [
+        "trash"
+      ],
+      "summary": "Trash"
+    },
+    {
+      "id": "2027-09-03-primary",
+      "date": "2027-09-03",
+      "scheduled_date": "2027-09-03",
+      "moved": false,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-09-10-primary",
+      "date": "2027-09-11",
+      "scheduled_date": "2027-09-10",
+      "moved": true,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-09-14-secondary",
+      "date": "2027-09-14",
+      "scheduled_date": "2027-09-14",
+      "moved": false,
+      "slot": "secondary",
+      "kinds": [
+        "trash"
+      ],
+      "summary": "Trash"
+    },
+    {
+      "id": "2027-09-17-primary",
+      "date": "2027-09-17",
+      "scheduled_date": "2027-09-17",
+      "moved": false,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-09-21-secondary",
+      "date": "2027-09-21",
+      "scheduled_date": "2027-09-21",
+      "moved": false,
+      "slot": "secondary",
+      "kinds": [
+        "trash"
+      ],
+      "summary": "Trash"
+    },
+    {
+      "id": "2027-09-24-primary",
+      "date": "2027-09-24",
+      "scheduled_date": "2027-09-24",
+      "moved": false,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-09-28-secondary",
+      "date": "2027-09-28",
+      "scheduled_date": "2027-09-28",
+      "moved": false,
+      "slot": "secondary",
+      "kinds": [
+        "trash"
+      ],
+      "summary": "Trash"
+    },
+    {
+      "id": "2027-10-01-primary",
+      "date": "2027-10-01",
+      "scheduled_date": "2027-10-01",
+      "moved": false,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-10-05-secondary",
+      "date": "2027-10-05",
+      "scheduled_date": "2027-10-05",
+      "moved": false,
+      "slot": "secondary",
+      "kinds": [
+        "trash"
+      ],
+      "summary": "Trash"
+    },
+    {
+      "id": "2027-10-08-primary",
+      "date": "2027-10-08",
+      "scheduled_date": "2027-10-08",
+      "moved": false,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-10-15-primary",
+      "date": "2027-10-16",
+      "scheduled_date": "2027-10-15",
+      "moved": true,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-10-19-secondary",
+      "date": "2027-10-19",
+      "scheduled_date": "2027-10-19",
+      "moved": false,
+      "slot": "secondary",
+      "kinds": [
+        "trash"
+      ],
+      "summary": "Trash"
+    },
+    {
+      "id": "2027-10-22-primary",
+      "date": "2027-10-22",
+      "scheduled_date": "2027-10-22",
+      "moved": false,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-10-26-secondary",
+      "date": "2027-10-26",
+      "scheduled_date": "2027-10-26",
+      "moved": false,
+      "slot": "secondary",
+      "kinds": [
+        "trash"
+      ],
+      "summary": "Trash"
+    },
+    {
+      "id": "2027-10-29-primary",
+      "date": "2027-10-29",
+      "scheduled_date": "2027-10-29",
+      "moved": false,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-11-02-secondary",
+      "date": "2027-11-02",
+      "scheduled_date": "2027-11-02",
+      "moved": false,
+      "slot": "secondary",
+      "kinds": [
+        "trash"
+      ],
+      "summary": "Trash"
+    },
+    {
+      "id": "2027-11-05-primary",
+      "date": "2027-11-05",
+      "scheduled_date": "2027-11-05",
+      "moved": false,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-11-12-primary",
+      "date": "2027-11-13",
+      "scheduled_date": "2027-11-12",
+      "moved": true,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-11-16-secondary",
+      "date": "2027-11-16",
+      "scheduled_date": "2027-11-16",
+      "moved": false,
+      "slot": "secondary",
+      "kinds": [
+        "trash"
+      ],
+      "summary": "Trash"
+    },
+    {
+      "id": "2027-11-19-primary",
+      "date": "2027-11-19",
+      "scheduled_date": "2027-11-19",
+      "moved": false,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-11-26-primary",
+      "date": "2027-11-28",
+      "scheduled_date": "2027-11-26",
+      "moved": true,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-11-30-secondary",
+      "date": "2027-11-30",
+      "scheduled_date": "2027-11-30",
+      "moved": false,
+      "slot": "secondary",
+      "kinds": [
+        "trash"
+      ],
+      "summary": "Trash"
+    },
+    {
+      "id": "2027-12-03-primary",
+      "date": "2027-12-03",
+      "scheduled_date": "2027-12-03",
+      "moved": false,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-12-07-secondary",
+      "date": "2027-12-07",
+      "scheduled_date": "2027-12-07",
+      "moved": false,
+      "slot": "secondary",
+      "kinds": [
+        "trash"
+      ],
+      "summary": "Trash"
+    },
+    {
+      "id": "2027-12-10-primary",
+      "date": "2027-12-10",
+      "scheduled_date": "2027-12-10",
+      "moved": false,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-12-14-secondary",
+      "date": "2027-12-14",
+      "scheduled_date": "2027-12-14",
+      "moved": false,
+      "slot": "secondary",
+      "kinds": [
+        "trash"
+      ],
+      "summary": "Trash"
+    },
+    {
+      "id": "2027-12-17-primary",
+      "date": "2027-12-17",
+      "scheduled_date": "2027-12-17",
+      "moved": false,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    },
+    {
+      "id": "2027-12-21-secondary",
+      "date": "2027-12-21",
+      "scheduled_date": "2027-12-21",
+      "moved": false,
+      "slot": "secondary",
+      "kinds": [
+        "trash"
+      ],
+      "summary": "Trash"
+    },
+    {
+      "id": "2027-12-24-primary",
+      "date": "2027-12-24",
+      "scheduled_date": "2027-12-24",
+      "moved": false,
+      "slot": "primary",
+      "kinds": [
+        "trash",
+        "recycling"
+      ],
+      "summary": "Trash and recycling"
+    }
+  ]

@@ -23,7 +23,7 @@ import (
 	"time"
 )
 
-// DateLayout is the format of dates in IDs, JSON and the holidays file.
+// DateLayout is the format of dates in IDs and JSON.
 const DateLayout = "2006-01-02"
 
 // Kind is a type of collection.
@@ -74,6 +74,8 @@ type Collection struct {
 	Scheduled time.Time
 	Slot      Slot
 	Kinds     []Kind
+	// Closure is the closure that affects the pickup, set by [Apply].
+	Closure *Closure
 }
 
 // Moved reports whether a holiday moved the pickup off its usual day.

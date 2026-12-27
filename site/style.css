@@ -2,7 +2,7 @@
    the page is meant to read like signage at the curb. */
 @font-face {
   font-family: "Overpass";
-  src: url("/fonts/overpass-latin-wght.woff2") format("woff2");
+  src: url("fonts/overpass-latin-wght.woff2") format("woff2");
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
@@ -134,7 +134,8 @@ p {
 }
 
 .answer {
-  font-size: clamp(3.75rem, 19vw, 8.5rem);
+  /* Sized for "Wednesday", the longest word, to fit on a phone. */
+  font-size: clamp(2.75rem, 16vw, 8.5rem);
   font-weight: 800;
   line-height: 0.92;
   letter-spacing: -0.035em;
@@ -568,8 +569,14 @@ p {
   border-top: 1px solid var(--curb);
 }
 
-.saved-list a {
+.saved-list button {
   display: flex;
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0 0.75rem;
@@ -578,13 +585,13 @@ p {
   text-decoration: none;
 }
 
-.saved-list a:hover .saved-name {
+.saved-list button:hover .saved-name {
   color: var(--bin-blue);
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
 
-.saved-list a[aria-current="page"] .saved-name {
+.saved-list button[aria-current="true"] .saved-name {
   color: var(--bin-blue);
 }
 
@@ -607,6 +614,45 @@ p {
   font-weight: 700;
   color: var(--asphalt-soft);
   margin-bottom: 0.25rem;
+}
+
+/* Closures */
+
+.closure {
+  margin-top: 1.5rem;
+  max-width: 36rem;
+  padding: 0.85rem 1rem 0.7rem;
+  color: var(--asphalt);
+  background: var(--surface);
+  border: 1px solid var(--curb);
+  border-left: 0.35rem solid var(--lamp);
+  border-radius: 0.3rem;
+}
+
+.closure-text {
+  font-weight: 700;
+}
+
+.closure a {
+  color: var(--bin-blue);
+}
+
+.checked {
+  margin-top: 1.25rem;
+  font-size: 0.9375rem;
+  color: var(--asphalt-soft);
+}
+
+.hero.is-night .checked {
+  color: var(--night-text);
+}
+
+.checked.is-unknown {
+  font-weight: 700;
+}
+
+.pickup.is-suspended .bins {
+  text-decoration: line-through;
 }
 
 .warnings {

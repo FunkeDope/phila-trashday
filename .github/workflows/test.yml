@@ -23,24 +23,13 @@ jobs:
       - name: Test
         run: go test -race -cover ./...
 
-  docker:
-    name: Docker
+  node:
+    name: Node
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Build image
-        run: docker build --build-arg VERSION=ci -t phila-trashday:ci .
-      - name: Check the container serves the page and its healthcheck passes
-        run: |
-          docker run -d --name trashday -p 8080:8080 phila-trashday:ci
-          for _ in $(seq 1 30); do
-            if curl -sf http://localhost:8080/healthz; then
-              break
-            fi
-            sleep 1
-          done
-          curl -sf http://localhost:8080/ | grep -q "trash night"
-          docker exec trashday /phila-trashday healthcheck
-      - name: Logs
-        if: always()
-        run: docker logs trashday || true
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Test
+        run: npm test

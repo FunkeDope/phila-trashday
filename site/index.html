@@ -3,18 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://phl.carto.com https://api.phila.gov; img-src 'self' data:; base-uri 'none'; form-action 'self'">
+  <meta name="referrer" content="no-referrer">
   <title>Trash night</title>
   <meta name="description" content="When to put out trash and recycling in Philadelphia, and a calendar feed of every pickup.">
   <meta name="theme-color" content="#eef0f1" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#161b20" media="(prefers-color-scheme: dark)">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="/fonts/overpass-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css">
-  <script type="module" src="/app.js"></script>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/overpass-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
 </head>
 <body>
   <header class="masthead">
-    <a class="wordmark" href="/">Trash night</a>
+    <a class="wordmark" href="./">Trash night</a>
     <div class="place" id="place" hidden>
       <span class="place-address" id="place-address"></span>
       <button type="button" class="text-button" id="change">Change</button>
@@ -38,6 +40,11 @@
             <button type="submit" class="button" id="show">Show schedule</button>
           </form>
           <p class="error" id="search-error" role="alert" hidden></p>
+          <div class="picks" id="choices" role="group" aria-labelledby="choices-heading" hidden>
+            <h2 class="picks-heading" id="choices-heading">Which address?</h2>
+            <ul class="saved-list" id="choices-list"></ul>
+            <p class="note" id="choices-more" hidden>There are more matches. Add the rest of the address to narrow them down.</p>
+          </div>
           <nav class="picks" id="picks" aria-labelledby="picks-heading" hidden>
             <h2 class="picks-heading" id="picks-heading">Saved addresses</h2>
             <ul class="saved-list" id="picks-list"></ul>
@@ -48,6 +55,11 @@
           <h1 class="answer" id="answer"></h1>
           <p class="instruction" id="instruction"></p>
           <p class="when" id="when"></p>
+          <div class="closure" id="closure" hidden>
+            <p class="closure-text" id="closure-text"></p>
+            <p id="closure-source">City notice: <span id="closure-title"></span> <a id="closure-link" href="#" rel="noopener noreferrer">Read the notice</a></p>
+          </div>
+          <p class="checked" id="checked"></p>
         </div>
       </div>
     </section>
@@ -61,7 +73,7 @@
 
       <section class="block" id="holidays-block" aria-labelledby="holidays-heading" hidden>
         <h2 id="holidays-heading">Holidays</h2>
-        <p class="note">A weekday holiday moves that week&rsquo;s pickup a day later and skips the week&rsquo;s second trash pickup.</p>
+        <p class="note">A weekday holiday moves pickups on or after it that week a day later. Any holiday from Monday to Saturday skips the week&rsquo;s second trash pickup.</p>
         <ul class="holidays" id="holidays"></ul>
       </section>
 
@@ -88,11 +100,11 @@
           <a class="button" id="subscribe" href="#">Add to Calendar</a>
           <a class="text-link" id="json-link" href="#">Schedule as JSON</a>
         </p>
-        <p class="note" id="feed-note"></p>
+        <p class="note">To change the reminder later, subscribe again with the new link. Calendars update on their own schedule, so check here for closures. On a Mac, uncheck Remove Alerts when Calendar asks.</p>
 
-        <div class="save" id="save" hidden>
+        <div class="save" id="save">
           <form class="save-new" id="save-new">
-            <p class="note">Save this address to give it a link of its own. The link keeps working if you rename it or change the address.</p>
+            <p class="note">Save this address in this browser. The first one you save is the one the page opens to.</p>
             <div class="feed">
               <label class="visually-hidden" for="save-label">Label</label>
               <input id="save-label" type="text" maxlength="40" placeholder="Label, like Home" autocomplete="off">
@@ -110,7 +122,7 @@
                   <button type="button" class="text-button" id="remove-saved">Remove</button>
                 </p>
               </div>
-              <div id="saved-block" hidden>
+              <div>
                 <h3 id="saved-heading">Saved addresses</h3>
                 <ul class="saved-list" id="saved-list"></ul>
               </div>
@@ -124,7 +136,7 @@
   </main>
 
   <footer class="footer">
-    <p>Pickup days come from the City of Philadelphia&rsquo;s address records. This site isn&rsquo;t run by the City.</p>
+    <p>Pickup days come from the City of Philadelphia&rsquo;s address records, and closures from its Office of Emergency Management. This site isn&rsquo;t run by the City.</p>
   </footer>
 </body>
 </html>

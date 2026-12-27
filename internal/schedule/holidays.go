@@ -1,41 +1,13 @@
 package schedule
 
 import (
-	"bufio"
-	"fmt"
-	"io"
 	"slices"
-	"strings"
 	"time"
 )
 
 // Holidays maps each day the city observes as a holiday, as returned by
 // [Day], to its name.
 type Holidays map[time.Time]string
-
-// ParseHolidays reads a holidays file: one holiday per line, as a
-// YYYY-MM-DD date optionally followed by its name. Blank lines and anything
-// after a # are ignored.
-func ParseHolidays(r io.Reader) (Holidays, error) {
-	holidays := Holidays{}
-	scanner := bufio.NewScanner(r)
-	for n := 1; scanner.Scan(); n++ {
-		line, _, _ := strings.Cut(scanner.Text(), "#")
-		fields := strings.Fields(line)
-		if len(fields) == 0 {
-			continue
-		}
-		d, err := time.Parse(DateLayout, fields[0])
-		if err != nil {
-			return nil, fmt.Errorf("line %d: %q isn't a YYYY-MM-DD date", n, fields[0])
-		}
-		holidays[d] = strings.Join(fields[1:], " ")
-	}
-	if err := scanner.Err(); err != nil {
-		return nil, fmt.Errorf("read holidays: %w", err)
-	}
-	return holidays, nil
-}
 
 // observed reports whether d is a holiday that affects collections.
 func (h Holidays) observed(d time.Time) bool {
@@ -91,11 +63,11 @@ type Holiday struct {
 }
 
 // Between returns the holidays from from to to, inclusive, in date order.
-// Weekend holidays are left out, since they don't move pickups.
+// Sunday holidays are left out, since they don't affect pickups.
 func (h Holidays) Between(from, to time.Time) []Holiday {
 	var out []Holiday
 	for d, name := range h {
-		if !h.observed(d) || d.Before(from) || d.After(to) {
+		if d.Weekday() == time.Sunday || d.Before(from) || d.After(to) {
 			continue
 		}
 		out = append(out, Holiday{Date: d, Name: name})

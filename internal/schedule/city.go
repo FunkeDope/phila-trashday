@@ -13,7 +13,7 @@ import "time"
 //
 // A holiday on a Sunday is observed the next day, as phila.gov's holidays
 // page says. One on a Saturday stays on Saturday, the way the city listed
-// Independence Day in 2026, so it doesn't move any pickups.
+// Independence Day in 2026, so it doesn't move primary pickups.
 func CityHolidays(year int) Holidays {
 	h := Holidays{}
 	fixed := func(month time.Month, day int, name string) {

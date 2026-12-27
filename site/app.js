@@ -1,12 +1,12 @@
-// Finds an address's schedule, shows when to put the bins out, and builds
-// the calendar feed link. Addresses can be saved on the server, each with
-// its own /a/{id} link. The address being viewed is kept in this browser's
-// localStorage; the default saved address is the fallback for every
-// browser.
+// Finds an address's schedule, shows when to put the bins out, and links its
+// calendar feed. The city's records give an address's pickup days; the
+// schedule for those days, and any closures, are files on this site.
 
-const ADDRESS_KEY = 'phila-trashday.address';
-const ALARM_KEY = 'phila-trashday.alarm';
-// DEFAULT_ALARM matches the server's default reminder.
+import { displayAddress, normalizeAddress, searchPrefixes } from './address.js';
+import { lookup } from './ais.js';
+import { Store } from './saved.js';
+import { checkedNote, closureNotice, setOutTime, today } from './status.js';
+
 const DEFAULT_ALARM = '20:00';
 const CARTO_URL = 'https://phl.carto.com/api/v2/sql';
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -14,43 +14,35 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 // How far ahead the list goes before "Show the rest of the year".
 const UPCOMING_DAYS = 42;
 
+// How many addresses to offer when one could mean several.
+const MAX_CHOICES = 10;
+
 // How long "Remove" waits for its confirming second click.
 const CONFIRM_MS = 4000;
 
-// A saved address's page: /a/ and its ID.
-const SAVED_PATH = /^\/a\/([0-9a-f-]{36})$/i;
-
 const $ = (id) => document.getElementById(id);
 
+// siteURL returns the address of one of the site's files, wherever the site
+// is hosted.
+const siteURL = (path) => new URL(path, document.baseURI);
+
+function storage() {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+const store = new Store(storage());
+
 const state = {
-  // data is the last /schedule.json response.
+  // data is the schedule being shown, with its address and days.
   data: null,
-  // saved is the last /api/addresses response.
-  saved: { addresses: [], saving: false },
+  // closures is closures.json, or null if it couldn't be read.
+  closures: null,
   showAll: false,
 };
-
-// Storage can throw in private windows or with site data blocked, and the
-// page works without it.
-function load(key) {
-  try {
-    return localStorage.getItem(key) || '';
-  } catch {
-    return '';
-  }
-}
-
-function save(key, value) {
-  try {
-    if (value) {
-      localStorage.setItem(key, value);
-    } else {
-      localStorage.removeItem(key);
-    }
-  } catch {
-    // Not remembered, which is fine.
-  }
-}
 
 // IS_APPLE picks the copy shortcut to suggest if copying fails.
 const IS_APPLE = /Mac|iPhone|iPad/.test(navigator.platform);
@@ -86,78 +78,6 @@ async function copyField(field) {
 
 // Addresses
 
-const STREET_TYPES = {
-  street: 'ST', avenue: 'AVE', boulevard: 'BLVD', drive: 'DR', road: 'RD',
-  lane: 'LN', court: 'CT', place: 'PL', circle: 'CIR', terrace: 'TER',
-  parkway: 'PKWY', square: 'SQ', trail: 'TRL',
-};
-
-const DIRECTIONS = {
-  north: 'N', south: 'S', east: 'E', west: 'W',
-  northeast: 'NE', northwest: 'NW', southeast: 'SE', southwest: 'SW',
-};
-
-// normalizeAddress writes an address the way the city's records do, so
-// "1830 Fitzwater Street" finds "1830 FITZWATER ST". Adapted from opa-ai.
-export function normalizeAddress(input) {
-  return input
-    .trim()
-    .replaceAll('.', '')
-    .split(/\s+/)
-    .map((word, i) => {
-      const lower = word.toLowerCase();
-      if (DIRECTIONS[lower]) {
-        return DIRECTIONS[lower];
-      }
-      if (STREET_TYPES[lower] && i > 0) {
-        return STREET_TYPES[lower];
-      }
-      const ordinal = /^(\d+)(st|nd|rd|th)$/i.exec(word);
-      if (ordinal && i > 0) {
-        return ordinal[1] + ordinal[2].toUpperCase();
-      }
-      return word.toUpperCase();
-    })
-    .join(' ');
-}
-
-// displayAddress turns "2714 S MARVINE ST" into "2714 S Marvine St".
-export function displayAddress(address) {
-  return address
-    .split(' ')
-    .map((word) => {
-      if (/^(N|S|E|W|NE|NW|SE|SW)$/.test(word)) {
-        return word;
-      }
-      if (/^\d+(ST|ND|RD|TH)$/.test(word)) {
-        return word.toLowerCase();
-      }
-      return word.charAt(0) + word.slice(1).toLowerCase();
-    })
-    .join(' ');
-}
-
-// searchPrefixes turns an address still being typed into the prefixes to
-// look for. When the last word could be the start of a street type, like
-// "str" or "aven", the abbreviated form is tried too, since the records say
-// ST and AVE and would never match STR. The literal form stays, because
-// "1830 S STR" could just as well be the start of STRAWBERRY.
-export function searchPrefixes(query) {
-  const words = query.trim().split(/\s+/);
-  const prefixes = [normalizeAddress(words.join(' '))];
-  const last = words.at(-1).toLowerCase();
-  if (words.length > 2 && last.length >= 3) {
-    const type = Object.keys(STREET_TYPES).find((t) => t.startsWith(last));
-    if (type) {
-      const abbreviated = normalizeAddress([...words.slice(0, -1), STREET_TYPES[type]].join(' '));
-      if (abbreviated !== prefixes[0]) {
-        prefixes.push(abbreviated);
-      }
-    }
-  }
-  return prefixes.map((p) => p.replace(/[^A-Z0-9 ,'#/&-]/g, '')).filter((p) => p.length >= 3);
-}
-
 let suggestSeq = 0;
 
 // suggest asks the city's property records for addresses starting with
@@ -182,17 +102,12 @@ async function suggest(query) {
   }
 }
 
-// Dates. The server sends calendar dates as YYYY-MM-DD; they're read as
-// local midnight so comparisons match the visitor's today.
+// Dates. Schedules have calendar dates as YYYY-MM-DD; they're read as local
+// midnight, like today's.
 
 function parseDate(s) {
   const [y, m, d] = s.split('-').map(Number);
   return new Date(y, m - 1, d);
-}
-
-function today() {
-  const now = new Date();
-  return new Date(now.getFullYear(), now.getMonth(), now.getDate());
 }
 
 function daysFrom(from, to) {
@@ -201,11 +116,6 @@ function daysFrom(from, to) {
 
 function addDays(date, n) {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() + n);
-}
-
-function iso(date) {
-  const p = (n) => String(n).padStart(2, '0');
-  return `${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())}`;
 }
 
 const fmt = (options) => new Intl.DateTimeFormat('en-US', options);
@@ -240,32 +150,12 @@ function holidayFor(collection, holidays) {
   return match ? match.name : '';
 }
 
-// skippedPickups lists the second trash pickups that holidays cancel, so
-// the list can say there's none that week instead of leaving a gap.
-function skippedPickups(data, from) {
-  if (!data.secondary_day) {
-    return [];
-  }
-  const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-  const offset = (weekdays.indexOf(data.secondary_day) + 6) % 7;
-  const taken = new Set(data.collections.map((c) => c.date));
-  const skipped = new Map();
-  for (const h of data.holidays) {
-    const holiday = parseDate(h.date);
-    const monday = addDays(holiday, -((holiday.getDay() + 6) % 7));
-    const date = addDays(monday, offset);
-    if (date >= from && !taken.has(iso(date)) && !skipped.has(iso(date))) {
-      skipped.set(iso(date), { date: iso(date), skipped: true, holiday: h.name });
-    }
-  }
-  return [...skipped.values()];
-}
-
 function renderHero(data) {
   const now = today();
   const next = data.collections.find((c) => parseDate(c.date) >= now);
   const hero = $('hero');
   hero.classList.remove('is-night');
+  renderClosure(next);
 
   if (!next) {
     $('answer').textContent = 'No pickups found.';
@@ -280,7 +170,17 @@ function renderHero(data) {
   let moved = '';
   if (next.moved) {
     const name = holidayFor(next, data.holidays);
-    moved = ` It's a day later than usual${name ? ` because of ${name}` : ''}.`;
+    const later = daysFrom(parseDate(next.scheduled_date), date);
+    const amount = later === 1 ? 'a day' : `${later} days`;
+    const cause = name && next.status !== 'rescheduled' ? ` because of ${name}` : '';
+    moved = ` It's ${amount} later than usual${cause}.`;
+  }
+
+  if (next.status === 'suspended') {
+    $('answer').textContent = 'Suspended.';
+    $('instruction').textContent = `No ${next.kinds.join(' or ')} pickup.`;
+    $('when').textContent = `Pickup was due ${days === 0 ? 'today' : longDate.format(date)}.${moved}`;
+    return;
   }
 
   if (days === 0) {
@@ -298,11 +198,30 @@ function renderHero(data) {
     const label = `${weekdayName.format(night)} night`;
     $('answer').textContent = days > 7 ? `${label}, ${monthDay.format(night)}.` : `${label}.`;
   }
-  $('instruction').textContent = `Put out ${bins} after 7 PM.`;
+  $('instruction').textContent = `Put out ${bins} after ${setOutTime(addDays(date, -1))}.`;
   const whenText = days === 1
     ? `Pickup is tomorrow, ${longDate.format(date)}.`
     : `Pickup is ${longDate.format(date)}, in ${days} days.`;
   $('when').textContent = whenText + moved;
+}
+
+// renderClosure shows the notice about the next pickup's closure, and how
+// current the closures are.
+function renderClosure(next) {
+  const notice = closureNotice(next, state.closures);
+  $('closure').hidden = !notice;
+  if (notice) {
+    $('closure-text').textContent = notice.text;
+    $('closure-source').hidden = !notice.title;
+    $('closure-title').textContent = notice.title;
+    $('closure-link').hidden = !notice.url;
+    if (notice.url) {
+      $('closure-link').href = notice.url;
+    }
+  }
+  const checked = checkedNote(state.closures, Date.now());
+  $('checked').textContent = checked.text;
+  $('checked').classList.toggle('is-unknown', !checked.known);
 }
 
 function pickupRow(item, data, isNext, nextIsTomorrow) {
@@ -339,20 +258,29 @@ function pickupRow(item, data, isNext, nextIsTomorrow) {
         bins.append(bin);
       }
     }
+    const notice = closureNotice(item, state.closures);
+    if (item.status === 'suspended') {
+      li.classList.add('is-suspended');
+    }
     if (isNext) {
       li.classList.add('is-next');
-      if (nextIsTomorrow) {
+      if (nextIsTomorrow && item.status !== 'suspended') {
         const tag = document.createElement('span');
         tag.className = 'pickup-tag';
         tag.textContent = 'Put out tonight';
         bins.append(tag);
       }
     }
+    const notes = [];
     if (item.moved) {
-      const name = holidayFor(item, data.holidays);
+      const name = item.status === 'rescheduled' ? '' : holidayFor(item, data.holidays);
       const from = weekdayName.format(parseDate(item.scheduled_date));
-      note.textContent = `Moved from ${from}${name ? ` for ${name}` : ''}.`;
+      notes.push(`Moved from ${from}${name ? ` for ${name}` : ''}.`);
     }
+    if (notice && item.status !== 'rescheduled') {
+      notes.push(notice.text);
+    }
+    note.textContent = notes.join(' ');
   }
 
   body.append(bins);
@@ -367,7 +295,7 @@ function renderUpcoming(data) {
   const now = today();
   const items = [
     ...data.collections.filter((c) => parseDate(c.date) >= now),
-    ...skippedPickups(data, now),
+    ...data.skipped.filter((s) => parseDate(s.date) >= now).map((s) => ({ ...s, skipped: true })),
   ].sort((a, b) => a.date.localeCompare(b.date));
 
   const cutoff = addDays(now, UPCOMING_DAYS);
@@ -414,70 +342,17 @@ function renderHolidays(data) {
 
 // The calendar feed
 
-// feedURL is a saved address's own link, which keeps working if it's
-// renamed or its address changes, or else the link by address.
-function feedURL(data, file) {
-  if (data.saved) {
-    return new URL(`/a/${data.saved.id}/${file}`, window.location.origin);
-  }
-  const url = new URL(`/${file}`, window.location.origin);
-  url.searchParams.set('address', data.address);
-  return url;
-}
-
-// savedEntry is the saved address data is for, from the saved list.
-function savedEntry(data) {
-  return data.saved ? state.saved.addresses.find((a) => a.id === data.saved.id) : undefined;
-}
-
-// showAlarm selects alarm in the reminder picker, adding it if it's a time
-// the picker doesn't list, like one set through the API.
-function showAlarm(alarm) {
-  const picker = $('alarm');
-  if (![...picker.options].some((o) => o.value === alarm)) {
-    const [h, m] = alarm.split(':').map(Number);
-    const option = document.createElement('option');
-    option.value = alarm;
-    option.textContent = `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
-    picker.append(option);
-  }
-  picker.value = alarm;
-}
-
-// feedNote says where the feed link works.
-function feedNote(isPublic, isSaved) {
-  if (isPublic) {
-    return 'This link works from anywhere. On a Mac, uncheck Remove Alerts when Calendar asks.';
-  }
-  if (state.saved.public_url) {
-    return 'This link only works on your network. Save it to get a public one.';
-  }
-  return 'This link only works on your network.';
-}
-
 function renderFeed(data) {
-  // A saved address's public link, when there is one, works for calendar
-  // services as well as on the network, so it's the one to subscribe to.
-  // Its reminder is saved with it rather than put in the link, so changing
-  // it reaches calendars that already subscribe.
-  const saved = savedEntry(data);
-  const publicFeed = saved ? saved.public_feed : '';
-  const ics = publicFeed ? new URL(publicFeed) : feedURL(data, 'schedule.ics');
-  if (saved) {
-    showAlarm(saved.alarm);
-  } else {
-    const remembered = load(ALARM_KEY);
-    showAlarm(/^(\d{2}:\d{2}|off)$/.test(remembered) ? remembered : DEFAULT_ALARM);
-    ics.searchParams.set('alarm', $('alarm').value);
-  }
-  // A colon is fine in a query string, and 20:00 reads better than 20%3A00.
-  const link = ics.toString().replace('%3A', ':');
+  const remembered = store.alarm;
+  const picker = $('alarm');
+  picker.value = [...picker.options].some((o) => o.value === remembered) ? remembered : DEFAULT_ALARM;
+  const link = siteURL(`calendars/${data.days}/${picker.value.replace(':', '')}.ics`).toString();
   $('feed-url').value = link;
   $('subscribe').href = link.replace(/^https?:/, 'webcal:');
-  $('json-link').href = feedURL(data, 'schedule.json').toString();
-  $('feed-note').textContent = feedNote(Boolean(publicFeed), Boolean(saved));
-  renderSave(data);
+  $('json-link').href = siteURL(`schedules/${data.days}.json`).toString();
 }
+
+// Saved addresses
 
 let removeTimer = 0;
 
@@ -488,67 +363,71 @@ function resetRemove() {
 }
 
 function renderSave(data) {
-  $('save').hidden = !state.saved.saving;
-  $('save-error').hidden = true;
+  const saved = store.saved.find((a) => a.address === data.address);
   resetRemove();
-  $('save-new').hidden = Boolean(data.saved);
-  $('save-existing').hidden = !data.saved;
-  $('save-status').hidden = !data.saved;
-  if (!data.saved) {
+  $('save-error').hidden = true;
+  $('save-new').hidden = Boolean(saved);
+  $('save-existing').hidden = !saved;
+  $('save-status').hidden = !saved;
+  if (!saved) {
     return;
   }
-  const name = data.saved.label || displayAddress(data.address);
-  $('save-status').textContent = data.saved.default
-    ? `${name} is the default address.`
-    : `Saved as ${name}.`;
-  $('make-default').hidden = data.saved.default;
+  const name = saved.label || displayAddress(saved.address);
+  $('save-status').textContent = saved.default ? `${name} is the default address.` : `Saved as ${name}.`;
+  $('make-default').hidden = saved.default;
 }
 
-// renderSavedList fills a list of saved addresses with links to their
-// pages, marking the one being viewed.
+// renderSavedList fills a list with the saved addresses, marking the one
+// being viewed.
 function renderSavedList(list, current) {
-  list.replaceChildren(...state.saved.addresses.map((a) => {
-    const li = document.createElement('li');
-    const link = document.createElement('a');
-    link.href = `/a/${a.id}`;
-    if (a.id === current) {
-      link.setAttribute('aria-current', 'page');
-    }
-    const name = document.createElement('span');
-    name.className = 'saved-name';
-    name.textContent = a.label || displayAddress(a.address);
-    link.append(name);
-    if (a.label) {
-      const address = document.createElement('span');
-      address.className = 'saved-address';
-      address.textContent = displayAddress(a.address);
-      link.append(address);
+  list.replaceChildren(...store.saved.map((a) => {
+    const button = addressButton(a.address, a.label);
+    if (a.address === current) {
+      button.setAttribute('aria-current', 'true');
     }
     if (a.default) {
       const tag = document.createElement('span');
       tag.className = 'saved-default';
       tag.textContent = 'Default';
-      link.append(tag);
+      button.append(tag);
     }
-    li.append(link);
+    button.addEventListener('click', () => showAddress(a.address));
+    const li = document.createElement('li');
+    li.append(button);
     return li;
   }));
 }
 
+function addressButton(address, label) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  const name = document.createElement('span');
+  name.className = 'saved-name';
+  name.textContent = label || displayAddress(address);
+  button.append(name);
+  if (label) {
+    const full = document.createElement('span');
+    full.className = 'saved-address';
+    full.textContent = displayAddress(address);
+    button.append(full);
+  }
+  return button;
+}
+
 function renderSaved() {
-  const current = state.data && state.data.saved ? state.data.saved.id : '';
-  const any = state.saved.addresses.length > 0;
-  $('manage').hidden = !state.saved.saving;
-  $('saved-block').hidden = !any;
+  const any = store.saved.length > 0;
+  $('manage').hidden = !any;
   $('picks').hidden = !any;
-  renderSavedList($('saved-list'), current);
+  renderSavedList($('saved-list'), state.data?.address);
   renderSavedList($('picks-list'), '');
 }
 
-function renderWarnings(data) {
-  const warnings = $('warnings');
-  warnings.hidden = data.warnings.length === 0;
-  warnings.textContent = data.warnings.map((w) => capitalize(w) + '.').join(' ');
+// changeSaved shows the result of a change to the saved addresses.
+function changeSaved(kept) {
+  renderSave(state.data);
+  renderSaved();
+  $('save-error').hidden = kept;
+  $('save-error').textContent = kept ? '' : 'This browser didn\'t save that. Check that it allows site data.';
 }
 
 function render() {
@@ -562,15 +441,11 @@ function render() {
   renderUpcoming(data);
   renderHolidays(data);
   renderFeed(data);
+  renderSave(data);
   renderSaved();
-  renderWarnings(data);
+  $('warnings').hidden = !data.warning;
+  $('warnings').textContent = data.warning;
   document.title = `Trash night: ${displayAddress(data.address)}`;
-  // A saved address shows its own link in the address bar, so it can be
-  // bookmarked or shared.
-  const path = data.saved ? `/a/${data.saved.id}` : '/';
-  if (window.location.pathname !== path) {
-    history.replaceState(null, '', path);
-  }
 }
 
 // Views
@@ -583,68 +458,83 @@ function showSearch(message) {
   $('place').hidden = true;
   $('search-error').hidden = !message;
   $('search-error').textContent = message || '';
+  $('choices').hidden = true;
   document.title = 'Trash night';
-  if (window.location.pathname !== '/') {
-    history.replaceState(null, '', '/');
-  }
   renderSaved();
   $('address').focus();
 }
 
-async function errorMessage(res) {
-  try {
-    const body = await res.json();
-    return capitalize(body.error) + '.';
-  } catch {
-    return `The server answered ${res.status}. Try again in a few minutes.`;
-  }
+// showChoices asks which of several addresses was meant.
+function showChoices(properties) {
+  showSearch('');
+  $('choices').hidden = false;
+  $('choices-more').hidden = properties.length <= MAX_CHOICES;
+  $('choices-list').replaceChildren(...properties.slice(0, MAX_CHOICES).map((p) => {
+    const button = addressButton(p.address, '');
+    button.addEventListener('click', () => showProperty(p, ''));
+    const li = document.createElement('li');
+    li.append(button);
+    return li;
+  }));
 }
 
 async function showAddress(address) {
   $('show').disabled = true;
   try {
-    const res = await fetch(`/schedule.json?address=${encodeURIComponent(address)}`);
-    if (!res.ok) {
-      showSearch(await errorMessage(res));
+    let properties;
+    try {
+      properties = await lookup(address);
+    } catch {
+      const last = store.recall(address);
+      if (!last) {
+        showSearch('The city\'s address records didn\'t answer. Try again in a few minutes.');
+        return;
+      }
+      const when = monthDay.format(new Date(last.at));
+      await showProperty(last, `The city's address records didn't answer, so these pickup days are from ${when}.`);
       return;
     }
-    state.data = await res.json();
-    state.showAll = false;
-    save(ADDRESS_KEY, state.data.address);
-    render();
-  } catch {
-    showSearch('This server didn\'t answer. Check that it\'s running and try again.');
+    if (properties.length === 0) {
+      showSearch(`The city has no property at ${displayAddress(address)}. Write it like 1830 Fitzwater St.`);
+    } else if (properties.length > 1) {
+      showChoices(properties);
+    } else {
+      await showProperty(properties[0], '');
+    }
   } finally {
     $('show').disabled = false;
   }
 }
 
-async function loadSaved() {
-  try {
-    const res = await fetch('/api/addresses');
-    if (res.ok) {
-      state.saved = await res.json();
-    }
-  } catch {
-    // Nothing saved, which the page handles.
+async function getJSON(path) {
+  const res = await fetch(siteURL(path), { cache: 'no-cache' });
+  if (!res.ok) {
+    throw new Error(`${path} answered ${res.status}`);
   }
+  return res.json();
 }
 
-// changeSaved sends a change to the saved addresses, then reloads them and
-// the schedule, whose saved details may have changed.
-async function changeSaved(method, path, body) {
-  const res = await fetch(path, {
-    method,
-    headers: body ? { 'Content-Type': 'application/json' } : {},
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  if (!res.ok) {
-    $('save-error').textContent = await errorMessage(res);
-    $('save-error').hidden = false;
+// showProperty shows the schedule for a property's days. warning is set when
+// they're from an older lookup.
+async function showProperty(property, warning) {
+  const { address, days } = property;
+  if (!days) {
+    showSearch(`The city lists no collection day for ${displayAddress(address)}.`);
     return;
   }
-  await loadSaved();
-  await showAddress(state.data.address);
+  const [schedule, closures] = await Promise.allSettled([getJSON(`schedules/${days}.json`), getJSON('data/closures.json')]);
+  if (schedule.status === 'rejected') {
+    showSearch('The schedule didn\'t load. Check your connection and try again.');
+    return;
+  }
+  if (!warning) {
+    store.remember({ address, days }, Date.now());
+  }
+  store.current = address;
+  state.data = { ...schedule.value, address, days, warning };
+  state.closures = closures.status === 'fulfilled' ? closures.value : null;
+  state.showAll = false;
+  render();
 }
 
 // The address search box: a combobox over the city's records.
@@ -704,6 +594,7 @@ function wireSearch() {
   input.addEventListener('input', () => {
     clearTimeout(timer);
     $('search-error').hidden = true;
+    $('choices').hidden = true;
     const query = input.value;
     timer = setTimeout(async () => {
       const seq = ++suggestSeq;
@@ -757,17 +648,8 @@ function wireDetails() {
     renderUpcoming(state.data);
   });
 
-  $('alarm').addEventListener('change', async () => {
-    if (state.data.saved) {
-      await changeSaved('PATCH', `/api/addresses/${state.data.saved.id}`, { alarm: $('alarm').value });
-      // changeSaved re-renders, so flash after it settles.
-      const note = $('feed-note');
-      const restored = note.textContent;
-      note.textContent = 'Reminder saved.';
-      setTimeout(() => { note.textContent = restored; }, 1500);
-      return;
-    }
-    save(ALARM_KEY, $('alarm').value);
+  $('alarm').addEventListener('change', () => {
+    store.alarm = $('alarm').value;
     renderFeed(state.data);
   });
 
@@ -782,47 +664,27 @@ function wireDetails() {
 
   $('save-new').addEventListener('submit', (e) => {
     e.preventDefault();
-    changeSaved('POST', '/api/addresses', {
-      address: state.data.address,
-      label: $('save-label').value,
-      alarm: $('alarm').value,
-    });
+    changeSaved(store.add(state.data.address, $('save-label').value));
     $('save-label').value = '';
   });
   $('make-default').addEventListener('click', () => {
-    changeSaved('PATCH', `/api/addresses/${state.data.saved.id}`, { default: true });
+    changeSaved(store.makeDefault(state.data.address));
   });
-  // Removing breaks every calendar subscribed to the address's link, so it
-  // takes a second click.
+  // Removing takes a second click.
   $('remove-saved').addEventListener('click', () => {
     if (!removeTimer) {
-      $('remove-saved').textContent = 'Its links will stop working. Click again to remove';
+      $('remove-saved').textContent = 'Click again to remove';
       removeTimer = setTimeout(resetRemove, CONFIRM_MS);
       return;
     }
-    resetRemove();
-    changeSaved('DELETE', `/api/addresses/${state.data.saved.id}`);
+    changeSaved(store.remove(state.data.address));
   });
 }
 
 async function start() {
   wireSearch();
   wireDetails();
-  await loadSaved();
-
-  const match = SAVED_PATH.exec(window.location.pathname);
-  if (match) {
-    const saved = state.saved.addresses.find((a) => a.id === match[1].toLowerCase());
-    if (saved) {
-      await showAddress(saved.address);
-    } else {
-      showSearch('That saved address has been removed. Search for it again, or pick another one.');
-    }
-    return;
-  }
-
-  const fallback = state.saved.addresses.find((a) => a.default);
-  const address = load(ADDRESS_KEY) || (fallback ? fallback.address : '');
+  const address = store.current || store.saved.find((a) => a.default)?.address;
   if (address) {
     await showAddress(address);
   } else {

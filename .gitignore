@@ -10,5 +10,4 @@ __pycache__/
 .venv/
 
 # Local builds
-/phila-trashday
-holidays.txt
+/closures.json
