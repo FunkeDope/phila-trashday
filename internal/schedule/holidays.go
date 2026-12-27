@@ -55,6 +55,20 @@ func (h Holidays) weekdaysIn(week time.Time) []time.Time {
 	return days
 }
 
+// cancelsSecondary returns the first holiday from Monday to Saturday of the
+// week starting on the Monday week, which cancels its secondary pickup. A
+// Saturday holiday counts: the city had no second pickups in the week of
+// Saturday, July 4, 2026, while primary pickups stayed on their usual days.
+func (h Holidays) cancelsSecondary(week time.Time) (time.Time, bool) {
+	for i := range 6 {
+		d := week.AddDate(0, 0, i)
+		if _, ok := h[d]; ok {
+			return d, true
+		}
+	}
+	return time.Time{}, false
+}
+
 // shift moves a primary pickup on d a day later for each of the week's
 // observed holidays on or before d, then past any holiday it lands on.
 func (h Holidays) shift(d time.Time, observed []time.Time) time.Time {

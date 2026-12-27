@@ -126,9 +126,29 @@ func TestBuild(t *testing.T) {
 			},
 		},
 		{
-			name:     "weekend holidays are ignored",
+			name:     "Saturday holiday cancels the secondary and leaves the primary",
 			days:     wedSat,
-			holidays: []string{"2026-07-04", "2026-07-05"},
+			holidays: []string{"2026-07-04"},
+			from:     "2026-06-29",
+			to:       "2026-07-05",
+			want: []string{
+				"2026-07-01 2026-07-01-primary Trash and recycling",
+			},
+		},
+		{
+			name:     "Saturday holiday cancels a secondary earlier in the week",
+			days:     Days{Primary: time.Thursday, Secondary: time.Monday, HasSecondary: true},
+			holidays: []string{"2026-07-04"},
+			from:     "2026-06-29",
+			to:       "2026-07-05",
+			want: []string{
+				"2026-07-02 2026-07-02-primary Trash and recycling",
+			},
+		},
+		{
+			name:     "Sunday holiday is ignored",
+			days:     wedSat,
+			holidays: []string{"2026-07-05"},
 			from:     "2026-06-29",
 			to:       "2026-07-05",
 			want: []string{
@@ -196,6 +216,68 @@ func TestBuild(t *testing.T) {
 			got := format(Build(tt.days, holidays(t, tt.holidays...), date(t, tt.from), date(t, tt.to)))
 			if !slices.Equal(got, tt.want) {
 				t.Errorf("Build() =\n%s\nwant\n%s", strings.Join(got, "\n"), strings.Join(tt.want, "\n"))
+			}
+		})
+	}
+}
+
+// TestBuildMatchesCityNotices checks whole weeks, with the city's computed
+// holidays, against what the city announced for them.
+func TestBuildMatchesCityNotices(t *testing.T) {
+	tests := []struct {
+		name string
+		week string
+		// want is the date of each primary pickup, for Monday to Friday
+		// addresses.
+		want []string
+	}{
+		{"Independence Day 2026", "2026-06-29", []string{"2026-06-29", "2026-06-30", "2026-07-01", "2026-07-02", "2026-07-03"}},
+		{"Labor Day 2026", "2026-09-07", []string{"2026-09-08", "2026-09-09", "2026-09-10", "2026-09-11", "2026-09-12"}},
+		{"Thanksgiving 2026", "2026-11-23", []string{"2026-11-23", "2026-11-24", "2026-11-25", "2026-11-28", "2026-11-29"}},
+		{"Christmas 2026", "2026-12-21", []string{"2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24", "2026-12-26"}},
+	}
+	second := map[time.Weekday]time.Weekday{
+		time.Monday: time.Thursday, time.Tuesday: time.Friday, time.Wednesday: time.Saturday,
+		time.Thursday: time.Monday, time.Friday: time.Tuesday,
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			from := date(t, tt.week)
+			for i, want := range tt.want {
+				primary := time.Monday + time.Weekday(i)
+				days := Days{Primary: primary, Secondary: second[primary], HasSecondary: true}
+				got := Build(days, CityHolidays(2026), from, from.AddDate(0, 0, 6))
+				if len(got) != 1 || got[0].Slot != Primary || got[0].Date.Format(DateLayout) != want {
+					t.Errorf("%s: got %v, want only the primary on %s", primary, format(got), want)
+				}
+			}
+		})
+	}
+}
+
+func TestSkipped(t *testing.T) {
+	monThu := Days{Primary: time.Monday, Secondary: time.Thursday, HasSecondary: true}
+	tests := []struct {
+		name     string
+		days     Days
+		from, to string
+		want     []string
+	}{
+		{"Thanksgiving", monThu, "2026-11-23", "2026-11-29", []string{"2026-11-26 Thanksgiving"}},
+		{"Saturday holiday", monThu, "2026-06-29", "2026-07-05", []string{"2026-07-02 Independence Day"}},
+		{"no holiday", monThu, "2026-11-02", "2026-11-08", nil},
+		{"no secondary", Days{Primary: time.Monday}, "2026-11-23", "2026-11-29", nil},
+		{"outside the range", monThu, "2026-11-27", "2026-11-29", nil},
+		{"day taken by the moved primary", Days{Primary: time.Monday, Secondary: time.Tuesday, HasSecondary: true}, "2026-09-07", "2026-09-13", nil},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var got []string
+			for _, s := range Skipped(tt.days, CityHolidays(2026), date(t, tt.from), date(t, tt.to)) {
+				got = append(got, s.Date.Format(DateLayout)+" "+s.Holiday)
+			}
+			if !slices.Equal(got, tt.want) {
+				t.Errorf("Skipped() = %v, want %v", got, tt.want)
 			}
 		})
 	}

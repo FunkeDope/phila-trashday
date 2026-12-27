@@ -5,8 +5,8 @@
 // phila_gov source in Waste Collection Schedule
 // (https://github.com/mampfes/hacs_waste_collection_schedule):
 //
-//   - Holidays on a weekend don't affect collections.
-//   - A holiday on a weekday cancels that week's secondary pickup.
+//   - A holiday from Monday to Saturday cancels that week's secondary pickup.
+//   - A holiday on a weekend doesn't move the primary pickup.
 //   - The primary pickup moves a day later for each holiday in its Monday to
 //     Sunday week that falls on or before its usual day, and on again past
 //     any holiday it lands on.
@@ -54,6 +54,12 @@ type Days struct {
 	// HasSecondary is set, since Sunday is the zero Weekday.
 	Secondary    time.Weekday
 	HasSecondary bool
+}
+
+// hasSecondPickup reports whether there's a secondary pickup on a day of its
+// own.
+func (d Days) hasSecondPickup() bool {
+	return d.HasSecondary && d.Secondary != d.Primary
 }
 
 // Collection is one pickup.
@@ -121,7 +127,7 @@ func Build(days Days, holidays Holidays, from, to time.Time) []Collection {
 			Kinds:     []Kind{Trash, Recycling},
 		})
 
-		if days.HasSecondary && days.Secondary != days.Primary && len(observed) == 0 {
+		if _, canceled := holidays.cancelsSecondary(week); days.hasSecondPickup() && !canceled {
 			secondary := onDay(week, days.Secondary)
 			add(Collection{
 				Date:      secondary,
@@ -136,6 +142,36 @@ func Build(days Days, holidays Holidays, from, to time.Time) []Collection {
 		return a.Date.Compare(b.Date)
 	})
 	return mergeSameDay(out)
+}
+
+// Skip is a secondary pickup that a holiday cancels.
+type Skip struct {
+	// Date is the day the pickup is usually on.
+	Date time.Time
+	// Holiday is the name of the week's first holiday.
+	Holiday string
+}
+
+// Skipped returns the secondary pickups that holidays cancel from from to
+// to, inclusive, in date order. One whose day has the week's moved primary
+// pickup is left out, since there's still a pickup that day.
+func Skipped(days Days, holidays Holidays, from, to time.Time) []Skip {
+	if !days.hasSecondPickup() {
+		return nil
+	}
+	var out []Skip
+	for week := monday(from); !week.After(to); week = week.AddDate(0, 0, 7) {
+		holiday, canceled := holidays.cancelsSecondary(week)
+		date := onDay(week, days.Secondary)
+		if !canceled || date.Before(from) || date.After(to) {
+			continue
+		}
+		if holidays.shift(onDay(week, days.Primary), holidays.weekdaysIn(week)).Equal(date) {
+			continue
+		}
+		out = append(out, Skip{Date: date, Holiday: holidays[holiday]})
+	}
+	return out
 }
 
 // mergeSameDay folds a collection into the one before it when both are on
