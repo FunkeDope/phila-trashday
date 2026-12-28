@@ -17,23 +17,22 @@ const answer = (today, { kinds = ['trash', 'recycling'], centerCity = false } = 
   // Some spaces are ones that don't break.
   return [title(model), ...details(model)].map((text) => text.replaceAll('\u00a0', ' '));
 };
-const REST = ['Trash + recycling, 5 PM – 7 AM', 'Trash day: Wed, Dec 30'];
+const REST = ['5 PM – 7 AM', 'Trash day: Wed, Dec 30'];
 
 test('the answer always names the day', () => {
   for (const [today, want, rest = REST] of [
-    ['2026-12-30', 'Put out by 7 AM Wednesday (today)', ['Trash + recycling']],
-    ['2026-12-29', 'Put out Tuesday night (tonight)'],
-    ['2026-12-28', 'Put out Tuesday night (tomorrow)'],
-    ['2026-12-23', 'Put out Tuesday night (in 6 days)'],
-    // A week off or more, the weekday alone could be the wrong one.
-    ['2026-12-22', 'Put out Tuesday night, Dec 29 (in 7 days)'],
+    ['2026-12-30', 'Put trash and recycling out by 7 AM today (Wednesday)', []],
+    ['2026-12-29', 'Put trash and recycling out tonight (Tuesday)'],
+    ['2026-12-28', 'Put trash and recycling out tomorrow night (Tuesday)'],
+    ['2026-12-27', 'Put trash and recycling out Tuesday night (Dec 29)'],
+    ['2026-12-20', 'Put trash and recycling out Tuesday night (Dec 29)'],
   ]) {
     assert.deepEqual(answer(today), [want, ...rest], today);
   }
 });
 
 test('trash alone, and Center City’s hours', () => {
-  assert.deepEqual(answer('2026-12-28', { kinds: ['trash'], centerCity: true }), [
-    'Put out Tuesday night (tomorrow)', 'Trash, 6 PM – 6 AM', 'Trash day: Wed, Dec 30',
+  assert.deepEqual(answer('2026-12-29', { kinds: ['trash'], centerCity: true }), [
+    'Put trash out tonight (Tuesday)', '6 PM – 6 AM', 'Trash day: Wed, Dec 30',
   ]);
 });

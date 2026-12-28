@@ -80,22 +80,27 @@ function basis({ normal, goesOut }) {
   );
 }
 
-// title is when bins go out. It always names the day, with how far off that
-// is after it: "Tuesday night (tomorrow)", never "tomorrow night".
+// title says what to do and when, always with the day named: "Put trash out
+// tonight (Monday)". Past tomorrow it's the day, then the date.
 export function title({ next, goesOut }) {
+  const put = `Put ${next.kinds.join(' and ')} out`;
   if (next.away === 0) {
-    return `Put out by ${keep(goesOut.until)} ${weekday(next)} (today)`;
+    return `${put} by ${keep(goesOut.until)} today (${weekday(next)})`;
   }
-  const date = goesOut.away < 7 ? '' : `, ${keep(goesOut.short.split(', ')[1])}`;
-  return `Put out ${weekday(goesOut)} night${date} (${goesOut.isTonight ? 'tonight' : keep(goesOut.relative)})`;
+  if (goesOut.isTonight) {
+    return `${put} tonight (${weekday(goesOut)})`;
+  }
+  return goesOut.away === 1
+    ? `${put} tomorrow night (${weekday(goesOut)})`
+    : `${put} ${weekday(goesOut)} night (${keep(goesOut.short.split(', ')[1])})`;
 }
 
-// details are the short lines under it: the bins and hours, then the day the
-// City collects, which is only ever called the trash day.
+// details are the short lines under it: the hours, then the day the City
+// collects, which is only ever called the trash day. On that day the title
+// has both.
 export function details({ next, goesOut }) {
-  const kinds = kindsText(next.kinds);
-  return next.away === 0 ? [kinds] : [
-    `${kinds}, ${keep(`${goesOut.from} – ${goesOut.until}`)}`,
+  return next.away === 0 ? [] : [
+    keep(`${goesOut.from} – ${goesOut.until}`),
     `Trash day: ${keep(next.short)}`,
   ];
 }
