@@ -512,7 +512,7 @@ html:not([data-layout="material"], [data-layout="apple"]) {
     -webkit-tap-highlight-color: transparent;
   }
 
-  .day:disabled {
+  span.day {
     cursor: default;
   }
 

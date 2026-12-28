@@ -92,9 +92,6 @@ const tools = (model, actions) => h('div', { class: 'tools wrap' }, remind(model
 
 // about says everything about a day in a line, for screen readers.
 function about(d) {
-  if (d.away < 0) {
-    return ['Past'];
-  }
   const lines = [
     d.holiday && `${d.holiday} (City holiday)`,
     d.pickup && (isOff(d.pickup) ? change(d.pickup) : `Trash day: ${kindsText(d.pickup.kinds).toLowerCase()}`),
@@ -131,31 +128,39 @@ function details(d) {
     isOn(pickup) && changed && h('p', {}, changed),
     isOn(pickup) && h('p', {}, d.away === 0 ? 'Hurry! Pickup can come any time today' : `Put it out ${weekday(pickup.goesOut)} night`),
     goesOut && h('p', {}, h('strong', {}, `Put ${goesOut.kinds.join(' and ')} out ${d.away === 0 ? 'tonight' : 'at night'}`)),
-    !pickup && !goesOut && h('p', {}, 'No trash pickup'),
     holiday && !(pickup && pickup.holiday === holiday) && h('p', {}, `City holiday: ${holiday}`),
     source?.url && h('p', {}, sourceLink(source, 'Source')),
   ].filter(Boolean);
   return [h('h4', {}, d.away === 0 ? `Today, ${d.long}` : d.long), ...lines];
 }
 
-// picker is a grid of days to tap, today picked first, with the one picked
-// explained under it. inside draws what's in a day.
-function picker(days, name, inside) {
-  const panel = h('div', { class: 'day-details', 'aria-live': 'polite' });
+// picker is a grid of days. Those with something on them can be tapped, which
+// explains the day under the grid; tapping it again puts that away. hasEvent
+// says which days those are, and inside draws what's in a day.
+function picker(days, name, hasEvent, inside) {
+  const panel = h('div', { class: 'day-details', 'aria-live': 'polite', hidden: true });
+  const buttons = new Map();
   const pick = (d) => {
-    days.forEach((other, i) => buttons[i].setAttribute('aria-pressed', String(other === d)));
-    panel.replaceChildren(...details(d));
+    const isOpen = buttons.get(d).getAttribute('aria-pressed') === 'true';
+    buttons.forEach((button, day) => button.setAttribute('aria-pressed', String(day === d && !isOpen)));
+    panel.hidden = isOpen;
+    panel.replaceChildren(...(isOpen ? [] : details(d)));
   };
-  const buttons = days.map((d, i) => h('button', {
-    type: 'button',
-    class: dayClass(d),
-    // What was collected on a day that's gone isn't kept.
-    disabled: d.away < 0,
-    'aria-label': `${d.long}: ${about(d).join('. ')}`,
-    onclick: () => pick(d),
-  }, inside(d, i)));
-  pick(days.find((d) => d.away === 0));
-  return [h('ol', { class: name }, buttons.map((b) => h('li', {}, b))), panel];
+  const cells = days.map((d, i) => {
+    if (!hasEvent(d)) {
+      return h('span', { class: dayClass(d) }, inside(d, i));
+    }
+    const button = h('button', {
+      type: 'button',
+      class: dayClass(d),
+      'aria-pressed': 'false',
+      'aria-label': `${d.long}: ${about(d).join('. ')}`,
+      onclick: () => pick(d),
+    }, inside(d, i));
+    buttons.set(d, button);
+    return button;
+  });
+  return [h('ol', { class: name }, cells.map((cell) => h('li', {}, cell))), panel];
 }
 
 const dayMarks = (d) => [
@@ -181,7 +186,7 @@ function calendar(model) {
   const days = daysFrom(model, sunday, 35);
   return section('calendar', 'Calendar',
     h('div', { class: 'calendar-names', 'aria-hidden': 'true' }, days.slice(0, 7).map((d) => h('span', {}, dayName(d)))),
-    picker(days, 'calendar-days', (d, i) => [
+    picker(days, 'calendar-days', (d) => d.pickup, (d, i) => [
       // The month is named where one starts.
       h('span', { class: 'calendar-month' }, (i === 0 || d.day === 1) && monthDay(d).slice(0, 3)),
       h('span', { class: 'day-number' }, d.day),
@@ -305,7 +310,7 @@ function tiles(model) {
     alerts(model),
     tile('trash'), tile('recycling'),
     h('div', { class: 'tile tile-week' }, h('h3', {}, 'Next 7 days'),
-      picker(days, 'week-days', (d) => [
+      picker(days, 'week-days', (d) => d.pickup || d.goesOut, (d) => [
         h('span', { class: 'day-name' }, dayName(d)), h('span', { class: 'day-number' }, d.day), dayMarks(d),
       ])),
     holiday && h('div', { class: 'tile tile-holiday' }, icon('holiday'), h('h3', {}, 'Next holiday'),
