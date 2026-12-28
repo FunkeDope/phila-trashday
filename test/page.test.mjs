@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { displayAddress, normalizeAddress } from '../site/address.js';
 import { lookup, lookupSimilar, parseProperties } from '../site/ais.js';
 import { Store } from '../site/saved.js';
-import { checkedNote, closureNotice, setOutTime, today, webLink } from '../site/status.js';
+import { checkedNote, closureNotice, today, webLink } from '../site/status.js';
 
 const features = (...rows) => ({
   features: rows.map(([street_address, rubbish_recycle_day, secondary_rubbish_day = null]) => (
@@ -23,14 +23,14 @@ test('an address that leaves out its direction has several matches', () => {
   // The city's answer for 1500 BROAD ST.
   const body = features(['1500 N BROAD ST', 'MON', 'THU'], ['1500 S BROAD ST', 'WED', 'SAT']);
   assert.deepEqual(parseProperties(body, '1500 BROAD ST'), [
-    { address: '1500 N BROAD ST', days: 'mon-thu' },
-    { address: '1500 S BROAD ST', days: 'wed-sat' },
+    { address: '1500 N BROAD ST', days: 'mon-thu', centerCity: false },
+    { address: '1500 S BROAD ST', days: 'wed-sat', centerCity: false },
   ]);
 });
 
 test('an exact match outranks its units', () => {
   const body = features(['1 S BROAD ST', 'WED', 'SAT'], ['1 S BROAD ST FL 12 FL', 'WED', 'SAT']);
-  assert.deepEqual(parseProperties(body, '1 S BROAD ST'), [{ address: '1 S BROAD ST', days: 'wed-sat' }]);
+  assert.deepEqual(parseProperties(body, '1 S BROAD ST'), [{ address: '1 S BROAD ST', days: 'wed-sat', centerCity: false }]);
 });
 
 test('days without a second pickup, or none at all', () => {
@@ -53,7 +53,7 @@ test('an unknown address is tried without its direction', async () => {
     asked.push(decodeURIComponent(url.split('/').at(-1)));
     return new Response(JSON.stringify(features(['1216 PENNOCK ST', 'MON', 'THU'])));
   };
-  assert.deepEqual(await lookupSimilar('1216 N PENNOCK ST', fetchFn), [{ address: '1216 PENNOCK ST', days: 'mon-thu' }]);
+  assert.deepEqual(await lookupSimilar('1216 N PENNOCK ST', fetchFn), [{ address: '1216 PENNOCK ST', days: 'mon-thu', centerCity: false }]);
   assert.deepEqual(await lookupSimilar('1216 PENNOCK ST', fetchFn), []);
   assert.deepEqual(await lookupSimilar('800 N ST', fetchFn), []);
   assert.deepEqual(asked, ['1216 PENNOCK ST']);
@@ -125,13 +125,6 @@ test('only web links are kept', () => {
   for (const bad of ['javascript:alert(1)', 'data:text/html,x', 'bit.ly/x', '', undefined]) {
     assert.equal(webLink(bad), '');
   }
-});
-
-test('set-out time follows the season', () => {
-  assert.equal(setOutTime(new Date(2026, 2, 31)), '5 PM');
-  assert.equal(setOutTime(new Date(2026, 3, 1)), '7 PM');
-  assert.equal(setOutTime(new Date(2026, 8, 30)), '7 PM');
-  assert.equal(setOutTime(new Date(2026, 9, 1)), '5 PM');
 });
 
 test("today is Philadelphia's date", () => {

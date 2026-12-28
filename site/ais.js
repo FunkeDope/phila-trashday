@@ -1,5 +1,7 @@
 // Looks up addresses in the city's Address Information System (AIS).
 
+import { inCenterCity } from './explain.js';
+
 const AIS_URL = 'https://api.phila.gov/ais/v1/addresses/';
 const TIMEOUT_MS = 20_000;
 
@@ -28,13 +30,13 @@ export async function lookupSimilar(address, fetchFn = fetch) {
 }
 
 // parseProperties returns the properties in an AIS response, as an address
-// and the name of its days' schedule file. days is empty when the city lists
+// the name of its days' schedule file, and whether it has Center City's hours. days is empty when the city lists
 // no collection day.
 export function parseProperties(body, query) {
   const properties = [];
-  for (const { properties: p } of body.features ?? []) {
+  for (const { properties: p, geometry } of body.features ?? []) {
     if (p?.street_address && !properties.some((q) => q.address === p.street_address)) {
-      properties.push({ address: p.street_address, days: daysOf(p) });
+      properties.push({ address: p.street_address, days: daysOf(p), centerCity: inCenterCity(geometry?.coordinates) });
     }
   }
   // A building also matches each of its units, so an exact match is the one

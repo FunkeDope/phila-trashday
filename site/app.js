@@ -1,17 +1,18 @@
-// Finds an address's schedule, shows when to put the bins out, and links its
-// calendar feed. The city's records give an address's pickup days; the
-// schedule for those days, and any closures, are files on this site.
+// Finds an address's schedule and shows it with the reason and source for each
+// date. The city's records give an address's pickup days; the schedule for
+// those days, and any closures, are files on this site.
 
 import { displayAddress, normalizeAddress } from './address.js';
 import { lookup, lookupSimilar } from './ais.js';
+import { explain, recordSource, setOut, SOURCES } from './explain.js';
 import { Store } from './saved.js';
-import { checkedNote, closureNotice, setOutTime, today } from './status.js';
+import { checkedNote, closureNotice, today } from './status.js';
 import { Suggester } from './suggest.js';
 
 const DEFAULT_ALARM = '20:00';
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-// How far ahead the list goes before "Show the rest of the year".
+// How far ahead the list goes before "Show the full year".
 const UPCOMING_DAYS = 42;
 
 // How many addresses to offer when one could mean several.
@@ -96,223 +97,197 @@ function addDays(date, n) {
 }
 
 const fmt = (options) => new Intl.DateTimeFormat('en-US', options);
-const longDate = fmt({ weekday: 'long', month: 'long', day: 'numeric' });
-const weekdayName = fmt({ weekday: 'long' });
-const shortWeekday = fmt({ weekday: 'short' });
-const monthName = fmt({ month: 'long', year: 'numeric' });
+const longDate = fmt({ weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
 const monthDay = fmt({ month: 'short', day: 'numeric' });
-const holidayDate = fmt({ weekday: 'short', month: 'short', day: 'numeric' });
+const shortDate = fmt({ weekday: 'short', month: 'short', day: 'numeric' });
 
-function capitalize(s) {
-  return s.charAt(0).toUpperCase() + s.slice(1);
+// binsPhrase names what's collected, like "Trash and recycling".
+function binsPhrase(kinds) {
+  return kinds.includes('recycling') ? 'Trash and recycling' : 'Trash only';
 }
 
-function binsPhrase(kinds) {
-  return kinds.includes('recycling') ? 'trash and recycling' : 'trash';
+// Elements
+
+// link makes a link to a source.
+function link({ title, url }) {
+  const a = document.createElement('a');
+  a.href = url;
+  a.rel = 'noopener noreferrer';
+  a.textContent = title;
+  return a;
+}
+
+// cite returns what to append to say where something comes from.
+function cite(...sources) {
+  const parts = [sources.length > 1 ? ' Sources: ' : ' Source: '];
+  sources.forEach((source, i) => parts.push(...(i > 0 ? [', '] : []), link(source)));
+  return [...parts, '.'];
+}
+
+function bold(text) {
+  const b = document.createElement('b');
+  b.textContent = text;
+  return b;
+}
+
+function row(...cells) {
+  const tr = document.createElement('tr');
+  tr.append(...cells);
+  return tr;
+}
+
+function cell(...content) {
+  const td = document.createElement('td');
+  td.append(...content);
+  return td;
+}
+
+function headerCell(text) {
+  const th = document.createElement('th');
+  th.scope = 'row';
+  th.textContent = text;
+  return th;
 }
 
 // The schedule
 
-// holidayFor names the holiday that moved a pickup: the latest one in its
-// week on or before the day it's normally on.
-function holidayFor(collection, holidays) {
-  const scheduled = parseDate(collection.scheduled_date);
-  const monday = addDays(scheduled, -((scheduled.getDay() + 6) % 7));
-  const match = holidays
-    .filter((h) => {
-      const d = parseDate(h.date);
-      return d >= monday && d <= scheduled;
-    })
-    .at(-1);
-  return match ? match.name : '';
+// why returns the reason for a pickup, with its source.
+function why(item, holidays) {
+  const { text, source } = explain(item, holidays);
+  return source ? [text, ...cite(source)] : [text];
 }
 
-function renderHero(data) {
-  const now = today();
-  const next = data.collections.find((c) => parseDate(c.date) >= now);
-  const hero = $('hero');
-  hero.classList.remove('is-night');
-  renderClosure(next);
+// noticeParts returns what to say about a pickup's closure, with the alert
+// it comes from.
+function noticeParts(notice) {
+  if (!notice.title) {
+    return [notice.text];
+  }
+  const alert = notice.url ? link({ title: notice.title, url: notice.url }) : notice.title;
+  return [`${notice.text} City alert: `, alert];
+}
 
+function renderNext(data) {
+  const now = today();
+  const upcoming = data.collections.filter((c) => parseDate(c.date) >= now);
+  // A suspended pickup isn't the next one, but it's the first thing to know.
+  const next = upcoming.find((c) => c.status !== 'suspended');
+  const affected = upcoming
+    .slice(0, next ? upcoming.indexOf(next) + 1 : undefined)
+    .filter((c) => closureNotice(c, state.closures));
+
+  $('closure').hidden = affected.length === 0;
+  $('closure').replaceChildren(...affected.map((c) => {
+    const p = document.createElement('p');
+    p.append(bold(`${shortDate.format(parseDate(c.date))}: `), ...noticeParts(closureNotice(c, state.closures)));
+    return p;
+  }));
+
+  const checked = checkedNote(state.closures, Date.now());
+  const none = checked.known && affected.length === 0 ? 'None affecting this pickup. ' : '';
+  $('checked').replaceChildren(none, checked.text, ...cite(SOURCES.alerts));
+
+  $('set-out-row').hidden = !next;
   if (!next) {
-    $('answer').textContent = 'No pickups found.';
-    $('instruction').textContent = 'The city has no collection days for this address.';
-    $('when').textContent = '';
+    $('next').textContent = 'None found.';
+    $('why').textContent = '';
     return;
   }
-
   const date = parseDate(next.date);
   const days = daysFrom(now, date);
-  const bins = binsPhrase(next.kinds);
-  let moved = '';
-  if (next.moved) {
-    const name = holidayFor(next, data.holidays);
-    const later = daysFrom(parseDate(next.scheduled_date), date);
-    const amount = later === 1 ? 'a day' : `${later} days`;
-    const cause = name && next.status !== 'rescheduled' ? ` because of ${name}` : '';
-    moved = ` It's ${amount} later than usual${cause}.`;
+  const relative = ['today', 'tomorrow'][days] ?? `in ${days} days`;
+  $('next').replaceChildren(bold(longDate.format(date)), ` (${relative})`, document.createElement('br'), binsPhrase(next.kinds));
+  const reason = explain(next, data.holidays);
+  const source = reason.isRegular ? recordSource(data.address) : reason.source;
+  $('why').replaceChildren(reason.text, ...(source ? cite(source) : []));
+  // Without this, a second pickup that's due first would seem forgotten.
+  for (const s of data.skipped.filter((d) => parseDate(d.date) >= now && d.date < next.date)) {
+    const p = document.createElement('p');
+    p.append(bold(`No pickup ${shortDate.format(parseDate(s.date))}. `), ...why({ ...s, skipped: true }, data.holidays));
+    $('why').append(p);
   }
 
-  if (next.status === 'suspended') {
-    $('answer').textContent = 'Suspended.';
-    $('instruction').textContent = `No ${next.kinds.join(' or ')} pickup.`;
-    $('when').textContent = `Pickup was due ${days === 0 ? 'today' : longDate.format(date)}.${moved}`;
-    return;
-  }
-
-  if (days === 0) {
-    $('answer').textContent = 'Today.';
-    $('instruction').textContent = `Pickup is today: ${bins}.`;
-    $('when').textContent = moved.trim();
-    return;
-  }
-
-  if (days === 1) {
-    hero.classList.add('is-night');
-    $('answer').textContent = 'Tonight.';
-  } else {
-    const night = addDays(date, -1);
-    const label = `${weekdayName.format(night)} night`;
-    $('answer').textContent = days > 7 ? `${label}, ${monthDay.format(night)}.` : `${label}.`;
-  }
-  $('instruction').textContent = `Put out ${bins} after ${setOutTime(addDays(date, -1))}.`;
-  const whenText = days === 1
-    ? `Pickup is tomorrow, ${longDate.format(date)}.`
-    : `Pickup is ${longDate.format(date)}, in ${days} days.`;
-  $('when').textContent = whenText + moved;
+  const { evening, from, until } = setOut(next.date, data.centerCity);
+  const night = days === 1 ? 'Tonight' : shortDate.format(parseDate(evening));
+  const area = data.centerCity ? ' These are Center City’s hours (Vine to Bainbridge St, river to river).' : '';
+  $('set-out').replaceChildren(
+    bold(`${night}, ${from}`), ` to ${shortDate.format(date)}, ${until}.${area}`, ...cite(SOURCES.rules),
+  );
 }
 
-// renderClosure shows the notice about the next pickup's closure, and how
-// current the closures are.
-function renderClosure(next) {
-  const notice = closureNotice(next, state.closures);
-  $('closure').hidden = !notice;
+// renderNormal shows the days without holidays or closures, and whether the
+// address has two of them.
+function renderNormal(data) {
+  const record = recordSource(data.address);
+  const second = data.secondary_day;
+  const rows = [row(headerCell(data.primary_day), cell('Trash and recycling'))];
+  if (second) {
+    rows.push(row(headerCell(second), cell('Trash only. Recycling is collected once a week.')));
+  }
+  rows.push(row(headerCell('Twice a week'), second
+    ? cell(bold('Yes.'), ` The City’s record for this address lists ${second} as a second trash day.`, ...cite(record))
+    : cell(bold('No.'), ' The City’s record for this address lists no second trash day.', ...cite(record))));
+  rows.push(row(headerCell('Who gets two'), cell(
+    'Areas the City chose for high population density, many multi-family homes and limited room to store trash. '
+    + 'South Philadelphia and Center City: Callowhill St to Pattison Ave, 30th St to Delaware Ave. '
+    + 'North Philadelphia: Vine St to Hunting Park Ave west of Broad St, and Vine St to Glenwood Ave east of it. '
+    + 'There’s no second pickup in a week with a City holiday.',
+    ...cite(SOURCES.twiceSouth, SOURCES.twice),
+  )));
+  rows.push(row(headerCell('Check it'), cell(link(SOURCES.lookup), ' or the ', link(record), '.')));
+  $('normal').replaceChildren(...rows);
+}
+
+function upcomingRow(item, holidays) {
+  const date = shortDate.format(parseDate(item.date));
+  const collected = item.skipped ? 'No pickup' : binsPhrase(item.kinds);
+  const reason = cell(...why(item, holidays));
+  const notice = item.skipped ? null : closureNotice(item, state.closures);
   if (notice) {
-    $('closure-text').textContent = notice.text;
-    $('closure-source').hidden = !notice.title;
-    $('closure-title').textContent = notice.title;
-    $('closure-link').hidden = !notice.url;
-    if (notice.url) {
-      $('closure-link').href = notice.url;
-    }
+    reason.append(' ', ...noticeParts(notice));
   }
-  const checked = checkedNote(state.closures, Date.now());
-  $('checked').textContent = checked.text;
-  $('checked').classList.toggle('is-unknown', !checked.known);
-}
-
-function pickupRow(item, data, isNext, nextIsTomorrow) {
-  const date = parseDate(item.date);
-  const li = document.createElement('li');
-  li.className = 'pickup';
-
-  const dateCell = document.createElement('div');
-  dateCell.className = 'pickup-date';
-  const day = document.createElement('span');
-  day.className = 'pickup-day';
-  day.textContent = String(date.getDate());
-  const weekday = document.createElement('span');
-  weekday.className = 'pickup-weekday';
-  weekday.textContent = shortWeekday.format(date);
-  dateCell.append(day, weekday);
-
-  const body = document.createElement('div');
-  const bins = document.createElement('div');
-  bins.className = 'bins';
-  const note = document.createElement('p');
-  note.className = 'pickup-note';
-
-  if (item.skipped) {
-    li.classList.add('is-skipped');
-    bins.textContent = 'No trash pickup';
-    note.textContent = `Skipped for ${item.holiday} week.`;
-  } else {
-    for (const kind of ['trash', 'recycling']) {
-      if (item.kinds.includes(kind)) {
-        const bin = document.createElement('span');
-        bin.className = `bin bin-${kind}`;
-        bin.textContent = capitalize(kind);
-        bins.append(bin);
-      }
-    }
-    const notice = closureNotice(item, state.closures);
-    if (item.status === 'suspended') {
-      li.classList.add('is-suspended');
-    }
-    if (isNext) {
-      li.classList.add('is-next');
-      if (nextIsTomorrow && item.status !== 'suspended') {
-        const tag = document.createElement('span');
-        tag.className = 'pickup-tag';
-        tag.textContent = 'Put out tonight';
-        bins.append(tag);
-      }
-    }
-    const notes = [];
-    if (item.moved) {
-      const name = item.status === 'rescheduled' ? '' : holidayFor(item, data.holidays);
-      const from = weekdayName.format(parseDate(item.scheduled_date));
-      notes.push(`Moved from ${from}${name ? ` for ${name}` : ''}.`);
-    }
-    if (notice && item.status !== 'rescheduled') {
-      notes.push(notice.text);
-    }
-    note.textContent = notes.join(' ');
-  }
-
-  body.append(bins);
-  if (note.textContent) {
-    body.append(note);
-  }
-  li.append(dateCell, body);
-  return li;
+  const tr = row(cell(date), cell(collected), reason);
+  tr.classList.toggle('is-off', Boolean(item.skipped) || item.status === 'suspended');
+  tr.classList.toggle('is-changed', Boolean(item.skipped || item.moved || item.status));
+  return tr;
 }
 
 function renderUpcoming(data) {
   const now = today();
   const items = [
-    ...data.collections.filter((c) => parseDate(c.date) >= now),
-    ...data.skipped.filter((s) => parseDate(s.date) >= now).map((s) => ({ ...s, skipped: true })),
-  ].sort((a, b) => a.date.localeCompare(b.date));
-
+    ...data.collections,
+    ...data.skipped.map((s) => ({ ...s, skipped: true })),
+  ].filter((item) => parseDate(item.date) >= now).sort((a, b) => a.date.localeCompare(b.date));
   const cutoff = addDays(now, UPCOMING_DAYS);
   const shown = state.showAll ? items : items.filter((item) => parseDate(item.date) <= cutoff);
-  const next = items.find((item) => !item.skipped);
-  const nextIsTomorrow = next && daysFrom(now, parseDate(next.date)) === 1;
-
-  const container = $('upcoming');
-  container.replaceChildren();
-  let list = null;
-  let month = '';
-  for (const item of shown) {
-    const label = monthName.format(parseDate(item.date));
-    if (label !== month) {
-      month = label;
-      const heading = document.createElement('h3');
-      heading.className = 'month';
-      heading.textContent = label;
-      list = document.createElement('ul');
-      list.className = 'pickups';
-      container.append(heading, list);
-    }
-    list.append(pickupRow(item, data, item === next, nextIsTomorrow));
-  }
-  $('more').hidden = state.showAll || shown.length === items.length;
+  $('upcoming').replaceChildren(...shown.map((item) => upcomingRow(item, data.holidays)));
+  $('more').hidden = shown.length === items.length;
 }
 
 function renderHolidays(data) {
   const now = today();
   const upcoming = data.holidays.filter((h) => parseDate(h.date) >= now);
   $('holidays-block').hidden = upcoming.length === 0;
-  const list = $('holidays');
-  list.replaceChildren(...upcoming.map((h) => {
+  $('holidays').replaceChildren(...upcoming.map((h) => (
+    row(cell(shortDate.format(parseDate(h.date))), cell(h.name || 'Holiday')))));
+}
+
+function renderSources(data) {
+  const sources = [recordSource(data.address), ...Object.values(SOURCES)];
+  $('sources').replaceChildren(...sources.map((source) => {
     const li = document.createElement('li');
-    const time = document.createElement('time');
-    time.dateTime = h.date;
-    time.textContent = holidayDate.format(parseDate(h.date));
-    const name = document.createElement('span');
-    name.textContent = h.name || 'Holiday';
-    li.append(time, name);
+    li.append(link(source));
+    if (source.quote) {
+      const q = document.createElement('q');
+      q.textContent = source.quote;
+      li.append(q);
+    }
+    if (source.note) {
+      const note = document.createElement('div');
+      note.className = 'muted';
+      note.textContent = source.note;
+      li.append(note);
+    }
     return li;
   }));
 }
@@ -350,53 +325,32 @@ function renderSave(data) {
     return;
   }
   const name = saved.label || displayAddress(saved.address);
-  $('save-status').textContent = saved.default ? `${name} is the default address.` : `Saved as ${name}.`;
+  $('save-status').textContent = saved.default ? `Saved as ${name}. This is the default address.` : `Saved as ${name}.`;
   $('make-default').hidden = saved.default;
 }
 
-// renderSavedList fills a list with the saved addresses, marking the one
-// being viewed.
-function renderSavedList(list, current) {
-  list.replaceChildren(...store.saved.map((a) => {
-    const button = addressButton(a.address, a.label);
-    if (a.address === current) {
-      button.setAttribute('aria-current', 'true');
-    }
-    if (a.default) {
-      const tag = document.createElement('span');
-      tag.className = 'saved-default';
-      tag.textContent = 'Default';
-      button.append(tag);
-    }
-    button.addEventListener('click', () => showAddress(a.address));
-    const li = document.createElement('li');
-    li.append(button);
-    return li;
-  }));
-}
-
-function addressButton(address, label) {
+function addressItem(text, onClick) {
   const button = document.createElement('button');
   button.type = 'button';
-  const name = document.createElement('span');
-  name.className = 'saved-name';
-  name.textContent = label || displayAddress(address);
-  button.append(name);
-  if (label) {
-    const full = document.createElement('span');
-    full.className = 'saved-address';
-    full.textContent = displayAddress(address);
-    button.append(full);
-  }
-  return button;
+  button.className = 'link';
+  button.textContent = text;
+  button.addEventListener('click', onClick);
+  const li = document.createElement('li');
+  li.append(button);
+  return li;
 }
 
 function renderSaved() {
-  const any = store.saved.length > 0;
-  $('manage').hidden = !any;
-  $('picks').hidden = !any;
-  renderSavedList($('saved-list'), state.data?.address);
-  renderSavedList($('picks-list'), '');
+  const { saved } = store;
+  $('saved').hidden = saved.length === 0;
+  $('saved-list').replaceChildren(...saved.map((a) => {
+    const address = displayAddress(a.address);
+    const li = addressItem(a.label ? `${a.label} (${address})` : address, () => showAddress(a.address));
+    if (a.address === state.data?.address) {
+      li.firstChild.setAttribute('aria-current', 'true');
+    }
+    return li;
+  }));
 }
 
 // changeSaved shows the result of a change to the saved addresses.
@@ -407,52 +361,51 @@ function changeSaved(kept) {
   $('save-error').textContent = kept ? '' : 'This browser didn\'t save that. Check that it allows site data.';
 }
 
+// Views
+
 function render() {
-  const data = state.data;
-  $('place-address').textContent = displayAddress(data.address);
-  $('place').hidden = false;
-  $('search-view').hidden = true;
-  $('answer-view').hidden = false;
-  $('details').hidden = false;
-  renderHero(data);
+  const { data } = state;
+  const address = displayAddress(data.address);
+  clearResult('');
+  $('address').value = address;
+  $('place-address').textContent = address;
+  $('result').hidden = false;
+  $('warnings').hidden = !data.warning;
+  $('warnings').textContent = data.warning;
+  renderNext(data);
+  renderNormal(data);
   renderUpcoming(data);
   renderHolidays(data);
   renderFeed(data);
   renderSave(data);
+  renderSources(data);
   renderSaved();
-  $('warnings').hidden = !data.warning;
-  $('warnings').textContent = data.warning;
-  document.title = `Trash night: ${displayAddress(data.address)}`;
+  document.title = `${address}: Philadelphia trash schedule`;
 }
 
-// Views
-
-function showSearch(message) {
-  $('hero').classList.remove('is-night');
-  $('search-view').hidden = false;
-  $('answer-view').hidden = true;
-  $('details').hidden = true;
-  $('place').hidden = true;
-  $('search-error').hidden = !message;
-  $('search-error').textContent = message || '';
+// clearResult hides the last result and shows a message in its place, if
+// there is one.
+function clearResult(message) {
+  $('result').hidden = true;
   $('choices').hidden = true;
-  document.title = 'Trash night';
+  $('search-error').hidden = !message;
+  $('search-error').textContent = message;
+  document.title = 'Philadelphia trash schedule';
+}
+
+function showError(message) {
+  state.data = null;
+  clearResult(message);
   renderSaved();
-  $('address').focus();
 }
 
 // showChoices asks which of several addresses was meant.
 function showChoices(properties) {
-  showSearch('');
+  showError('');
   $('choices').hidden = false;
   $('choices-more').hidden = properties.length <= MAX_CHOICES;
-  $('choices-list').replaceChildren(...properties.slice(0, MAX_CHOICES).map((p) => {
-    const button = addressButton(p.address, '');
-    button.addEventListener('click', () => showProperty(p, ''));
-    const li = document.createElement('li');
-    li.append(button);
-    return li;
-  }));
+  $('choices-list').replaceChildren(...properties.slice(0, MAX_CHOICES).map((p) => (
+    addressItem(displayAddress(p.address), () => showProperty(p, '')))));
 }
 
 async function showAddress(address) {
@@ -468,7 +421,7 @@ async function showAddress(address) {
     } catch {
       const last = store.recall(address);
       if (!last) {
-        showSearch('The city\'s address records didn\'t answer. Try again in a few minutes.');
+        showError('The city\'s address records didn\'t answer. Try again in a few minutes.');
         return;
       }
       const when = monthDay.format(new Date(last.at));
@@ -479,7 +432,7 @@ async function showAddress(address) {
       // It isn't quite what was typed, so it's offered rather than shown.
       showChoices(similar);
     } else if (properties.length === 0) {
-      showSearch(`The city has no property at ${displayAddress(address)}. Write it like 1830 Fitzwater St.`);
+      showError(`The city has no property at ${displayAddress(address)}. Write it like 1830 Fitzwater St.`);
     } else if (properties.length > 1) {
       showChoices(properties);
     } else {
@@ -501,21 +454,21 @@ async function getJSON(path) {
 // showProperty shows the schedule for a property's days. warning is set when
 // they're from an older lookup.
 async function showProperty(property, warning) {
-  const { address, days } = property;
+  const { address, days, centerCity } = property;
   if (!days) {
-    showSearch(`The city lists no collection day for ${displayAddress(address)}.`);
+    showError(`The city lists no collection day for ${displayAddress(address)}.`);
     return;
   }
   const [schedule, closures] = await Promise.allSettled([getJSON(`schedules/${days}.json`), getJSON('data/closures.json')]);
   if (schedule.status === 'rejected') {
-    showSearch('The schedule didn\'t load. Check your connection and try again.');
+    showError('The schedule didn\'t load. Check your connection and try again.');
     return;
   }
   if (!warning) {
-    store.remember({ address, days }, Date.now());
+    store.remember({ address, days, centerCity }, Date.now());
   }
   store.current = address;
-  state.data = { ...schedule.value, address, days, warning };
+  state.data = { ...schedule.value, address, days, centerCity, warning };
   state.closures = closures.status === 'fulfilled' ? closures.value : null;
   state.showAll = false;
   render();
@@ -661,6 +614,8 @@ function wireSearch() {
     }
   });
 
+  // The last address is still in the box, so typing starts over.
+  input.addEventListener('focus', () => input.select());
   input.addEventListener('blur', close);
 
   $('search-form').addEventListener('submit', (e) => {
@@ -668,7 +623,7 @@ function wireSearch() {
     close();
     const address = normalizeAddress(input.value);
     if (address === '') {
-      showSearch('Enter an address, like 1830 Fitzwater St.');
+      showError('Enter an address, like 1830 Fitzwater St.');
       return;
     }
     showAddress(address);
@@ -676,10 +631,6 @@ function wireSearch() {
 }
 
 function wireDetails() {
-  $('change').addEventListener('click', () => {
-    $('address').value = '';
-    showSearch('');
-  });
   $('more').addEventListener('click', () => {
     state.showAll = true;
     renderUpcoming(state.data);
@@ -725,7 +676,8 @@ async function start() {
   if (address) {
     await showAddress(address);
   } else {
-    showSearch('');
+    renderSaved();
+    $('address').focus();
   }
 }
 

@@ -1,143 +1,128 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://phl.carto.com https://api.phila.gov; img-src 'self' data:; base-uri 'none'; form-action 'self'">
   <meta name="referrer" content="no-referrer">
-  <title>Trash night</title>
-  <meta name="description" content="When to put out trash and recycling in Philadelphia, and a calendar feed of every pickup.">
-  <meta name="theme-color" content="#eef0f1" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#161b20" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="Trash and recycling pickup days for any Philadelphia address, with holidays, closures and the City’s sources.">
+  <title>Philadelphia trash schedule</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="fonts/overpass-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
-  <header class="masthead">
-    <a class="wordmark" href="./">Trash night</a>
-    <div class="place" id="place" hidden>
-      <span class="place-address" id="place-address"></span>
-      <button type="button" class="text-button" id="change">Change</button>
-    </div>
-  </header>
-
   <main>
-    <section class="hero" id="hero">
-      <div class="hero-inner">
-        <div id="search-view">
-          <h1 class="answer">When&rsquo;s trash night?</h1>
-          <p class="lede">Enter a Philadelphia address to see when to put out trash and recycling.</p>
-          <form class="search" id="search-form" role="search" autocomplete="off" novalidate>
-            <label class="visually-hidden" for="address">Address</label>
-            <div class="combo">
-              <input id="address" name="address" type="text" inputmode="search" spellcheck="false"
-                placeholder="1830 Fitzwater St" role="combobox" aria-autocomplete="list"
-                aria-expanded="false" aria-controls="suggestions" required>
-              <ul class="suggestions" id="suggestions" role="listbox" aria-label="Matching addresses" hidden></ul>
-            </div>
-            <button type="submit" class="button" id="show">Show schedule</button>
-          </form>
-          <p class="note" id="suggest-note" role="status"></p>
-          <p class="error" id="search-error" role="alert" hidden></p>
-          <div class="picks" id="choices" role="group" aria-labelledby="choices-heading" hidden>
-            <h2 class="picks-heading" id="choices-heading">Which address?</h2>
-            <ul class="saved-list" id="choices-list"></ul>
-            <p class="note" id="choices-more" hidden>There are more matches. Add the rest of the address to narrow them down.</p>
-          </div>
-          <nav class="picks" id="picks" aria-labelledby="picks-heading" hidden>
-            <h2 class="picks-heading" id="picks-heading">Saved addresses</h2>
-            <ul class="saved-list" id="picks-list"></ul>
-          </nav>
-        </div>
+    <h1>Philadelphia trash schedule</h1>
 
-        <div id="answer-view" aria-live="polite" hidden>
-          <h1 class="answer" id="answer"></h1>
-          <p class="instruction" id="instruction"></p>
-          <p class="when" id="when"></p>
-          <div class="closure" id="closure" hidden>
-            <p class="closure-text" id="closure-text"></p>
-            <p id="closure-source">City notice: <span id="closure-title"></span> <a id="closure-link" href="#" rel="noopener noreferrer">Read the notice</a></p>
-          </div>
-          <p class="checked" id="checked"></p>
-        </div>
+    <form class="row" id="search-form" role="search" autocomplete="off" novalidate>
+      <label for="address">Address</label>
+      <div class="combo">
+        <input id="address" name="address" type="text" inputmode="search" spellcheck="false"
+          placeholder="1830 Fitzwater St" role="combobox" aria-autocomplete="list"
+          aria-expanded="false" aria-controls="suggestions" required>
+        <ul class="suggestions" id="suggestions" role="listbox" aria-label="Matching addresses" hidden></ul>
       </div>
-    </section>
+      <button type="submit" id="show">Look up</button>
+    </form>
+    <p class="muted" id="suggest-note" role="status"></p>
+    <p class="error" id="search-error" role="alert" hidden></p>
+    <div id="choices" role="group" aria-labelledby="choices-heading" hidden>
+      <h2 id="choices-heading">Which address?</h2>
+      <ul class="plain" id="choices-list"></ul>
+      <p class="muted" id="choices-more" hidden>There are more matches. Add the rest of the address to narrow them down.</p>
+    </div>
+    <nav id="saved" aria-label="Saved addresses" hidden>
+      <span>Saved:</span>
+      <ul class="inline" id="saved-list"></ul>
+    </nav>
 
-    <div class="details" id="details" hidden>
-      <section class="block" aria-labelledby="upcoming-heading">
-        <h2 id="upcoming-heading">Coming up</h2>
-        <div id="upcoming"></div>
-        <button type="button" class="text-button" id="more" hidden>Show the rest of the year</button>
+    <div id="result" hidden>
+      <h2 class="address" id="place-address"></h2>
+      <p class="notice" id="warnings" hidden></p>
+      <div class="notice" id="closure" role="alert" hidden></div>
+
+      <table class="facts">
+        <tbody>
+          <tr><th scope="row">Next pickup</th><td id="next"></td></tr>
+          <tr id="set-out-row"><th scope="row">Set out</th><td id="set-out"></td></tr>
+          <tr><th scope="row">Why this date</th><td id="why"></td></tr>
+          <tr><th scope="row">Closures</th><td id="checked"></td></tr>
+        </tbody>
+      </table>
+
+      <section aria-labelledby="normal-heading">
+        <h2 id="normal-heading">Normal schedule</h2>
+        <table class="facts">
+          <tbody id="normal"></tbody>
+        </table>
       </section>
 
-      <section class="block" id="holidays-block" aria-labelledby="holidays-heading" hidden>
-        <h2 id="holidays-heading">Holidays</h2>
-        <p class="note">A weekday holiday moves pickups on or after it that week a day later. Any holiday from Monday to Saturday skips the week&rsquo;s second trash pickup.</p>
-        <ul class="holidays" id="holidays"></ul>
+      <section aria-labelledby="upcoming-heading">
+        <h2 id="upcoming-heading">Upcoming pickups</h2>
+        <table class="list pickups">
+          <thead><tr><th scope="col">Date</th><th scope="col">Collected</th><th scope="col">Reason</th></tr></thead>
+          <tbody id="upcoming"></tbody>
+        </table>
+        <button type="button" class="link" id="more" hidden>Show the full year</button>
+        <p class="muted">Holiday changes are worked out from the City’s rules. The City may announce something different closer to the date.</p>
       </section>
 
-      <section class="block" aria-labelledby="feed-heading">
-        <h2 id="feed-heading">Add it to your calendar</h2>
-        <p class="note">Subscribe once and every pickup shows up, including the ones holidays move.</p>
-        <div class="field">
-          <label for="alarm">Remind me the night before at</label>
+      <section id="holidays-block" aria-labelledby="holidays-heading" hidden>
+        <h2 id="holidays-heading">City holidays</h2>
+        <table class="list">
+          <thead><tr><th scope="col">Date</th><th scope="col">Holiday</th></tr></thead>
+          <tbody id="holidays"></tbody>
+        </table>
+      </section>
+
+      <section aria-labelledby="feed-heading">
+        <h2 id="feed-heading">Calendar</h2>
+        <div class="row">
+          <label for="alarm">Reminder the night before</label>
           <select id="alarm">
             <option value="18:00">6:00 PM</option>
             <option value="19:00">7:00 PM</option>
             <option value="20:00" selected>8:00 PM</option>
             <option value="21:00">9:00 PM</option>
             <option value="22:00">10:00 PM</option>
-            <option value="off">Don&rsquo;t remind me</option>
+            <option value="off">None</option>
           </select>
         </div>
-        <div class="feed">
-          <label class="visually-hidden" for="feed-url">Calendar link</label>
+        <div class="row">
+          <label for="feed-url">Link</label>
           <input id="feed-url" type="text" readonly>
-          <button type="button" class="button button-quiet" id="copy">Copy link</button>
+          <button type="button" id="copy">Copy link</button>
         </div>
-        <p class="actions">
-          <a class="button" id="subscribe" href="#">Add to Calendar</a>
-          <a class="text-link" id="json-link" href="#">Schedule as JSON</a>
-        </p>
-        <p class="note">To change the reminder later, subscribe again with the new link. Calendars update on their own schedule, so check here for closures. On a Mac, uncheck Remove Alerts when Calendar asks.</p>
-
-        <div class="save" id="save">
-          <form class="save-new" id="save-new">
-            <p class="note">Save this address in this browser. The first one you save is the one the page opens to.</p>
-            <div class="feed">
-              <label class="visually-hidden" for="save-label">Label</label>
-              <input id="save-label" type="text" maxlength="40" placeholder="Label, like Home" autocomplete="off">
-              <button type="submit" class="button button-quiet">Save address</button>
-            </div>
-          </form>
-          <p class="save-status" id="save-status" hidden></p>
-          <p class="error" id="save-error" role="alert" hidden></p>
-          <details class="manage" id="manage" hidden>
-            <summary class="manage-toggle">Manage addresses</summary>
-            <div class="manage-body">
-              <div class="save-existing" id="save-existing" hidden>
-                <p class="actions">
-                  <button type="button" class="button button-quiet" id="make-default">Make default</button>
-                  <button type="button" class="text-button" id="remove-saved">Remove</button>
-                </p>
-              </div>
-              <div>
-                <h3 id="saved-heading">Saved addresses</h3>
-                <ul class="saved-list" id="saved-list"></ul>
-              </div>
-            </div>
-          </details>
-        </div>
+        <p><a id="subscribe" href="#">Subscribe in a calendar app</a> · <a id="json-link" href="#">Schedule as JSON</a></p>
+        <p class="muted">To change the reminder later, subscribe again with the new link. Calendars update on their own schedule, so check here for closures. On a Mac, uncheck Remove Alerts when Calendar asks.</p>
       </section>
 
-      <p class="warnings" id="warnings" hidden></p>
+      <section aria-labelledby="save-heading">
+        <h2 id="save-heading">Save this address</h2>
+        <form class="row" id="save-new">
+          <label for="save-label">Label (optional)</label>
+          <input id="save-label" type="text" maxlength="40" autocomplete="off">
+          <button type="submit">Save</button>
+        </form>
+        <p id="save-status" hidden></p>
+        <p class="error" id="save-error" role="alert" hidden></p>
+        <p id="save-existing" hidden>
+          <button type="button" id="make-default">Make default</button>
+          <button type="button" id="remove-saved">Remove</button>
+        </p>
+        <p class="muted">Saved only in this browser.</p>
+      </section>
+
+      <section aria-labelledby="sources-heading">
+        <h2 id="sources-heading">Sources</h2>
+        <ul class="sources" id="sources"></ul>
+      </section>
     </div>
   </main>
 
-  <footer class="footer">
-    <p>Pickup days come from the City of Philadelphia&rsquo;s address records, and closures from its Office of Emergency Management. This site isn&rsquo;t run by the City.</p>
+  <footer>
+    <p>Not run by the City of Philadelphia.</p>
   </footer>
 </body>
 </html>

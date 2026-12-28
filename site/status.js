@@ -1,4 +1,4 @@
-// Decides what to say about closures, set-out times and moved pickups.
+// Decides what to say about closures.
 
 // How old the last successful check for closures can be before they're
 // unknown. The site is rebuilt every 15 minutes, but GitHub can run late.
@@ -47,13 +47,6 @@ export function closureNotice(collection, file) {
 // anything else, like a javascript: link, is dropped.
 export function webLink(url) {
   return url && URL.canParse(url) && /^https?:$/.test(new URL(url).protocol) ? url : '';
-}
-
-// setOutTime is when trash can go out the evening before a pickup, by the
-// city's rules: 5 PM from October to March, and 7 PM from April to September.
-export function setOutTime(evening) {
-  const month = evening.getMonth() + 1;
-  return month >= 4 && month <= 9 ? '7 PM' : '5 PM';
 }
 
 // today returns the date in Philadelphia, as local midnight.

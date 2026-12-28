@@ -42,6 +42,12 @@ The city's holidays are computed for every year: the federal holidays, plus Good
 
 These match the City's notices for Thanksgiving and Christmas 2026 and the week of July 4, 2026.
 
+## Reasons and sources
+
+Each date on the page says why it is when it is, with a link to the City page the rule comes from, and the page ends with a list of those pages and what they say. They're in `site/explain.js`. An address gets a second weekly pickup if the City's record for it lists a second trash day.
+
+Set-out hours follow the City's rules: from 5 PM to 7 AM from October to March, and from 7 PM to 7 AM from April to September. In Center City, from Vine St to Bainbridge St and river to river, they're 6 PM to 6 AM and 8 PM to 6 AM.
+
 ## Files
 
 | Path | What |
@@ -77,9 +83,7 @@ npm test
 
 ## Credit
 
-The schedule and holiday rules, the calendar writer and the page's design are from [zackwag/phila-trashday](https://github.com/zackwag/phila-trashday). The holiday rules follow the `phila_gov` source in [Waste Collection Schedule](https://github.com/mampfes/hacs_waste_collection_schedule).
-
-The page uses [Overpass](https://github.com/RedHatOfficial/Overpass), under the SIL Open Font License (`site/fonts/OFL.txt`).
+The schedule and holiday rules and the calendar writer are from [zackwag/phila-trashday](https://github.com/zackwag/phila-trashday). The holiday rules follow the `phila_gov` source in [Waste Collection Schedule](https://github.com/mampfes/hacs_waste_collection_schedule).
 
 This site isn't run by the City of Philadelphia.
 
