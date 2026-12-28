@@ -5,11 +5,11 @@ import { h, sourceLink, svg } from './dom.js';
 import { addDays } from './model.js';
 
 export const LAYOUTS = [
-  { id: 'sentence', name: 'Sentence' },
-  { id: 'count', name: 'Countdown' },
-  { id: 'tile', name: 'Calendar page' },
-  { id: 'strip', name: 'Next 7 days' },
-  { id: 'bins', name: 'By bin' },
+  { id: 'sign', name: 'Street sign' },
+  { id: 'paper', name: 'Newspaper' },
+  { id: 'receipt', name: 'Receipt' },
+  { id: 'board', name: 'Departure board' },
+  { id: 'note', name: 'Sticky note' },
 ];
 
 const upperFirst = (text) => text.charAt(0).toUpperCase() + text.slice(1);
@@ -71,107 +71,97 @@ function notes(model) {
 
 // The five layouts. Each returns the main answer.
 
-function sentence(model) {
+const dayWord = (p) => (p.away <= 1 ? upperFirst(p.relative) : weekday(p));
+const plural = (kinds, one, two) => (kinds.length === 2 ? two : one);
+
+function sign(model) {
   const { next } = model;
-  const verb = next.kinds.length === 2 ? 'go' : 'goes';
-  const words = next.away === 0
-    ? [`${kindsText(next.kinds)} ${next.kinds.length === 2 ? 'get' : 'gets'} picked up `, h('em', {}, 'today'), '.']
-    : [`${kindsText(next.kinds)} ${verb} out `, h('em', {}, evening(model)), '.'];
   return h(
     'div',
-    { class: 'l-sentence' },
-    h('p', { class: 'words' }, words),
-    h('p', { class: 'sub' }, next.away === 0 ? outLine(model) : `After ${model.goesOut.from}, for pickup ${weekday(next)}, ${monthDay(next)}`),
+    { class: 'l-sign' },
+    h('div', { class: 'sign' },
+      h('p', { class: 'sign-top' }, next.away === 0 ? 'Trash day' : 'Next trash day'),
+      h('p', { class: 'sign-day' }, dayWord(next)),
+      h('p', { class: 'sign-date' }, monthDay(next)),
+      h('p', { class: 'sign-kinds' }, bins(next.kinds), kindsText(next.kinds))),
+    h('div', { class: 'sign sign-small' }, h('p', {}, outLine(model))),
   );
 }
 
-function count(model) {
-  const { next } = model;
-  let big = String(next.away);
-  let label = next.away === 1 ? 'day until trash day' : 'days until trash day';
-  if (next.away === 0) {
-    big = 'Today';
-    label = 'is trash day';
-  }
+function paper(model) {
+  const { next, goesOut, today } = model;
+  const dateline = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).format(Date.parse(`${today}T00:00:00Z`));
+  const headline = next.away === 0
+    ? `${kindsText(next.kinds)} ${plural(next.kinds, 'is', 'are')} picked up today`
+    : `${kindsText(next.kinds)} ${plural(next.kinds, 'goes', 'go')} out ${evening(model)}`;
   return h(
     'div',
-    { class: 'l-count' },
-    h('p', { class: 'big' }, big),
-    h('p', { class: 'label' }, label),
-    h('p', { class: 'sub' }, `${weekday(next)}, ${monthDay(next)}`),
-    h('p', { class: 'kinds' }, bins(next.kinds), kindsText(next.kinds)),
-    h('p', { class: 'out' }, outLine(model)),
+    { class: 'l-paper' },
+    h('p', { class: 'masthead' }, 'The Trash Day'),
+    h('p', { class: 'dateline' }, h('span', {}, 'Philadelphia'), h('span', {}, dateline)),
+    h('p', { class: 'headline' }, headline),
+    h('p', { class: 'deck' }, next.away === 0
+      ? `Bins have to be out by ${goesOut.until}.`
+      : `Pickup is ${next.long}. Bins can go out after ${goesOut.from} the night before.`),
   );
 }
 
-function tile(model) {
-  const { next } = model;
-  const [month, day] = monthDay(next).split(' ');
+function receipt(model) {
+  const { next, goesOut, address } = model;
+  const line = (left, right) => h('p', { class: 'r-line' }, h('span', {}, left), h('span', { class: 'fill', 'aria-hidden': 'true' }), h('span', {}, right));
   return h(
     'div',
-    { class: 'l-tile' },
-    h('div', { class: 'page-tile', 'aria-label': next.long, role: 'img' },
-      h('span', { class: 'month' }, month.slice(0, 3)),
-      h('span', { class: 'num' }, day),
-      h('span', { class: 'dow' }, weekday(next))),
-    h('div', { class: 'beside' },
-      h('p', { class: 'when' }, upperFirst(next.relative)),
-      h('p', { class: 'kinds' }, bins(next.kinds), kindsText(next.kinds)),
-      h('p', { class: 'out' }, outLine(model))),
+    { class: 'l-receipt' },
+    h('div', { class: 'slip' },
+      h('p', { class: 'r-head' }, 'Philly trash day'),
+      h('p', { class: 'r-center' }, address),
+      h('hr'),
+      line('Next pickup', next.short),
+      line('When', next.relative),
+      h('hr'),
+      line('Trash', next.kinds.includes('trash') ? 'Yes' : 'No'),
+      line('Recycling', next.kinds.includes('recycling') ? 'Yes' : 'No'),
+      h('hr'),
+      line('Put out', next.away === 0 ? `By ${goesOut.until}` : `${goesOut.isTonight ? 'Tonight' : goesOut.short.split(',')[0]} ${goesOut.from}`),
+      line('Out by', `${goesOut.until} ${next.short.split(',')[0]}`),
+      h('p', { class: 'r-center r-foot' }, 'Data from the City of Philadelphia')),
   );
 }
 
-function strip(model) {
-  const { next, pickups, today } = model;
-  const byDate = new Map(pickups.map((p) => [p.date, p]));
-  const days = Array.from({ length: 7 }, (_, i) => addDays(today, i));
-  const name = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'short' });
+function board(model) {
+  const { pickups, next, goesOut } = model;
+  const status = (p) => ({
+    canceled: 'Canceled', suspended: 'Suspended', moved: 'Moved', possible: 'May be late', unknown: 'Check', rescheduled: 'New date',
+  })[p.state] ?? 'On time';
+  const fmt = (p) => `${p.short.split(',')[0]} ${monthDay(p).split(' ')[1].padStart(2, '0')} ${monthDay(p).split(' ')[0].slice(0, 3)}`;
+  const rows = pickups.slice(0, 5);
   return h(
     'div',
-    { class: 'l-strip' },
-    h('ol', { class: 'days' }, days.map((date, i) => {
-      const p = byDate.get(date);
-      const label = name.format(Date.parse(`${date}T00:00:00Z`));
-      let state = '';
-      if (p) {
-        state = isOff(p) ? 'is-off' : 'is-pickup';
-      }
-      return h(
-        'li',
-        { class: `${state}${p === next ? ' is-next' : ''}` },
-        h('span', { class: 'dow' }, i === 0 ? 'Today' : label),
-        h('span', { class: 'num' }, String(Number(date.slice(8)))),
-        h('span', { class: 'mark' }, p && !isOff(p) ? bins(p.kinds) : p && h('span', { 'aria-label': 'No pickup' }, '×')),
-      );
-    })),
-    h('p', { class: 'line' }, h('strong', {}, `${upperFirst(next.away <= 1 ? next.relative : weekday(next))}: `), kindsText(next.kinds).toLowerCase()),
-    h('p', { class: 'out' }, outLine(model)),
+    { class: 'l-board' },
+    h('div', { class: 'board-top' }, h('p', {}, 'Collections'), h('p', { class: 'board-out' }, next.away === 0 ? `Out by ${goesOut.until}` : `Out ${goesOut.isTonight ? 'tonight' : goesOut.short.split(',')[0]} ${goesOut.from}`)),
+    h('table', {},
+      h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Day'), h('th', { scope: 'col' }, 'Service'), h('th', { scope: 'col' }, 'Status'))),
+      h('tbody', {}, rows.map((p) => h('tr', { class: `${p === next ? 'is-next' : ''}${isOff(p) ? ' is-off' : ''}` },
+        h('td', {}, fmt(p)),
+        h('td', {}, isOff(p) ? 'No pickup' : kindsText(p.kinds).replace(' and ', ' + ')),
+        h('td', { class: `st st-${p.state}` }, status(p)))))),
   );
 }
 
-function byBin(model) {
-  const { pickups, goesOut } = model;
-  const nextFor = (kind) => pickups.find((p) => !isOff(p) && p.kinds.includes(kind));
-  const column = (kind) => {
-    const p = nextFor(kind);
-    return h(
-      'div',
-      { class: `col col-${kind}` },
-      bin(kind),
-      h('p', { class: 'kind' }, upperFirst(kind)),
-      h('p', { class: 'day' }, p ? (p.away <= 1 ? upperFirst(p.relative) : weekday(p)) : 'None'),
-      p && h('p', { class: 'date' }, monthDay(p)),
-    );
-  };
+function note(model) {
+  const { next, goesOut } = model;
   return h(
     'div',
-    { class: 'l-bins' },
-    h('div', { class: 'cols' }, column('trash'), column('recycling')),
-    h('p', { class: 'out' }, outLine({ ...model, goesOut })),
+    { class: 'l-note' },
+    h('div', { class: 'sticky' },
+      h('p', { class: 'n-what' }, kindsText(next.kinds).replace(' and ', ' + ')),
+      h('p', { class: 'n-when' }, next.away === 0 ? 'out by ' + goesOut.until : `out ${evening(model)}`),
+      next.away !== 0 && h('p', { class: 'n-time' }, `after ${goesOut.from}`),
+      h('p', { class: 'n-for' }, `pickup ${next.short}`)),
   );
 }
 
-const DRAW = { sentence, count, tile, strip, bins: byBin };
+const DRAW = { sign, paper, receipt, board, note };
 
 // More: everything else, kept short.
 
@@ -259,7 +249,7 @@ function sources({ normal, twice, goesOut, closures, holidayNote, sources: list 
 
 // render replaces what's in root with the schedule, in the named layout.
 export function render(root, model, actions, layout) {
-  const draw = DRAW[layout] ?? sentence;
+  const draw = DRAW[layout] ?? sign;
   root.replaceChildren(
     h('section', { class: 'answer', 'aria-label': 'Next pickup' }, model.next ? draw(model) : h('p', { class: 'none' }, 'No pickup scheduled.')),
     notes(model),
