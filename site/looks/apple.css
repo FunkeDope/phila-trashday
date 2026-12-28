@@ -248,6 +248,36 @@ html[data-layout="apple"] .ios-actions a {
   display: block;
 }
 
+/* Two pickups a week: its own cell, with a blue 2. */
+
+html[data-layout="apple"] .twice {
+  position: relative;
+  margin-top: 20px;
+  padding: 11px 16px 11px 50px;
+  background: var(--cell);
+  border-radius: 10px;
+}
+
+html[data-layout="apple"] .twice::before {
+  position: absolute;
+  top: 11px;
+  left: 16px;
+  width: 22px;
+  height: 22px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 22px;
+  color: #fff;
+  text-align: center;
+  background: var(--tint);
+  border-radius: 50%;
+  content: "2";
+}
+
+html[data-layout="apple"] .twice strong {
+  font-weight: 600;
+}
+
 /* Notices: rows with a round mark. */
 
 html[data-layout="apple"] .notes {

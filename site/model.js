@@ -15,6 +15,8 @@ const format = (options) => {
 const longDate = format({ weekday: 'long', month: 'long', day: 'numeric' });
 const shortDate = format({ weekday: 'short', month: 'short', day: 'numeric' });
 
+const NO_SECOND_IN_HOLIDAY_WEEK = 'There’s no second pickup in a week with a City holiday.';
+
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 // describe names a date in the ways designs need. away is in days from today.
@@ -113,8 +115,9 @@ export function buildModel({ data, closures, now, today }) {
       ],
       rules: [
         { text: 'Recycling is only collected on the first day.', source: SOURCES.twice },
-        { text: 'There’s no second pickup in a week with a City holiday.', source: SOURCES.twice },
+        { text: NO_SECOND_IN_HOLIDAY_WEEK, source: SOURCES.twice },
       ],
+      holidayRule: NO_SECOND_IN_HOLIDAY_WEEK,
     },
     holidays: data.holidays.filter((h) => h.date >= today).map((h) => ({ ...describe(h.date, today), name: h.name || 'Holiday' })),
     holidayNote: 'Holiday changes are worked out from the City’s rules. The City may announce something different closer to the date.',

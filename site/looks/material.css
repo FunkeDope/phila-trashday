@@ -255,6 +255,23 @@ html[data-layout="material"] .choices .note {
   color: var(--on-surface-variant);
 }
 
+/* Two pickups a week: a tonal card, right under the list. */
+
+html[data-layout="material"] .twice {
+  margin: 0 0 8px;
+  padding: 16px 16px 16px 56px;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.25px;
+  color: var(--on-secondary-container);
+  background: var(--secondary-container) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%231d192b' d='M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z'/%3E%3C/svg%3E") 16px 14px / 24px no-repeat;
+  border-radius: 12px;
+}
+
+html[data-layout="material"] .twice strong {
+  font-weight: 500;
+}
+
 /* Notices: one small card each. */
 
 html[data-layout="material"] .notes {

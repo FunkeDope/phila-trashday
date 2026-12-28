@@ -59,6 +59,16 @@ function notes(model) {
   return list.length > 0 && h('ul', { class: 'notes' }, list);
 }
 
+// twiceWeekly says an address has two pickups a week, and which is which.
+function twiceWeekly({ twice, normal }) {
+  return twice.isEligible && h(
+    'p',
+    { class: 'twice' },
+    h('strong', {}, 'Two pickups a week: '),
+    `${normal.first.name} for trash and recycling, ${normal.second.name} for trash only. ${twice.holidayRule}`,
+  );
+}
+
 // when names the time to act, as a heading: Today, Tonight, Friday night.
 const when = (model) => (model.next.away === 0 ? 'Today' : upperFirst(evening(model)));
 
@@ -238,6 +248,7 @@ export function render(root, model, actions, layout) {
   const draw = DRAW[layout] ?? blue;
   root.replaceChildren(
     h('section', { class: 'answer', 'aria-label': 'Next pickup' }, model.next ? draw(model) : h('p', { class: 'none' }, 'No pickup scheduled.')),
+    twiceWeekly(model),
     notes(model),
     more(model, actions),
   );

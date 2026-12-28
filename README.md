@@ -44,7 +44,7 @@ These match the City's notices for Thanksgiving and Christmas 2026 and the week 
 
 ## Layouts
 
-The page has three layouts, switched at the bottom and remembered in the browser. Each shows when to put the bins out, which bins and the pickup day, with anything different underneath. The rest is under More. `site/view.js` draws them, and each has a stylesheet in `site/looks/`.
+The page has three layouts, switched at the bottom and remembered in the browser. Each shows when to put the bins out, which bins and the pickup day, with anything different underneath. An address with two pickups a week says so, with both days. The rest is under More. `site/view.js` draws them, and each has a stylesheet in `site/looks/`.
 
 Each follows a published design system, with that system's own sizes, colors and components.
 

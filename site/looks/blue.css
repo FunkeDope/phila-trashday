@@ -233,24 +233,28 @@ html[data-layout="blue"] .notes {
   order: 2;
 }
 
-html[data-layout="blue"] .lede {
+html[data-layout="blue"] .twice {
   order: 3;
 }
 
-html[data-layout="blue"] .l-blue > h3 {
+html[data-layout="blue"] .lede {
   order: 4;
 }
 
-html[data-layout="blue"] .facts {
+html[data-layout="blue"] .l-blue > h3 {
   order: 5;
 }
 
-html[data-layout="blue"] .cta {
+html[data-layout="blue"] .facts {
   order: 6;
 }
 
-html[data-layout="blue"] .more {
+html[data-layout="blue"] .cta {
   order: 7;
+}
+
+html[data-layout="blue"] .more {
+  order: 8;
 }
 
 html[data-layout="blue"] :is(h2, h3) {
@@ -278,6 +282,7 @@ html[data-layout="blue"] .notes {
 }
 
 html[data-layout="blue"] .on-schedule,
+html[data-layout="blue"] .twice,
 html[data-layout="blue"] .notes li {
   margin-bottom: 0.5rem;
   padding: 1rem 1rem 1rem 3.4rem;
@@ -290,6 +295,16 @@ html[data-layout="blue"] .notes li {
 
 html[data-layout="blue"] .notes li {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%23a1a1a1'/%3E%3Cpath fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' d='M12 11v7M12 6.4v.2'/%3E%3C/svg%3E");
+}
+
+/* Two pickups a week: a blue 2. */
+html[data-layout="blue"] .twice {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%230f4d90'/%3E%3Ctext x='12' y='17.2' text-anchor='middle' font-family='Arial,sans-serif' font-size='15' font-weight='700' fill='%23fff'%3E2%3C/text%3E%3C/svg%3E");
+}
+
+html[data-layout="blue"] .twice strong {
+  font-weight: 600;
+  color: #000;
 }
 
 html[data-layout="blue"] .notes .note-change {
