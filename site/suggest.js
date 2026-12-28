@@ -68,33 +68,46 @@ function rangeEnd(first, end) {
 }
 
 // matchAddresses returns the addresses that fit what's been typed, best first.
-// The direction can be left out: "18th" finds both N and S 18TH ST.
+// The direction can be left out: "18th" finds both N and S 18TH ST. It can
+// also be one the records don't have, like N Pennock St, which is PENNOCK ST
+// in them. Streets with a different direction are only offered when nothing
+// else fits.
 export function matchAddresses(addresses, { suffix, street }) {
   const words = normalizeAddress(street).replace(/[^A-Z0-9 ]/g, '').split(/\s+/).filter(Boolean);
-  return addresses
+  const ranked = addresses
     .filter((a) => a.suffix.startsWith(suffix))
     .map((a) => ({ ...a, rank: rank(words, a.street.replace(/[^A-Z0-9 ]/g, '').split(' ')) }))
     .filter((a) => a.rank < Infinity)
     // The sort is stable, so streets stay in order within a rank.
-    .sort((a, b) => a.rank - b.rank)
-    .map((a) => a.address);
+    .sort((a, b) => a.rank - b.rank);
+  const fit = ranked.filter((a) => a.rank < OTHER_DIRECTION);
+  return (fit.length > 0 ? fit : ranked).map((a) => a.address);
 }
+
+const NO_DIRECTION = 3;
+const OTHER_DIRECTION = 4;
 
 // rank says how well typed words fit a street: 0 from its start, 1 from after
 // its direction, and 2 from a later word, like "bernard" in SAINT BERNARD.
+// The rest are for a street that fits apart from the direction typed.
 function rank(words, street) {
   if (words.length === 0) {
     return 0;
   }
-  const afterDirection = /^[NSEW]$/.test(street[0]) && street.length > 1 ? 1 : 0;
+  const afterDirection = isDirection(street[0]) && street.length > 1 ? 1 : 0;
   // The last word is the type of street, which doesn't narrow anything down.
   for (let i = 0; i < Math.max(1, street.length - 1); i++) {
     if (fits(words, street.slice(i))) {
       return i === 0 ? 0 : i === afterDirection ? 1 : 2;
     }
   }
+  if (isDirection(words[0]) && words.length > 1 && fits(words.slice(1), street.slice(afterDirection))) {
+    return afterDirection ? OTHER_DIRECTION : NO_DIRECTION;
+  }
   return Infinity;
 }
+
+const isDirection = (word) => /^[NSEW]$/.test(word);
 
 // fits reports whether street starts with words, of which the last may be
 // unfinished.

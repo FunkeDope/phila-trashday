@@ -58,6 +58,11 @@ for (const [query, want] of [
   ['1500 york road', ['1500 OLD YORK RD']],
   ['1500 south st', ['1500 SOUTH ST']],
   ['1500 1/2 shurs', ['1500 1/2 SHURS LN']],
+  // The records have no direction for these, or another one.
+  ['1500 n mck', ['1500 MCKEAN ST']],
+  ['1500 n old york', ['1500 OLD YORK RD']],
+  ['1500 n somerset st', ['1500 W SOMERSET ST']],
+  ['1500 s sp', ['1500 SPRUCE ST']],
   ['1500 vine', []],
   ['1500 n broad st philadelphia', []],
 ]) {

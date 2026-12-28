@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { displayAddress, normalizeAddress } from '../site/address.js';
-import { lookup, parseProperties } from '../site/ais.js';
+import { lookup, lookupSimilar, parseProperties } from '../site/ais.js';
 import { Store } from '../site/saved.js';
 import { checkedNote, closureNotice, setOutTime, today, webLink } from '../site/status.js';
 
@@ -45,6 +45,18 @@ test('lookup tells an unknown address from a failure', async () => {
   assert.deepEqual(await lookup('9999 FAKE ST', answer(404)), []);
   await assert.rejects(lookup('1 MAIN ST', answer(503)), /503/);
   assert.equal((await lookup('A', answer(200, features(['A', 'TUE']))))[0].days, 'tue');
+});
+
+test('an unknown address is tried without its direction', async () => {
+  const asked = [];
+  const fetchFn = async (url) => {
+    asked.push(decodeURIComponent(url.split('/').at(-1)));
+    return new Response(JSON.stringify(features(['1216 PENNOCK ST', 'MON', 'THU'])));
+  };
+  assert.deepEqual(await lookupSimilar('1216 N PENNOCK ST', fetchFn), [{ address: '1216 PENNOCK ST', days: 'mon-thu' }]);
+  assert.deepEqual(await lookupSimilar('1216 PENNOCK ST', fetchFn), []);
+  assert.deepEqual(await lookupSimilar('800 N ST', fetchFn), []);
+  assert.deepEqual(asked, ['1216 PENNOCK ST']);
 });
 
 function memory() {

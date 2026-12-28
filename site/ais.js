@@ -20,6 +20,13 @@ export async function lookup(address, fetchFn = fetch) {
   return parseProperties(await res.json(), address);
 }
 
+// lookupSimilar returns the properties at an address without its direction,
+// for one the city doesn't know: N Pennock St is PENNOCK ST in its records.
+export async function lookupSimilar(address, fetchFn = fetch) {
+  const without = address.replace(/^(\S+) [NSEW] (?=\S+ \S)/, '$1 ');
+  return without === address ? [] : lookup(without, fetchFn);
+}
+
 // parseProperties returns the properties in an AIS response, as an address
 // and the name of its days' schedule file. days is empty when the city lists
 // no collection day.

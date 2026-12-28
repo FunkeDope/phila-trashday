@@ -3,7 +3,7 @@
 // schedule for those days, and any closures, are files on this site.
 
 import { displayAddress, normalizeAddress } from './address.js';
-import { lookup } from './ais.js';
+import { lookup, lookupSimilar } from './ais.js';
 import { Store } from './saved.js';
 import { checkedNote, closureNotice, setOutTime, today } from './status.js';
 import { Suggester } from './suggest.js';
@@ -459,8 +459,12 @@ async function showAddress(address) {
   $('show').disabled = true;
   try {
     let properties;
+    let similar = [];
     try {
       properties = await lookup(address);
+      if (properties.length === 0) {
+        similar = await lookupSimilar(address);
+      }
     } catch {
       const last = store.recall(address);
       if (!last) {
@@ -471,7 +475,10 @@ async function showAddress(address) {
       await showProperty(last, `The city's address records didn't answer, so these pickup days are from ${when}.`);
       return;
     }
-    if (properties.length === 0) {
+    if (similar.length > 0) {
+      // It isn't quite what was typed, so it's offered rather than shown.
+      showChoices(similar);
+    } else if (properties.length === 0) {
       showSearch(`The city has no property at ${displayAddress(address)}. Write it like 1830 Fitzwater St.`);
     } else if (properties.length > 1) {
       showChoices(properties);
@@ -608,7 +615,9 @@ function wireSearch() {
       return null;
     }
     try {
-      return (await lookup(normalizeAddress(query))).slice(0, MAX_CHOICES).map((p) => p.address);
+      const address = normalizeAddress(query);
+      const properties = await lookup(address);
+      return (properties.length > 0 ? properties : await lookupSimilar(address)).slice(0, MAX_CHOICES).map((p) => p.address);
     } catch {
       return null;
     }
@@ -630,7 +639,7 @@ function wireSearch() {
     }
     close();
     if (addresses) {
-      $('suggest-note').textContent = 'No matching address found.';
+      $('suggest-note').textContent = `The City has no address starting with “${input.value.trim()}”. Check the number and direction.`;
     }
   });
 
