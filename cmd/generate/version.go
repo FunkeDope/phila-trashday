@@ -38,7 +38,8 @@ func version(dir string) error {
 		if err != nil {
 			return err
 		}
-		fmt.Fprintf(sum, "%s %d\n", d.Name(), len(b))
+		// Writing to a hash never fails.
+		sum.Write(fmt.Appendf(nil, "%s %d\n", d.Name(), len(b)))
 		sum.Write(b)
 		if ref != nil {
 			files[path] = b
