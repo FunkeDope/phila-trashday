@@ -4,8 +4,10 @@
 package site
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"strings"
@@ -21,64 +23,6 @@ const (
 	daysBack  = 7
 	daysAhead = 365
 )
-
-// refresh is how often the feeds ask subscribers to fetch them again.
-const refresh = time.Hour
-
-// reminder is a choice of calendar reminder: the hour the evening before a
-// pickup, or none.
-type reminder struct {
-	name string
-	hour int
-}
-
-// reminders are the choices the page offers, by file name.
-var reminders = []reminder{
-	{"1800", 18}, {"1900", 19}, {"2000", 20}, {"2100", 21}, {"2200", 22}, {"off", 0},
-}
-
-// alarm returns the reminder as an offset from the start of the pickup day,
-// so 8 PM is -4h.
-func (r reminder) alarm() *time.Duration {
-	if r.name == "off" {
-		return nil
-	}
-	offset := time.Duration(r.hour-24) * time.Hour
-	return &offset
-}
-
-type collectionJSON struct {
-	ID            string          `json:"id"`
-	Date          string          `json:"date"`
-	ScheduledDate string          `json:"scheduled_date"`
-	Moved         bool            `json:"moved"`
-	Slot          schedule.Slot   `json:"slot"`
-	Kinds         []schedule.Kind `json:"kinds"`
-	Summary       string          `json:"summary"`
-	// Status is the kind of closure that affects the pickup, or
-	// "rescheduled" when the city stated its new date.
-	Status    string `json:"status,omitempty"`
-	ClosureID string `json:"closure_id,omitempty"`
-}
-
-type skipJSON struct {
-	Date    string `json:"date"`
-	Holiday string `json:"holiday"`
-}
-
-type holidayJSON struct {
-	Date string `json:"date"`
-	Name string `json:"name"`
-}
-
-type scheduleJSON struct {
-	PrimaryDay   string           `json:"primary_day"`
-	SecondaryDay string           `json:"secondary_day,omitempty"`
-	GeneratedAt  time.Time        `json:"generated_at"`
-	Holidays     []holidayJSON    `json:"holidays"`
-	Collections  []collectionJSON `json:"collections"`
-	Skipped      []skipJSON       `json:"skipped"`
-}
 
 // AllDays returns every combination of pickup days there are files for: each
 // weekday, alone and with each other day but Sunday as the second. The city
@@ -116,9 +60,7 @@ func Write(dir string, closures []schedule.Closure, now time.Time) error {
 	// included too.
 	holidays := schedule.Holidays{}
 	for year := from.Year() - 1; year <= to.Year(); year++ {
-		for d, name := range schedule.CityHolidays(year) {
-			holidays[d] = name
-		}
+		maps.Copy(holidays, schedule.CityHolidays(year))
 	}
 
 	for _, days := range AllDays() {
@@ -131,11 +73,11 @@ func Write(dir string, closures []schedule.Closure, now time.Time) error {
 			return err
 		}
 		for _, r := range reminders {
-			var b strings.Builder
+			var b bytes.Buffer
 			if err := ical.Write(&b, calendar(days, collections, r), now); err != nil {
-				return err
+				return fmt.Errorf("encode %s calendar: %w", Slug(days), err)
 			}
-			if err := writeFile(filepath.Join(dir, "calendars", Slug(days), r.name+".ics"), []byte(b.String())); err != nil {
+			if err := writeFile(filepath.Join(dir, "calendars", Slug(days), r.name+".ics"), b.Bytes()); err != nil {
 				return err
 			}
 		}
@@ -151,99 +93,4 @@ func writeFile(path string, body []byte) error {
 		return fmt.Errorf("write output: %w", err)
 	}
 	return nil
-}
-
-func toJSON(days schedule.Days, holidays schedule.Holidays, collections []schedule.Collection, from, to, now time.Time) scheduleJSON {
-	out := scheduleJSON{
-		PrimaryDay:  days.Primary.String(),
-		GeneratedAt: now.UTC(),
-		Holidays:    []holidayJSON{},
-		Collections: make([]collectionJSON, len(collections)),
-		Skipped:     []skipJSON{},
-	}
-	if days.HasSecondary {
-		out.SecondaryDay = days.Secondary.String()
-	}
-	for _, h := range holidays.Between(from, to) {
-		// A Saturday holiday only cancels second pickups.
-		if h.Date.Weekday() == time.Saturday && !days.HasSecondary {
-			continue
-		}
-		out.Holidays = append(out.Holidays, holidayJSON{Date: h.Date.Format(schedule.DateLayout), Name: h.Name})
-	}
-	for i, c := range collections {
-		out.Collections[i] = collectionJSON{
-			ID:            c.ID,
-			Date:          c.Date.Format(schedule.DateLayout),
-			ScheduledDate: c.Scheduled.Format(schedule.DateLayout),
-			Moved:         c.Moved(),
-			Slot:          c.Slot,
-			Kinds:         c.Kinds,
-			Summary:       c.Summary(),
-			Status:        status(c),
-		}
-		if c.Closure != nil {
-			out.Collections[i].ClosureID = c.Closure.ID
-		}
-	}
-	for _, s := range schedule.Skipped(days, holidays, from, to) {
-		out.Skipped = append(out.Skipped, skipJSON{Date: s.Date.Format(schedule.DateLayout), Holiday: s.Holiday})
-	}
-	return out
-}
-
-func status(c schedule.Collection) string {
-	switch {
-	case c.Closure == nil:
-		return ""
-	case c.Rescheduled():
-		return "rescheduled"
-	default:
-		return string(c.Closure.Kind)
-	}
-}
-
-func calendar(days schedule.Days, collections []schedule.Collection, r reminder) ical.Calendar {
-	cal := ical.Calendar{
-		ProdID:  "-//phila-trashday//EN",
-		Name:    "Trash and recycling",
-		Refresh: refresh,
-		Events:  make([]ical.Event, len(collections)),
-	}
-	for i, c := range collections {
-		// The ID is the pickup's usual date, so one that moves is the same
-		// event on a new day.
-		e := ical.Event{
-			UID:     c.ID + "." + Slug(days) + "@phila-trashday",
-			Date:    c.Date,
-			Summary: c.Summary(),
-			Alarm:   r.alarm(),
-		}
-		var notes []string
-		if c.Moved() {
-			reason := "for a holiday"
-			if c.Rescheduled() {
-				reason = "by the City"
-			}
-			notes = append(notes, fmt.Sprintf("Moved from %s %s.", c.Scheduled.Format("Monday, January 2"), reason))
-		}
-		if c.Closure != nil && !c.Rescheduled() {
-			switch c.Closure.Kind {
-			case schedule.Suspended:
-				e.Summary = "Suspended: " + e.Summary
-				e.Alarm = nil
-				notes = append(notes, "Collection suspended. New date not announced.")
-			case schedule.Possible:
-				notes = append(notes, "Collection may be delayed or suspended.")
-			case schedule.Unknown:
-				notes = append(notes, "Collection may still be suspended.")
-			}
-		}
-		if c.Closure != nil {
-			notes = append(notes, strings.TrimSpace("City notice: "+c.Closure.Title+" "+c.Closure.URL))
-		}
-		e.Description = strings.Join(notes, "\n")
-		cal.Events[i] = e
-	}
-	return cal
 }

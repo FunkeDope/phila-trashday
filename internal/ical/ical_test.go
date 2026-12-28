@@ -126,8 +126,8 @@ func TestFolding(t *testing.T) {
 }
 
 func TestEscape(t *testing.T) {
-	got := escape("a\\b;c,d\ne\r\nf")
-	if want := `a\\b\;c\,d\ne\nf`; got != want {
+	got := escape("a\\b;c,d\ne\r\nf\rg\x00\x1b\x7f\th")
+	if want := `a\\b\;c\,d\ne\nf\ng` + "\th"; got != want {
 		t.Errorf("escape() = %q, want %q", got, want)
 	}
 }

@@ -112,15 +112,25 @@ func (l *lines) put(s string) {
 	}
 }
 
-// escape escapes a TEXT value (RFC 5545 section 3.3.11).
+var escaper = strings.NewReplacer(
+	`\`, `\\`,
+	";", `\;`,
+	",", `\,`,
+	"\r\n", `\n`,
+	"\r", `\n`,
+	"\n", `\n`,
+)
+
+// escape escapes a TEXT value (RFC 5545 section 3.3.11). Text can't have
+// control characters other than tabs, so the rest are dropped: some
+// calendar apps refuse a whole feed for one.
 func escape(s string) string {
-	return strings.NewReplacer(
-		`\`, `\\`,
-		";", `\;`,
-		",", `\,`,
-		"\r\n", `\n`,
-		"\n", `\n`,
-	).Replace(s)
+	return strings.Map(func(r rune) rune {
+		if r < ' ' && r != '\t' || r == 0x7f {
+			return -1
+		}
+		return r
+	}, escaper.Replace(s))
 }
 
 // duration formats d as an RFC 5545 duration, like -PT4H or PT1H30M.

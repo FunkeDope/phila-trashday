@@ -130,6 +130,8 @@ func TestClosures(t *testing.T) {
 			"Collection may still be suspended.", "Suspended:"},
 		{"rescheduled", schedule.Closure{Kind: schedule.Suspended, Moves: []schedule.Move{{From: day("2026-02-23"), To: day("2026-02-25")}}},
 			"rescheduled", "2026-02-25", `Moved from Monday\, February 23 by the City.`, "Suspended:"},
+		{"rescheduled within the closure", schedule.Closure{Kind: schedule.Suspended, Moves: []schedule.Move{{From: day("2026-02-23"), To: day("2026-02-24")}}},
+			"rescheduled", "2026-02-24", `Moved from Monday\, February 23 by the City.`, "Suspended:"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -191,6 +193,8 @@ func TestParseClosures(t *testing.T) {
 		"to":             {`"from":"2026-07-17","to":"2026-07-17"`, `"from":"2026-07-17","to":""`},
 		"order":          {`"from":"2026-07-17","to":"2026-07-17"`, `"from":"2026-07-17","to":"2026-07-16"`},
 		"move":           {`"to":"2026-07-18"`, `"to":"Saturday"`},
+		"move outside":   {`"moves":[{"from":"2026-07-17"`, `"moves":[{"from":"2026-07-16"`},
+		"no closures":    {`"closures"`, `"closed"`},
 	} {
 		if _, err := ParseClosures([]byte(strings.Replace(good, edit[0], edit[1], 1))); err == nil {
 			t.Errorf("%s: ParseClosures() succeeded, want an error", name)
@@ -199,11 +203,34 @@ func TestParseClosures(t *testing.T) {
 }
 
 func TestWriteFailure(t *testing.T) {
-	file := filepath.Join(t.TempDir(), "file")
-	if err := os.WriteFile(file, nil, 0o644); err != nil {
+	for _, name := range []string{"schedules", "calendars"} {
+		dir := t.TempDir()
+		if err := os.WriteFile(filepath.Join(dir, name), nil, 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if err := Write(dir, nil, time.Now()); err == nil {
+			t.Errorf("Write() succeeded with a file for %s", name)
+		}
+	}
+	dir := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(dir, "schedules", "mon.json"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := Write(file, nil, time.Now()); err == nil {
-		t.Error("Write() succeeded with a file for its directory")
+	if err := Write(dir, nil, time.Now()); err == nil {
+		t.Error("Write() succeeded with a directory for a file")
+	}
+}
+
+// Pickups run from a week ago to a year ahead of the day it is in the city.
+func TestWindow(t *testing.T) {
+	// 11 PM on Tuesday, December 29 is already Wednesday in UTC.
+	dir := generate(t, nil, time.Date(2026, 12, 29, 23, 0, 0, 0, newYork(t)))
+	got := read[scheduleJSON](t, filepath.Join(dir, "schedules", "tue.json"))
+	first, last := got.Collections[0].Date, got.Collections[len(got.Collections)-1].Date
+	if first != "2026-12-22" || last != "2027-12-28" {
+		t.Errorf("pickups run from %s to %s, want 2026-12-22 to 2027-12-28", first, last)
+	}
+	if want := time.Date(2026, 12, 30, 4, 0, 0, 0, time.UTC); !got.GeneratedAt.Equal(want) {
+		t.Errorf("generated_at = %s, want %s", got.GeneratedAt, want)
 	}
 }

@@ -44,12 +44,6 @@ func (c Closure) covers(d time.Time) bool {
 	return !d.Before(c.From) && !d.After(c.To)
 }
 
-// Rescheduled reports whether the pickup is on a new date the city stated
-// for a closure.
-func (c Collection) Rescheduled() bool {
-	return c.Closure != nil && !c.Closure.covers(c.Date)
-}
-
 // Apply returns collections with each one's closure set, and moved to its
 // new date if the city stated one. When several closures cover a pickup, a
 // suspension outranks the other kinds, and then the latest announcement
@@ -65,6 +59,7 @@ func Apply(collections []Collection, closures []Closure) []Collection {
 		for _, m := range c.Moves {
 			if m.From.Equal(out[i].Date) {
 				out[i].Date = m.To
+				out[i].Rescheduled = true
 				break
 			}
 		}

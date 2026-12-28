@@ -2,6 +2,7 @@ package site
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"time"
 
@@ -43,6 +44,10 @@ func ParseClosures(b []byte) ([]schedule.Closure, error) {
 	if f.SchemaVersion != schemaVersion {
 		return nil, fmt.Errorf("closures have schema version %d, want %d", f.SchemaVersion, schemaVersion)
 	}
+	// No closures is an empty list, so a missing one is a mistake.
+	if f.Closures == nil {
+		return nil, errors.New("closures file has no list of closures")
+	}
 	out := make([]schedule.Closure, len(f.Closures))
 	for i, c := range f.Closures {
 		closure, err := c.parse()
@@ -72,6 +77,9 @@ func (c closureJSON) parse() (schedule.Closure, error) {
 		from, to, err := parseDates(m.From, m.To)
 		if err != nil {
 			return schedule.Closure{}, err
+		}
+		if from.Before(out.From) || from.After(out.To) {
+			return schedule.Closure{}, fmt.Errorf("moves a pickup on %s, which it doesn't cover", m.From)
 		}
 		out.Moves = append(out.Moves, schedule.Move{From: from, To: to})
 	}
