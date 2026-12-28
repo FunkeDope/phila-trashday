@@ -45,7 +45,7 @@ function setOutWindow(date, centerCity, today) {
 }
 
 function pickup(item, data, closures, today) {
-  const { text, source, isRegular } = explain(item, data.holidays);
+  const { text, source, isRegular, holiday } = explain(item, data.holidays);
   const notice = item.skipped ? null : closureNotice(item, closures);
   let state = 'regular';
   if (item.skipped) {
@@ -61,6 +61,8 @@ function pickup(item, data, closures, today) {
     kinds: item.skipped ? [] : item.kinds,
     isSecond: item.skipped || item.slot === 'secondary',
     usual: item.moved ? describe(item.scheduled_date, today) : null,
+    // The holiday a pickup moved or was canceled for.
+    holiday: holiday ?? null,
     goesOut: state === 'canceled' || state === 'suspended' ? null : setOutWindow(item.date, data.centerCity, today),
     reason: { text, source: isRegular ? recordSource(data.address) : source ?? null },
     alert: notice && { text: notice.text, title: notice.title, url: notice.url },

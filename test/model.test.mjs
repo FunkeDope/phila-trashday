@@ -35,7 +35,8 @@ test('the next pickup, and what it replaces', () => {
   assert.deepEqual([m.next.date, m.next.long, m.next.relative, m.next.state], ['2027-01-02', 'Saturday, January 2', 'in 6 days', 'moved']);
   assert.equal(m.next.usual.date, '2027-01-01');
   assert.equal(m.next.reason.source, SOURCES.holidays);
-  assert.deepEqual(m.missed.map((p) => [p.date, p.state, p.kinds]), [['2026-12-29', 'canceled', []]]);
+  assert.deepEqual(m.missed.map((p) => [p.date, p.state, p.kinds, p.holiday]), [['2026-12-29', 'canceled', [], "New Year's Day"]]);
+  assert.equal(m.next.holiday, "New Year's Day");
   assert.deepEqual([m.goesOut.date, m.goesOut.from, m.goesOut.until, m.goesOut.isTonight], ['2027-01-01', '5 PM', '7 AM', false]);
   // Each pickup that will happen has its own window.
   assert.deepEqual(m.pickups.map((p) => p.goesOut?.date ?? null), [null, '2027-01-01', '2027-01-04', '2027-01-07']);

@@ -11,7 +11,7 @@ const pickup = (scheduled_date, date, rest = {}) => ({ scheduled_date, date, mov
 
 test('a moved pickup names its holiday and the rule', () => {
   assert.deepEqual(explain(pickup('2027-01-01', '2027-01-02'), holidays), {
-    text: "Moved from Friday, 1 day later: New Year's Day (Fri, Jan 1).", source: SOURCES.holidays,
+    text: "Moved from Friday, 1 day later: New Year's Day (Fri, Jan 1).", source: SOURCES.holidays, holiday: "New Year's Day",
   });
   // The holiday is earlier in the week, not on the usual day.
   assert.match(explain(pickup('2027-01-20', '2027-01-21'), holidays).text, /^Moved from Wednesday, 1 day later: Martin Luther King, Jr\. Day \(Mon, Jan 18\)\.$/);
@@ -22,13 +22,14 @@ test('Thanksgiving moves pickups two days, for both holidays', () => {
     assert.deepEqual(explain(pickup(from, to), holidays), {
       text: `Moved from ${day}, 2 days later: Thanksgiving (Thu, Nov 26) and Thanksgiving Friday (Fri, Nov 27).`,
       source: SOURCES.thanksgiving,
+      holiday: "Thanksgiving and Thanksgiving Friday",
     });
   }
 });
 
 test('a canceled second pickup names the holiday that week', () => {
   assert.deepEqual(explain({ skipped: true, date: '2026-12-29', holiday: "New Year's Day" }, holidays), {
-    text: "Second pickup canceled: New Year's Day (Fri, Jan 1) is a City holiday that week.", source: SOURCES.twice,
+    text: "Second pickup canceled: New Year's Day (Fri, Jan 1) is a City holiday that week.", source: SOURCES.twice, holiday: "New Year's Day",
   });
 });
 

@@ -219,6 +219,7 @@ a {
 }
 
 .answer {
+  margin-top: 1.25rem;
   padding: 1.5rem;
   border-radius: 1.25rem;
   background: var(--card);
@@ -262,6 +263,11 @@ a {
 
 .answer .out {
   margin-top: 0.4rem;
+  font-weight: 600;
+}
+
+.answer .out span {
+  font-weight: 400;
   color: var(--muted);
 }
 
@@ -272,14 +278,16 @@ a {
 }
 
 .answer-now .label,
-.answer-now .date,
-.answer-now .out {
+.answer-now .date {
   color: rgb(255 255 255 / 85%);
 }
 
 .answer-now .out {
-  font-weight: 600;
   color: #fff;
+}
+
+.answer-now .out span {
+  color: rgb(255 255 255 / 85%);
 }
 
 .answer-now .bin-trash {
@@ -313,33 +321,12 @@ a {
 }
 
 .change {
-  margin-top: 1rem;
+  margin-top: 1rem !important;
   padding: 0.7rem 0.9rem;
   border-radius: 0.75rem;
+  font-weight: 600;
   color: var(--flag-text);
   background: var(--flag-bg);
-}
-
-.change summary {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-  list-style: none;
-}
-
-.change summary::-webkit-details-marker {
-  display: none;
-}
-
-.change .why {
-  font-weight: 400;
-  text-decoration: underline;
-}
-
-.change p {
-  margin-top: 0.5rem;
 }
 
 .change a {
@@ -405,12 +392,6 @@ a {
   color: var(--flag-text);
 }
 
-@media (prefers-color-scheme: dark) {
-  .soon-list small {
-    color: var(--flag-text);
-  }
-}
-
 .soon-list .off {
   color: var(--muted);
 }
@@ -428,16 +409,25 @@ a {
   cursor: pointer;
 }
 
-/* The rest */
+/* Normal week */
 
-.more {
-  margin-top: 1.75rem;
-  font-size: 0.95rem;
+.week h2 {
+  margin: 1.75rem 0 0.4rem;
+  font-size: 1rem;
   color: var(--muted);
 }
 
-.more > p {
-  margin: 0 0 0.5rem;
+.aside {
+  margin: 0.6rem 0 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+/* Reminders, saving and sources */
+
+.tools {
+  margin-top: 1.75rem;
+  border-bottom: 1px solid var(--line);
 }
 
 .tools details {
@@ -445,18 +435,45 @@ a {
 }
 
 .tools summary {
-  padding: 0.75rem 0;
-  color: var(--text);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 3rem;
+  font-weight: 600;
   cursor: pointer;
+  list-style: none;
+}
+
+.tools summary::-webkit-details-marker {
+  display: none;
+}
+
+.tools summary::after {
+  content: "";
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-right: 0.25rem;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: rotate(45deg) translateY(-25%);
+}
+
+.tools details[open] summary::after {
+  transform: rotate(-135deg);
 }
 
 .panel {
   padding-bottom: 1rem;
 }
 
+.panel > p {
+  margin: 0 0 0.75rem;
+}
+
 .panel .link {
   display: block;
-  padding: 0.4rem 0;
+  padding: 0.35rem 0;
+  text-align: left;
 }
 
 .row {
@@ -464,17 +481,13 @@ a {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
-  margin-bottom: 0.5rem;
-}
-
-.row .link {
-  display: inline;
+  margin-bottom: 0.75rem;
 }
 
 .panel input,
 .panel select {
   flex: 1;
-  min-width: 0;
+  min-width: 10rem;
   height: 2.75rem;
   padding: 0 0.75rem;
   border: 1px solid var(--line);
@@ -496,22 +509,32 @@ a {
   cursor: pointer;
 }
 
+.button-quiet {
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+
 @media (prefers-color-scheme: dark) {
-  .button {
+  .button:not(.button-quiet) {
     color: #0b1f17;
   }
 }
 
-.small {
-  font-size: 0.875rem;
+.facts {
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
 }
 
-.small ul {
-  padding-left: 1.1rem;
+.facts li {
+  display: grid;
+  gap: 0.15rem;
+  margin-bottom: 0.9rem;
 }
 
-.small li {
-  margin-bottom: 0.3rem;
+.facts span {
+  color: var(--muted);
 }
 
 .site-footer {

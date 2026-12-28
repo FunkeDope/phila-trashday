@@ -67,6 +67,7 @@ export function explain(item, holidays) {
     return {
       text: `Second pickup canceled: ${cause.length > 0 ? named(cause) : item.holiday} is a City holiday that week.`,
       source: SOURCES.twice,
+      holiday: item.holiday,
     };
   }
   const usual = weekday(item.scheduled_date);
@@ -77,6 +78,7 @@ export function explain(item, holidays) {
     return {
       text: `Moved from ${usual}, ${days === 1 ? '1 day' : `${days} days`} later: ${named(cause)}.`,
       source: days === 1 ? SOURCES.holidays : SOURCES.thanksgiving,
+      holiday: cause.map((h) => h.name).join(' and '),
     };
   }
   if (item.moved) {
