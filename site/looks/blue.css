@@ -5,7 +5,8 @@
    with its blue rule, the bordered search field with a square blue button,
    grey status boxes, headings on grey bars, bulleted lists with bold
    lead-ins, the light blue feedback box and the blue footer over a black
-   bar. The City's logo, seal and "official website" wording are left out.
+   bar. The bell beside the name is from the City's logo; the seal and
+   "official website" wording are left out.
    Fonts (OFL) are in fonts/. */
 
 @font-face {
@@ -176,10 +177,23 @@ html[data-layout="blue"] .site-name {
 }
 
 html[data-layout="blue"] .site-name a {
+  position: relative;
   display: inline-block;
-  padding: 0.75rem 0;
+  padding: 0.75rem 0 0.75rem 2.45rem;
   color: #fff;
   text-decoration: none;
+}
+
+/* The bell from the City's logo, cropped from it without its wordmark. */
+html[data-layout="blue"] .site-name a::before {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 1.8rem;
+  height: 1.95rem;
+  margin-top: -0.975rem;
+  background: url("../bell.png") center / contain no-repeat;
+  content: "";
 }
 
 html[data-layout="blue"] .site-name a:hover {
