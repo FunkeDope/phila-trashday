@@ -86,7 +86,7 @@ html:not([data-layout="material"], [data-layout="apple"]) {
     outline-offset: 2px;
   }
 
-  .site-header :is(a, input, button):focus-visible {
+  .site-header :is(a, button):focus-visible {
     outline-color: var(--yellow);
   }
 
@@ -193,6 +193,15 @@ html:not([data-layout="material"], [data-layout="apple"]) {
     height: 3rem;
     background: #fff;
     border-radius: 8px;
+  }
+
+  .combo:focus-within {
+    outline: 3px solid var(--yellow);
+    outline-offset: 2px;
+  }
+
+  .combo input:focus-visible {
+    outline: 0;
   }
 
   .combo input {

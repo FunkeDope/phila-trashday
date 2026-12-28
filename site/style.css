@@ -11,6 +11,16 @@
   display: none !important;
 }
 
+/* Two quick taps are two taps, not a zoom. */
+a,
+button,
+summary,
+select,
+input,
+[role="option"] {
+  touch-action: manipulation;
+}
+
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -61,6 +71,44 @@ p {
 .combo input {
   flex: 1;
   min-width: 0;
+}
+
+/* The browser's own search box look, and its clear button, are left out. */
+.combo input {
+  appearance: none;
+  border-radius: 0;
+}
+
+.combo input::-webkit-search-cancel-button,
+.combo input::-webkit-search-decoration {
+  display: none;
+}
+
+/* The clear button is there while something is being typed. */
+#clear {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.75rem;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+#clear svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 2.4;
+}
+
+.combo:not(:focus-within) #clear,
+.combo input:placeholder-shown ~ #clear {
+  display: none;
 }
 
 #show {

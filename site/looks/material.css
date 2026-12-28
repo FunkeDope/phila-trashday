@@ -353,6 +353,12 @@ html[data-layout="material"] .combo input::placeholder {
   opacity: 1;
 }
 
+/* The row is reversed, so this is its far end. */
+html[data-layout="material"] #clear {
+  order: -1;
+  color: var(--on-surface-variant);
+}
+
 html[data-layout="material"] #show {
   display: grid;
   place-items: center;

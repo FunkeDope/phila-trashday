@@ -82,7 +82,7 @@ export function savedParts({ saved, savedAs }, actions) {
   const attempt = (kept) => {
     status.textContent = kept ? '' : 'This browser doesn’t allow saving.';
   };
-  const label = h('input', { type: 'text', maxlength: 40, placeholder: 'Name, like Home', 'aria-label': 'Name' });
+  const label = h('input', { type: 'text', maxlength: 40, enterkeyhint: 'done', autocomplete: 'off', autocapitalize: 'words', placeholder: 'Name, like Home', 'aria-label': 'Name' });
   const others = saved.filter((a) => !a.isCurrent).map((a) => (
     h('button', { type: 'button', class: 'link', onclick: () => actions.show(a.id) }, a.label ? `${a.label}: ${a.address}` : a.address)));
   const form = savedAs

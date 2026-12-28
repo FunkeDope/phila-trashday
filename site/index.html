@@ -28,9 +28,13 @@
       <form class="search" id="search-form" role="search" autocomplete="off" novalidate>
         <label class="visually-hidden" for="address">Your address</label>
         <div class="combo">
-          <input id="address" name="address" type="text" inputmode="search" spellcheck="false"
+          <input id="address" name="q" type="search" enterkeyhint="search" spellcheck="false"
+            autocomplete="off" autocorrect="off" autocapitalize="words"
             placeholder="Enter a street address" role="combobox" aria-autocomplete="list"
             aria-expanded="false" aria-controls="suggestions" required>
+          <button type="button" id="clear" aria-label="Clear" tabindex="-1">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+          </button>
           <button type="submit" id="show" aria-label="Search">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
             <span aria-hidden="true">Search</span>

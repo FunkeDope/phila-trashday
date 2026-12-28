@@ -454,7 +454,7 @@ function wireSearch() {
 
   function choose(address) {
     input.value = displayAddress(address);
-    close();
+    leave();
     showAddress(address);
   }
 
@@ -467,8 +467,8 @@ function wireSearch() {
       li.setAttribute('aria-selected', 'false');
       li.textContent = displayAddress(address);
       li.addEventListener('click', () => choose(address));
-      li.addEventListener('mousemove', () => {
-        if (active !== i) {
+      li.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'mouse' && active !== i) {
           highlight(i);
         }
       });
@@ -476,11 +476,32 @@ function wireSearch() {
     }));
     list.hidden = false;
     list.scrollTop = 0;
-    // Fit the list in what's left of the window, if that's enough to use.
-    const room = window.innerHeight - input.getBoundingClientRect().bottom - 24;
-    list.style.maxHeight = `min(22rem, ${Math.max(room, 200)}px)`;
+    fit();
     input.setAttribute('aria-expanded', 'true');
     highlight(-1);
+  }
+
+  // fit keeps the list in what's left of the screen, if that's enough to use.
+  // A phone's keyboard covers the page without making the window smaller, so
+  // only the visual viewport has what can be seen.
+  function fit() {
+    const seen = window.visualViewport;
+    const bottom = seen ? seen.offsetTop + seen.height : window.innerHeight;
+    const room = bottom - input.getBoundingClientRect().bottom - 12;
+    list.style.maxHeight = `min(22rem, ${Math.max(room, 150)}px)`;
+  }
+  window.visualViewport?.addEventListener('resize', () => {
+    if (!list.hidden) {
+      fit();
+    }
+  });
+
+  // leave puts the keyboard away once an address is chosen, and shows the top
+  // of the page, which a phone may have scrolled to make room for it.
+  function leave() {
+    close();
+    input.blur();
+    window.scrollTo(0, 0);
   }
 
   // Clicking the list, or its scrollbar, leaves the address focused.
@@ -553,24 +574,57 @@ function wireSearch() {
       e.preventDefault();
       choose(options[active]);
     } else if (e.key === 'Escape') {
+      // Only the list closes. Browsers empty a search box on Escape.
+      e.preventDefault();
       close();
     }
   });
 
-  // The last address is still in the box, so typing starts over.
-  input.addEventListener('focus', () => input.select());
-  input.addEventListener('blur', close);
+  // The address being shown is still in the box, so typing starts over. With
+  // a mouse it's selected. On a touch screen that brings up the cut and copy
+  // menu, so the box is emptied, with the address left behind as a hint, and
+  // filled in again if nothing is typed.
+  const hint = input.placeholder;
+  const shown = () => (state.data ? displayAddress(state.data.address) : '');
+  input.addEventListener('focus', () => {
+    if (!window.matchMedia('(pointer: coarse)').matches) {
+      input.select();
+    } else if (shown() && input.value === shown()) {
+      input.placeholder = input.value;
+      input.value = '';
+    }
+  });
+  input.addEventListener('blur', () => {
+    close();
+    input.placeholder = hint;
+    if (input.value.trim() === '') {
+      input.value = shown();
+    }
+  });
+
+  // Clearing keeps the keyboard up, to type another.
+  $('clear').addEventListener('mousedown', (e) => e.preventDefault());
+  $('clear').addEventListener('click', () => {
+    input.value = '';
+    input.dispatchEvent(new Event('input'));
+    input.focus();
+  });
 
   $('search-form').addEventListener('submit', (e) => {
     e.preventDefault();
-    close();
     const address = normalizeAddress(input.value);
+    if (address === '' && state.data) {
+      // Nothing was typed, so the address already there stays.
+      leave();
+      return;
+    }
     if (address === '') {
       // Whatever is still being checked for the last address is dropped.
       ask();
       showError('Enter an address, like 1830 Fitzwater St.');
       return;
     }
+    leave();
     showAddress(address);
   });
 }
@@ -640,7 +694,10 @@ async function start() {
     await showAddress(address);
   } else {
     render();
-    $('address').focus();
+    // A phone wouldn't bring its keyboard up for this, only mark the box.
+    if (!window.matchMedia('(pointer: coarse)').matches) {
+      $('address').focus();
+    }
   }
 }
 

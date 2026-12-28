@@ -250,6 +250,12 @@ html[data-layout="apple"] .combo input::placeholder {
   opacity: 1;
 }
 
+/* The row is reversed, so this is its far end. */
+html[data-layout="apple"] #clear {
+  order: -1;
+  color: var(--secondary);
+}
+
 html[data-layout="apple"] #show {
   display: grid;
   place-items: center;
