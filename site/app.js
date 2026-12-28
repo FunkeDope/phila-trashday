@@ -2,13 +2,13 @@
 // calendar feed. The city's records give an address's pickup days; the
 // schedule for those days, and any closures, are files on this site.
 
-import { displayAddress, normalizeAddress, searchPrefixes } from './address.js';
+import { displayAddress, normalizeAddress } from './address.js';
 import { lookup } from './ais.js';
 import { Store } from './saved.js';
 import { checkedNote, closureNotice, setOutTime, today } from './status.js';
+import { Suggester } from './suggest.js';
 
 const DEFAULT_ALARM = '20:00';
-const CARTO_URL = 'https://phl.carto.com/api/v2/sql';
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 // How far ahead the list goes before "Show the rest of the year".
@@ -16,6 +16,9 @@ const UPCOMING_DAYS = 42;
 
 // How many addresses to offer when one could mean several.
 const MAX_CHOICES = 10;
+
+// How long to wait for more typing before asking the city's lookup.
+const LOOKUP_PAUSE_MS = 500;
 
 // How long "Remove" waits for its confirming second click.
 const CONFIRM_MS = 4000;
@@ -74,32 +77,6 @@ async function copyField(field) {
     field.blur();
   }
   return copied;
-}
-
-// Addresses
-
-let suggestSeq = 0;
-
-// suggest asks the city's property records for addresses starting with
-// query. Only characters an address can have are sent, so the one quote
-// that's escaped is the only special character left.
-async function suggest(query) {
-  const prefixes = searchPrefixes(query);
-  if (prefixes.length === 0) {
-    return [];
-  }
-  const where = prefixes.map((p) => `UPPER(location) LIKE '${p.replaceAll("'", "''")}%'`).join(' OR ');
-  const sql = `SELECT DISTINCT location FROM opa_properties_public WHERE ${where} ORDER BY location LIMIT 8`;
-  try {
-    const res = await fetch(`${CARTO_URL}?q=${encodeURIComponent(sql)}`);
-    if (!res.ok) {
-      return [];
-    }
-    const body = await res.json();
-    return (body.rows || []).map((row) => row.location).filter(Boolean);
-  } catch {
-    return [];
-  }
 }
 
 // Dates. Schedules have calendar dates as YYYY-MM-DD; they're read as local
@@ -542,12 +519,17 @@ async function showProperty(property, warning) {
 function wireSearch() {
   const input = $('address');
   const list = $('suggestions');
+  const suggester = new Suggester();
   let options = [];
   let active = -1;
-  let timer = 0;
+  // searches counts what's been typed or closed, so an answer that arrives
+  // after either is ignored.
+  let searches = 0;
 
   function close() {
+    searches++;
     list.hidden = true;
+    $('suggest-note').textContent = '';
     input.setAttribute('aria-expanded', 'false');
     input.removeAttribute('aria-activedescendant');
     active = -1;
@@ -556,8 +538,17 @@ function wireSearch() {
   function highlight(i) {
     active = i;
     [...list.children].forEach((li, j) => li.setAttribute('aria-selected', String(j === i)));
-    if (i >= 0) {
-      input.setAttribute('aria-activedescendant', list.children[i].id);
+    if (i < 0) {
+      input.removeAttribute('aria-activedescendant');
+      return;
+    }
+    const li = list.children[i];
+    input.setAttribute('aria-activedescendant', li.id);
+    // Only the list scrolls, not the page.
+    if (li.offsetTop < list.scrollTop) {
+      list.scrollTop = li.offsetTop;
+    } else if (li.offsetTop + li.offsetHeight > list.scrollTop + list.clientHeight) {
+      list.scrollTop = li.offsetTop + li.offsetHeight - list.clientHeight;
     }
   }
 
@@ -575,35 +566,72 @@ function wireSearch() {
       li.setAttribute('role', 'option');
       li.setAttribute('aria-selected', 'false');
       li.textContent = displayAddress(address);
-      li.addEventListener('mousedown', (e) => {
-        e.preventDefault();
-        choose(address);
+      li.addEventListener('click', () => choose(address));
+      li.addEventListener('mousemove', () => {
+        if (active !== i) {
+          highlight(i);
+        }
       });
-      li.addEventListener('mousemove', () => highlight(i));
       return li;
     }));
-    if (addresses.length === 0) {
-      close();
-      return;
-    }
     list.hidden = false;
+    list.scrollTop = 0;
+    // Fit the list in what's left of the window, if that's enough to use.
+    const room = window.innerHeight - input.getBoundingClientRect().bottom - 24;
+    list.style.maxHeight = `min(22rem, ${Math.max(room, 200)}px)`;
     input.setAttribute('aria-expanded', 'true');
     highlight(-1);
   }
 
-  input.addEventListener('input', () => {
-    clearTimeout(timer);
+  // Clicking the list, or its scrollbar, leaves the address focused.
+  list.addEventListener('mousedown', (e) => e.preventDefault());
+
+  // find returns the addresses that fit what's been typed, or null if there
+  // isn't enough to go on. isCurrent tells whether it's still wanted.
+  async function find(query, isCurrent) {
+    let addresses = [];
+    try {
+      addresses = await suggester.suggest(query);
+    } catch {
+      // The city's lookup below may still know it.
+    }
+    if (addresses === null || addresses.length > 0) {
+      return addresses;
+    }
+    // Some addresses aren't in the property records, like a building's second
+    // entrance. The city's lookup knows them, but only once they're complete,
+    // so it's asked after a pause.
+    await new Promise((resolve) => {
+      setTimeout(resolve, LOOKUP_PAUSE_MS);
+    });
+    if (!isCurrent()) {
+      return null;
+    }
+    try {
+      return (await lookup(normalizeAddress(query))).slice(0, MAX_CHOICES).map((p) => p.address);
+    } catch {
+      return null;
+    }
+  }
+
+  input.addEventListener('input', async () => {
     $('search-error').hidden = true;
     $('choices').hidden = true;
-    const query = input.value;
-    timer = setTimeout(async () => {
-      const seq = ++suggestSeq;
-      const addresses = await suggest(query);
-      // Answers can arrive out of order; only the newest query's count.
-      if (seq === suggestSeq) {
-        open(addresses);
-      }
-    }, 250);
+    const search = ++searches;
+    const isCurrent = () => search === searches;
+    const addresses = await find(input.value, isCurrent);
+    if (!isCurrent()) {
+      return;
+    }
+    if (addresses?.length > 0) {
+      $('suggest-note').textContent = '';
+      open(addresses);
+      return;
+    }
+    close();
+    if (addresses) {
+      $('suggest-note').textContent = 'No matching address found.';
+    }
   });
 
   input.addEventListener('keydown', (e) => {

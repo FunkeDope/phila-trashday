@@ -3,13 +3,18 @@
 const STREET_TYPES = {
   street: 'ST', avenue: 'AVE', boulevard: 'BLVD', drive: 'DR', road: 'RD',
   lane: 'LN', court: 'CT', place: 'PL', circle: 'CIR', terrace: 'TER',
-  parkway: 'PKWY', square: 'SQ', trail: 'TRL',
+  parkway: 'PKWY', square: 'SQ', trail: 'TRL', plaza: 'PLZ', alley: 'ALY',
+  heights: 'HTS',
 };
 
 const DIRECTIONS = {
   north: 'N', south: 'S', east: 'E', west: 'W',
   northeast: 'NE', northwest: 'NW', southeast: 'SE', southwest: 'SW',
 };
+
+function isStreetType(word) {
+  return Object.hasOwn(STREET_TYPES, word.toLowerCase()) || Object.values(STREET_TYPES).includes(word.toUpperCase());
+}
 
 // normalizeAddress writes an address the way the city's records do, so
 // "1830 Fitzwater Street" finds "1830 FITZWATER ST". Adapted from opa-ai.
@@ -18,9 +23,11 @@ export function normalizeAddress(input) {
     .trim()
     .replaceAll('.', '')
     .split(/\s+/)
-    .map((word, i) => {
+    .map((word, i, words) => {
       const lower = word.toLowerCase();
-      if (DIRECTIONS[lower]) {
+      // North St is a street, not the start of one.
+      const isStreet = i === words.length - 2 && isStreetType(words[i + 1]);
+      if (DIRECTIONS[lower] && !isStreet) {
         return DIRECTIONS[lower];
       }
       if (STREET_TYPES[lower] && i > 0) {
@@ -51,23 +58,9 @@ export function displayAddress(address) {
     .join(' ');
 }
 
-// searchPrefixes turns an address still being typed into the prefixes to
-// look for. When the last word could be the start of a street type, like
-// "str" or "aven", the abbreviated form is tried too, since the records say
-// ST and AVE and would never match STR. The literal form stays, because
-// "1830 S STR" could just as well be the start of STRAWBERRY.
-export function searchPrefixes(query) {
-  const words = query.trim().split(/\s+/);
-  const prefixes = [normalizeAddress(words.join(' '))];
-  const last = words.at(-1).toLowerCase();
-  if (words.length > 2 && last.length >= 3) {
-    const type = Object.keys(STREET_TYPES).find((t) => t.startsWith(last));
-    if (type) {
-      const abbreviated = normalizeAddress([...words.slice(0, -1), STREET_TYPES[type]].join(' '));
-      if (abbreviated !== prefixes[0]) {
-        prefixes.push(abbreviated);
-      }
-    }
-  }
-  return prefixes.map((p) => p.replace(/[^A-Z0-9 ,'#/&-]/g, '')).filter((p) => p.length >= 3);
+// expandType spells out a street type, so ST becomes STREET. Anything else is
+// returned as it is.
+export function expandType(word) {
+  const type = Object.keys(STREET_TYPES).find((t) => STREET_TYPES[t] === word);
+  return type ? type.toUpperCase() : word;
 }

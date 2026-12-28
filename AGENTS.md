@@ -23,7 +23,7 @@ npm test
 
 - `collector/test/` replays real alerts from `fixtures/oem-alerts.json`. When an alert is misread, add it there first. Reduce its HTML to paragraphs, and leave out email addresses.
 - `internal/site/testdata/reference/` is output captured from the original server, which the generator has to match apart from the weeks `TestMatchesServer` lists.
-- `test/` covers the page's modules. `site/app.js` has no automated tests, so check changes to it in a browser: search, keyboard selection, an address with several matches, an unknown one, saving and removing one, the reminder picker, and each closure status, at phone and desktop widths.
+- `test/` covers the page's modules. `site/app.js` has no automated tests, so check changes to it in a browser: search, keyboard selection, an address with several matches, an unknown one, saving and removing one, the reminder picker, and each closure status, at phone and desktop widths. Don't trust a test tool's click to show something is visible: it scrolls inside clipped boxes, which people can't.
 - Lint (`.github/workflows/lint.yml`) runs golangci-lint (`.golangci.yml`) and actionlint.
 
 ## Repository structure
@@ -33,7 +33,7 @@ npm test
 - `internal/schedule/`: the pickup, holiday and closure rules. Pure functions, no I/O.
 - `internal/ical/`: the iCalendar writer.
 - `internal/site/`: reads `closures.json` and writes the schedules and calendars.
-- `site/`: the page. `app.js` renders it; the other modules don't touch the DOM.
+- `site/`: the page. `app.js` renders it; the other modules don't touch the DOM. `suggest.js` matches what's typed with every address at the house number.
 
 ## Conventions
 

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { displayAddress, normalizeAddress, searchPrefixes } from '../site/address.js';
+import { displayAddress, normalizeAddress } from '../site/address.js';
 import { lookup, parseProperties } from '../site/ais.js';
 import { Store } from '../site/saved.js';
 import { checkedNote, closureNotice, setOutTime, today, webLink } from '../site/status.js';
@@ -15,7 +15,8 @@ test('addresses are written the way the city does', () => {
   assert.equal(normalizeAddress(' 1830 fitzwater  Street '), '1830 FITZWATER ST');
   assert.equal(normalizeAddress('1100 south 9th st.'), '1100 S 9TH ST');
   assert.equal(displayAddress('1100 S 9TH ST'), '1100 S 9th St');
-  assert.deepEqual(searchPrefixes('1830 S str'), ['1830 S STR', '1830 S ST']);
+  assert.equal(normalizeAddress('800 North Street'), '800 NORTH ST');
+  assert.equal(normalizeAddress('800 north broad street'), '800 N BROAD ST');
 });
 
 test('an address that leaves out its direction has several matches', () => {

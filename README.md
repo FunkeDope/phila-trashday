@@ -12,7 +12,7 @@ A schedule depends only on an address's pickup days, the holidays and any closur
 2. It generates a schedule and calendars for every combination of pickup days (`cmd/generate`), and deploys them with the page (`site/`).
 3. The page looks an address up in the city's [AIS API](https://api.phila.gov/ais/v1/) to get its pickup days, and loads the files for them.
 
-Addresses go from the browser to the City (AIS) and to [Carto](https://phl.carto.com), which suggests addresses as you type. Saved addresses stay in the browser's local storage.
+Addresses are suggested as you type from the city's property records on [Carto](https://phl.carto.com), and from AIS for the ones they don't have. The house number goes from the browser to Carto, and the address to AIS. Saved addresses stay in the browser's local storage.
 
 ## Closures
 
