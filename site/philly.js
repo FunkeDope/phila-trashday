@@ -129,9 +129,12 @@ const standard = (model) => h('div', { class: 'wrap' },
   headline(model),
   h('p', { class: 'standard-detail' }, detail(model)),
   alerts(model),
-  section('coming', 'Next trash days', h('ol', { class: 'standard-list' }, after(model, 5).map((p) => (
+  // The alerts already say what changed about the next one.
+  section('coming', 'Next trash days', h('ol', { class: 'standard-list' }, [model.next, ...after(model, 5)].map((p) => (
     h('li', {}, h('strong', {}, p.short),
-      h('span', {}, isOff(p) ? change(p) : [kindsText(p.kinds), change(p) && h('span', { class: 'standard-change' }, change(p))])))))),
+      h('span', {}, isOff(p) ? change(p) : [
+        kindsText(p.kinds), p !== model.next && change(p) && h('span', { class: 'standard-change' }, change(p)),
+      ])))))),
   calendar(model));
 
 // Curb: a block of rowhouses, with what goes out at the curb.
@@ -192,7 +195,7 @@ const curb = (model) => [
   h('div', { class: `scene ${model.next.away === 0 ? 'is-day' : 'is-dark'}` },
     h('div', { class: 'wrap' }, headline(model)), street(model)),
   h('div', { class: 'wrap' }, alerts(model),
-    section('coming', 'Coming up', h('ol', { class: 'coming-list' }, after(model, 6).map((p) => (
+    section('coming', 'Coming up', h('ol', { class: 'coming-list' }, [model.next, ...after(model, 5)].map((p) => (
       h('li', { class: isOff(p) ? 'is-off' : '' },
         h('span', { class: 'coming-date' }, h('strong', {}, weekday(p)), monthDay(p)),
         isOff(p)

@@ -104,8 +104,8 @@ const DRAW = { material, apple };
 // More: everything else, kept short.
 
 function more(model, actions) {
-  const { next, missed, pickups, normal } = model;
-  const upcoming = pickups.filter((p) => p !== next && !missed.includes(p)).slice(0, 4);
+  const { missed, pickups, normal } = model;
+  const upcoming = pickups.filter((p) => !missed.includes(p)).slice(0, 5);
 
   const { url, add, alarm, copy, status: copied } = calendarParts(model, actions);
   const { others, form, status } = savedParts(model, actions);
