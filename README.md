@@ -19,7 +19,7 @@ Addresses are suggested as you type from the city's property records on [Carto](
 | OEM's alert | What the page shows |
 | --- | --- |
 | Says trash or recycling collection is suspended or canceled | "Collection suspended. New date not announced.", for the days it names, or the day it was sent |
-| The same, "until further notice" | Suspended until an alert says collection resumes. After 7 days without news, "Collection may still be suspended." |
+| The same, "until further notice" | Suspended until an alert says collection resumes. After 7 days without news, "May still be suspended." |
 | Says trash or recycling collection is delayed | "Collection may be delayed or suspended.", for the rest of that week |
 | Declares or lifts a snow emergency | "Collection may be delayed or suspended.", through the week it's lifted |
 
@@ -44,7 +44,7 @@ These match the City's notices for Thanksgiving and Christmas 2026 and the week 
 
 ## Layouts
 
-The page has three layouts, switched from the menu in the header and remembered in the browser. Each says what to do, like "Put trash and recycling out tonight (Monday)", then the hours and the trash day, in as few words as it can. It always names the day, and the day the City collects is only ever called the trash day. On trash day it says to hurry all day, since the truck can come at any hour. Anything different goes underneath. The rest is under More. `site/view.js` draws them, and each has a stylesheet in `site/looks/`.
+The page has three layouts, switched from the menu in the header and remembered in the browser. Each says what to do, like "Put trash and recycling out tonight (Monday)", then the trash day, in as few words as it can. It always names the day, and the day the City collects is only ever called the trash day. On trash day it says to hurry all day, since the truck can come at any hour. Anything different goes underneath. The rest is under More. `site/view.js` draws them, and each has a stylesheet in `site/looks/`.
 
 Each follows a published design system, with that system's own sizes, colors and components.
 
@@ -62,7 +62,7 @@ The fonts in `site/fonts/` are Montserrat and Open Sans (OFL) for Philly, and Ro
 
 Each date can say why it is when it is, with a link to the City page the rule comes from. Those pages and what they say are in `site/explain.js`. An address gets a second weekly pickup if the City's record for it lists a second trash day.
 
-Set-out hours follow the City's rules: from 5 PM to 7 AM from October to March, and from 7 PM to 7 AM from April to September. In Center City, from Vine St to Bainbridge St and river to river, they're 6 PM to 6 AM and 8 PM to 6 AM.
+The City's rules have trash go out the evening before. They also set hours for it, which the page doesn't show: they say when bins are allowed out, not when the truck comes.
 
 ## Files
 

@@ -70,7 +70,7 @@ function twiceWeekly({ twice, normal }) {
   );
 }
 
-// basis says where the trash days and the put-out times come from.
+// basis says where the trash days, and putting it out the night before, come from.
 function basis({ normal, goesOut }) {
   return h(
     'p',
@@ -83,11 +83,12 @@ function basis({ normal, goesOut }) {
 // title says what to do and when, always with the day named: "Put trash out
 // tonight (Monday)". Past tomorrow it's the day, then the date. On the day
 // itself it says to hurry until midnight: the truck comes at any hour, so it
-// never says it's too late, and only gives the City's time while it's ahead.
+// never says it's too late. The City's set-out hours aren't shown, since they
+// don't say when that is.
 export function title({ next, goesOut }) {
   const put = `Put ${next.kinds.join(' and ')} out`;
   if (next.away === 0) {
-    return `Hurry! ${put}${goesOut.isPastUntil ? '' : ` by ${keep(goesOut.until)}`} today (${weekday(next)})`;
+    return `Hurry! ${put} today (${weekday(next)})`;
   }
   if (goesOut.isTonight) {
     return `${put} tonight (${weekday(goesOut)})`;
@@ -97,19 +98,11 @@ export function title({ next, goesOut }) {
     : `${put} ${weekday(goesOut)} night (${keep(goesOut.short.split(', ')[1])})`;
 }
 
-// details are the short lines under it: the hours, then the day the City
-// collects, which is only ever called the trash day.
-export function details({ next, goesOut }) {
-  if (next.away === 0) {
-    return [goesOut.isPastUntil ? 'Pickup can come any time today' : 'Pickup today'];
-  }
-  return [
-    keep(`${goesOut.from} – ${goesOut.until}`),
-    `Trash day: ${keep(next.short)}`,
-  ];
-}
+// detail is the short line under it: the day the City collects, which is only
+// ever called the trash day.
+export const detail = ({ next }) => (next.away === 0 ? 'Pickup can come any time today' : `Trash day: ${keep(next.short)}`);
 
-const detailLines = (model) => details(model).map((text) => h('p', { class: 'lede' }, text));
+const detailLine = (model) => h('p', { class: 'lede' }, detail(model));
 
 // The three layouts. Each returns the main answer.
 
@@ -118,7 +111,7 @@ function blue(model) {
     'div',
     { class: 'l-blue' },
     h('h2', {}, title(model)),
-    detailLines(model),
+    detailLine(model),
     twiceWeekly(model),
     !notes(model) && h('p', { class: 'on-schedule' }, 'On schedule', cite(model.closures.source)),
     h('p', { class: 'cta' }, h('a', { class: 'button cal-link', href: model.calendar.webcal }, 'Add to calendar')),
@@ -131,7 +124,7 @@ function material(model) {
     { class: 'm3' },
     h('div', { class: 'm3-hero' },
       h('h2', {}, title(model)),
-      detailLines(model),
+      detailLine(model),
       h('a', { class: 'm3-filled cal-link', href: model.calendar.webcal }, 'Add to calendar')),
     twiceWeekly(model),
   );
@@ -145,7 +138,7 @@ function apple(model, notices) {
     { class: 'ios' },
     h('div', { class: 'ios-summary' },
       h('h2', {}, title(model)),
-      detailLines(model)),
+      detailLine(model)),
     twiceWeekly(model),
     notices,
     h('div', { class: 'ios-group ios-actions' }, h('a', { class: 'cal-link', href: model.calendar.webcal }, 'Add to Calendar')),
@@ -236,7 +229,7 @@ function sources({ normal, twice, goesOut, closures, holidayNote, sources: list 
       line('Trash days:', sourceLink(normal.record, 'City record')),
       line(`Holidays: no collection, and the rest of the week runs a day late. ${holidayNote}`, sourceLink(find('City holidays and closures'), 'City page')),
       twice.isEligible && line(`Twice a week: ${twice.holidayRule}`, ...[...new Set(twice.areas.map((a) => a.source))].map((s) => sourceLink(s))),
-      goesOut && line(`Put out: ${goesOut.from} – ${goesOut.until}`, sourceLink(goesOut.source, 'City rules')),
+      goesOut && line('Put out: the night before', sourceLink(goesOut.source, 'City rules')),
       line(closures.text, sourceLink(closures.source, 'City alerts')),
       line('Check any address:', sourceLink(normal.lookup, 'City lookup'))),
   );

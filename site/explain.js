@@ -25,8 +25,6 @@ export const SOURCES = {
   rules: {
     title: 'Trash and recycling rules',
     url: 'https://www.phila.gov/departments/department-of-sanitation/about/rules-and-regulations/residential-trash-and-recycling-rules/',
-    quote: 'If you live in Center City (Vine St. to Bainbridge St., from Schuylkill River to Delaware River), refer to this table.',
-    note: 'October to March: 5 PM to 7 AM, or 6 PM to 6 AM in Center City. April to September: 7 PM to 7 AM, or 8 PM to 6 AM in Center City.',
   },
   lookup: {
     title: 'City’s collection day lookup',
@@ -85,38 +83,4 @@ export function explain(item, holidays) {
     return { text: `Moved from ${usual} by the City.` };
   }
   return { text: item.slot === 'secondary' ? `Regular ${usual} second pickup.` : `Regular ${usual} pickup.`, isRegular: true };
-}
-
-// setOut says when trash can go out for a pickup, by the City's rules. The
-// season is the evening's, since that's when it goes out.
-export function setOut(date, centerCity) {
-  const evening = addDays(date, -1);
-  const month = Number(evening.slice(5, 7));
-  const summer = month >= 4 && month <= 9;
-  const from = (summer ? 7 : 5) + (centerCity ? 1 : 0);
-  return { evening, from: `${from} PM`, until: centerCity ? '6 AM' : '7 AM' };
-}
-
-// Center City's set-out hours run from Vine St to Bainbridge St, and from
-// river to river. The streets are straight, so each is a line between two of
-// its addresses; the Schuylkill bends, and is a few points along it.
-const VINE = [[-75.14258, 39.95563], [-75.16032, 39.95797]];
-const BAINBRIDGE = [[-75.14431, 39.94012], [-75.18153, 39.94481]];
-const SCHUYLKILL = [[39.944, -75.186], [39.952, -75.1825], [39.961, -75.18]];
-
-// About ten meters, so both sides of the streets are in.
-const STREET_WIDTH = 0.0001;
-
-export function inCenterCity(coordinates) {
-  if (!Array.isArray(coordinates)) {
-    return false;
-  }
-  const [lon, lat] = coordinates;
-  const [low, bend, high] = SCHUYLKILL;
-  const river = lat < bend[0] ? along([low, bend], lat) : along([bend, high], lat);
-  return lat <= along(VINE, lon) + STREET_WIDTH && lat >= along(BAINBRIDGE, lon) - STREET_WIDTH && lon >= river;
-}
-
-function along([[x1, y1], [x2, y2]], x) {
-  return y1 + ((x - x1) * (y2 - y1)) / (x2 - x1);
 }

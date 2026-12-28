@@ -2,7 +2,7 @@
 // only lay it out. Nothing here touches the page.
 
 import { displayAddress } from './address.js';
-import { explain, recordSource, setOut, SOURCES } from './explain.js';
+import { explain, recordSource, SOURCES } from './explain.js';
 import { checkedNote, closureNotice } from './status.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -33,26 +33,13 @@ function describe(date, today) {
   return { date, long: longDate(date), short: shortDate(date), away, relative };
 }
 
-// hourInPhilly is the hour there, from 0 to 23.
-const hourFormat = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' });
-const hourInPhilly = (now) => Number(hourFormat.format(now));
-
-// setOutWindow is when bins go out for a pickup, and the evening they do.
-function setOutWindow(date, centerCity, today, now) {
-  const { evening, from, until } = setOut(date, centerCity);
-  return {
-    ...describe(evening, today),
-    isTonight: evening === today,
-    from,
-    until,
-    // The City's time has passed, though the truck may not have come.
-    isPastUntil: date === today && hourInPhilly(now) >= Number.parseInt(until, 10),
-    note: centerCity ? 'Center City hours: Vine St to Bainbridge St, river to river.' : '',
-    source: SOURCES.rules,
-  };
+// goesOutOn is the evening bins go out for a pickup: the one before.
+function goesOutOn(date, today) {
+  const evening = addDays(date, -1);
+  return { ...describe(evening, today), isTonight: evening === today, source: SOURCES.rules };
 }
 
-function pickup(item, data, closures, today, now) {
+function pickup(item, data, closures, today) {
   const { text, source, isRegular, holiday } = explain(item, data.holidays);
   const notice = item.skipped ? null : closureNotice(item, closures);
   let state = 'regular';
@@ -71,20 +58,20 @@ function pickup(item, data, closures, today, now) {
     usual: item.moved ? describe(item.scheduled_date, today) : null,
     // The holiday a pickup moved or was canceled for.
     holiday: holiday ?? null,
-    goesOut: state === 'canceled' || state === 'suspended' ? null : setOutWindow(item.date, data.centerCity, today, now),
+    goesOut: state === 'canceled' || state === 'suspended' ? null : goesOutOn(item.date, today),
     reason: { text, source: isRegular ? recordSource(data.address) : source ?? null },
     alert: notice && { text: notice.text, title: notice.title, url: notice.url },
   };
 }
 
 // buildModel returns what a design shows. data is a schedule file with its
-// address, days, centerCity and warning; now is in milliseconds and today is
+// address, days and warning; now is in milliseconds and today is
 // the date in Philadelphia.
 export function buildModel({ data, closures, now, today }) {
   const pickups = [...data.collections, ...data.skipped.map((s) => ({ ...s, skipped: true }))]
     .filter((item) => item.date >= today)
     .sort((a, b) => a.date.localeCompare(b.date))
-    .map((item) => pickup(item, data, closures, today, now));
+    .map((item) => pickup(item, data, closures, today));
 
   const next = pickups.find((p) => p.state !== 'canceled' && p.state !== 'suspended') ?? null;
   const checked = checkedNote(closures, now);

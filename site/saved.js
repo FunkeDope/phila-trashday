@@ -124,5 +124,5 @@ export class Store {
 // sameLookup tells whether two answers from the city give an address the
 // same schedule, so a page showing one needn't be redrawn for the other.
 export function sameLookup(a, b) {
-  return a.address === b.address && a.days === b.days && Boolean(a.centerCity) === Boolean(b.centerCity);
+  return a.address === b.address && a.days === b.days;
 }

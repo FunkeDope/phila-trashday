@@ -23,14 +23,14 @@ test('an address that leaves out its direction has several matches', () => {
   // The city's answer for 1500 BROAD ST.
   const body = features(['1500 N BROAD ST', 'MON', 'THU'], ['1500 S BROAD ST', 'WED', 'SAT']);
   assert.deepEqual(parseProperties(body, '1500 BROAD ST'), [
-    { address: '1500 N BROAD ST', days: 'mon-thu', centerCity: false },
-    { address: '1500 S BROAD ST', days: 'wed-sat', centerCity: false },
+    { address: '1500 N BROAD ST', days: 'mon-thu' },
+    { address: '1500 S BROAD ST', days: 'wed-sat' },
   ]);
 });
 
 test('an exact match outranks its units', () => {
   const body = features(['1 S BROAD ST', 'WED', 'SAT'], ['1 S BROAD ST FL 12 FL', 'WED', 'SAT']);
-  assert.deepEqual(parseProperties(body, '1 S BROAD ST'), [{ address: '1 S BROAD ST', days: 'wed-sat', centerCity: false }]);
+  assert.deepEqual(parseProperties(body, '1 S BROAD ST'), [{ address: '1 S BROAD ST', days: 'wed-sat' }]);
 });
 
 test('days without a second pickup, or none at all', () => {
@@ -53,7 +53,7 @@ test('an unknown address is tried without its direction', async () => {
     asked.push(decodeURIComponent(url.split('/').at(-1)));
     return new Response(JSON.stringify(features(['1216 PENNOCK ST', 'MON', 'THU'])));
   };
-  assert.deepEqual(await lookupSimilar('1216 N PENNOCK ST', fetchFn), [{ address: '1216 PENNOCK ST', days: 'mon-thu', centerCity: false }]);
+  assert.deepEqual(await lookupSimilar('1216 N PENNOCK ST', fetchFn), [{ address: '1216 PENNOCK ST', days: 'mon-thu' }]);
   assert.deepEqual(await lookupSimilar('1216 PENNOCK ST', fetchFn), []);
   assert.deepEqual(await lookupSimilar('800 N ST', fetchFn), []);
   assert.deepEqual(asked, ['1216 PENNOCK ST']);
@@ -101,13 +101,11 @@ test('a lookup is forgotten once the city says something else, and only that one
 test('a remembered lookup matches the city\'s answer only if the page would show the same', () => {
   // What's remembered has the time it was looked up, and the schedule on
   // screen has much more; neither matters.
-  const shown = { address: 'A', days: 'fri-tue', centerCity: false, at: 5, collections: [] };
-  assert.ok(sameLookup(shown, { address: 'A', days: 'fri-tue', centerCity: false }));
-  assert.ok(sameLookup({ address: 'A', days: 'fri-tue' }, { address: 'A', days: 'fri-tue', centerCity: false }), 'an older lookup has no Center City flag');
-  assert.ok(!sameLookup(shown, { address: 'A', days: 'fri', centerCity: false }), 'the second day was dropped');
-  assert.ok(!sameLookup(shown, { address: 'A', days: 'fri-tue', centerCity: true }), 'Center City has other hours');
-  assert.ok(!sameLookup(shown, { address: 'A UNIT 2', days: 'fri-tue', centerCity: false }));
-  assert.ok(!sameLookup(shown, { address: 'A', days: '', centerCity: false }), 'the city lists no day now');
+  const shown = { address: 'A', days: 'fri-tue', at: 5, collections: [] };
+  assert.ok(sameLookup(shown, { address: 'A', days: 'fri-tue' }));
+  assert.ok(!sameLookup(shown, { address: 'A', days: 'fri' }), 'the second day was dropped');
+  assert.ok(!sameLookup(shown, { address: 'A UNIT 2', days: 'fri-tue' }));
+  assert.ok(!sameLookup(shown, { address: 'A', days: '' }), 'the city lists no day now');
 });
 
 test('the page works without storage', () => {

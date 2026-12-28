@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { explain, inCenterCity, recordSource, setOut, SOURCES } from '../site/explain.js';
+import { explain, recordSource, SOURCES } from '../site/explain.js';
 
 const holidays = [
   { date: '2026-11-26', name: 'Thanksgiving' }, { date: '2026-11-27', name: 'Thanksgiving Friday' },
@@ -37,39 +37,6 @@ test('regular pickups and ones the City moved', () => {
   assert.deepEqual(explain(pickup('2027-01-08', '2027-01-08'), holidays), { text: 'Regular Friday pickup.', isRegular: true });
   assert.deepEqual(explain(pickup('2027-01-05', '2027-01-05', { slot: 'secondary' }), holidays), { text: 'Regular Tuesday second pickup.', isRegular: true });
   assert.deepEqual(explain(pickup('2027-01-05', '2027-01-07', { status: 'rescheduled' }), holidays), { text: 'Moved from Tuesday by the City.' });
-});
-
-test('set-out hours follow the evening’s season and the area', () => {
-  assert.deepEqual(setOut('2027-01-02', false), { evening: '2027-01-01', from: '5 PM', until: '7 AM' });
-  assert.deepEqual(setOut('2027-01-02', true), { evening: '2027-01-01', from: '6 PM', until: '6 AM' });
-  assert.deepEqual(setOut('2027-04-01', false), { evening: '2027-03-31', from: '5 PM', until: '7 AM' });
-  assert.deepEqual(setOut('2027-04-02', true), { evening: '2027-04-01', from: '8 PM', until: '6 AM' });
-  assert.deepEqual(setOut('2027-10-01', false), { evening: '2027-09-30', from: '7 PM', until: '7 AM' });
-});
-
-// Where the city's records put these addresses.
-for (const [address, coordinates, want] of [
-  ['1 S BROAD ST', [-75.16349, 39.95117], true],
-  ['201 VINE ST', [-75.14258, 39.95563], true],
-  ['1301 VINE ST', [-75.16032, 39.95797], true],
-  ['240 N 22ND ST', [-75.17599, 39.9589], true],
-  ['101 BAINBRIDGE ST', [-75.14431, 39.94012], true],
-  ['1301 BAINBRIDGE ST', [-75.16382, 39.94262], true],
-  ['2601 SOUTH ST', [-75.18332, 39.94608], true],
-  ['2400 CHESTNUT ST', [-75.17972, 39.95248], true],
-  ['401 N 21ST ST', [-75.17316, 39.96212], false],
-  ['723 S BROAD ST', [-75.16538, 39.94217], false],
-  ['3000 MARKET ST', [-75.18392, 39.95447], false],
-  ['2929 ARCH ST', [-75.18248, 39.95738], false],
-  ['3101 WALNUT ST', [-75.18639, 39.95211], false],
-]) {
-  test(`${address} is ${want ? '' : 'not '}in Center City`, () => {
-    assert.equal(inCenterCity(coordinates), want);
-  });
-}
-
-test('an address without a location has the usual hours', () => {
-  assert.equal(inCenterCity(undefined), false);
 });
 
 test('sources are secure links', () => {

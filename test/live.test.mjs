@@ -77,7 +77,7 @@ test('a failed check doesn\'t undo the one made after it', async () => {
 });
 
 // Mondays in January, with the model the page would build for them.
-const mondays = { address: '100 TEST ST', days: 'mon', centerCity: false, warning: '', primary_day: 'Monday', holidays: [], skipped: [],
+const mondays = { address: '100 TEST ST', days: 'mon', warning: '', primary_day: 'Monday', holidays: [], skipped: [],
   collections: [pickup('2027-01-04', { kinds: ['trash', 'recycling'] }), pickup('2027-01-11', { kinds: ['trash', 'recycling'] })] };
 const checked = (lastSuccessAt, closures = []) => ({ sources: { oem: { lastSuccessAt } }, closures });
 const model = (file, now = '2027-01-04T15:00:00Z') => buildModel({

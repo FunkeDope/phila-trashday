@@ -12,7 +12,6 @@ const primary = (scheduled_date, rest = {}) => ({
 const data = {
   address: '1216 PALETHORP ST',
   days: 'fri-tue',
-  centerCity: false,
   warning: '',
   primary_day: 'Friday',
   secondary_day: 'Tuesday',
@@ -37,8 +36,8 @@ test('the next pickup, and what it replaces', () => {
   assert.equal(m.next.reason.source, SOURCES.holidays);
   assert.deepEqual(m.missed.map((p) => [p.date, p.state, p.kinds, p.holiday]), [['2026-12-29', 'canceled', [], "New Year's Day"]]);
   assert.equal(m.next.holiday, "New Year's Day");
-  assert.deepEqual([m.goesOut.date, m.goesOut.from, m.goesOut.until, m.goesOut.isTonight], ['2027-01-01', '5 PM', '7 AM', false]);
-  // Each pickup that will happen has its own window.
+  assert.deepEqual([m.goesOut.date, m.goesOut.isTonight], ['2027-01-01', false]);
+  // Each pickup that will happen has its own evening.
   assert.deepEqual(m.pickups.map((p) => p.goesOut?.date ?? null), [null, '2027-01-01', '2027-01-04', '2027-01-07']);
   // Past pickups are gone.
   assert.equal(m.pickups.length, 4);

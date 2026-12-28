@@ -338,14 +338,14 @@ async function find(address, isCurrent) {
 // showLooked shows a property the City just described, and remembers it for
 // the next visit.
 async function showLooked(property, isCurrent, behind = false) {
-  const { address, days, centerCity } = property;
+  const { address, days } = property;
   if (!days) {
     store.forget(address);
     showError(`The City lists no collection day for ${displayAddress(address)}.`);
     return;
   }
   if (await showProperty(property, isCurrent, behind)) {
-    store.remember({ address, days, centerCity }, Date.now());
+    store.remember({ address, days }, Date.now());
   } else if (isCurrent()) {
     showError('The schedule didn\'t load. Check your connection and try again.');
   }
@@ -365,7 +365,7 @@ async function getJSON(path, timeout) {
 // asked for at the same time, and update adds them when they answer, to
 // whichever address is on screen by then: they're the same for all of them.
 async function showProperty(property, isCurrent, behind = false) {
-  const { address, days, centerCity } = property;
+  const { address, days } = property;
   const alerts = live(Date.now());
   const [schedule, published] = await Promise.allSettled([
     getJSON(`schedules/${days}.json`, SCHEDULE_TIMEOUT_MS),
@@ -378,7 +378,7 @@ async function showProperty(property, isCurrent, behind = false) {
   store.current = address;
   state.closures = alerts.value ?? (published.status === 'fulfilled' ? published.value : null);
   const data = state.closures ? applyClosures(schedule.value, state.closures.closures) : schedule.value;
-  state.data = { ...data, address, days, centerCity, warning: '' };
+  state.data = { ...data, address, days, warning: '' };
   render(behind);
   alerts.promise.then(update, () => {
     // The relay didn't answer, so the published copy stands.
