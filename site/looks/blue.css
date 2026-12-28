@@ -1,51 +1,76 @@
-/* Blue: the NHS.UK design system (nhsuk-frontend 4, 2020), with its sizes
-   and colors. A blue header with the search in it, a grey page, a large
-   heading and lede, a "care card" with a blue heading band, and a yellow
-   "Important" callout. Its font, Frutiger, is the NHS's own, so this uses the
-   fallback it names, Arial. */
+/* Philly: the look of phila.gov, from the City of Philadelphia's published
+   Digital Standards and website theme: their colors, Montserrat and Open
+   Sans, the grey bar over a dark blue header, the blue-ruled page title, grey
+   striped rows, service-update rows and uppercase light-blue buttons. The
+   City's logo and seal are left out, and the grey bar says this isn't a City
+   website, where phila.gov's says it is one. Fonts (OFL) are in fonts/. */
+
+@font-face {
+  font-family: Montserrat;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../fonts/montserrat-600.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: Montserrat;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/montserrat-700.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Open Sans";
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/open-sans-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Open Sans";
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/open-sans-700.woff2") format("woff2");
+}
 
 html[data-layout="blue"] {
   color-scheme: light;
-  --trash: #212b32;
-  --recycling: #005eb8;
+  --ben-franklin: #2176d2;
+  --dark-ben-franklin: #0f4d90;
+  --electric-blue: #25cef7;
+  --ghost-gray: #f0f0f0;
+  --sidewalk: #cfcfcf;
+  --dark-gray: #444;
+  --heading: Montserrat, Tahoma, sans-serif;
+  --gutter: max(1rem, calc((100% - 64rem) / 2));
+  --trash: #444;
+  --recycling: #0f4d90;
 }
 
 html[data-layout="blue"] body {
-  font: 16px/1.5 "Frutiger W01", Arial, sans-serif;
-  color: #212b32;
-  background: #f0f4f5;
+  font: 16px/1.6 "Open Sans", Helvetica, Roboto, Arial, sans-serif;
+  color: var(--dark-gray);
+  background: #fff;
+  -webkit-font-smoothing: antialiased;
 }
 
 html[data-layout="blue"] a,
 html[data-layout="blue"] .link,
 html[data-layout="blue"] #choices-list button,
 html[data-layout="blue"] .saved-list button {
-  color: #005eb8;
+  color: var(--dark-ben-franklin);
   text-decoration: underline;
 }
 
 html[data-layout="blue"] a:hover,
 html[data-layout="blue"] .link:hover {
-  color: #7c2855;
-  text-decoration: none;
+  color: var(--dark-gray);
 }
 
-html[data-layout="blue"] :is(a, .link, summary, .layouts button, #choices-list button, .saved-list button):focus-visible {
-  color: #212b32;
-  text-decoration: none;
-  background: #ffeb3b;
-  outline: 4px solid transparent;
-  box-shadow: 0 -2px #ffeb3b, 0 4px #212b32;
-}
+/* The header: a grey bar, then the dark blue bar. */
 
 html[data-layout="blue"] .site-header {
-  background: #005eb8;
-}
-
-html[data-layout="blue"] .site-head,
-html[data-layout="blue"] .page {
-  max-width: 960px;
-  margin: 0 16px;
+  background: var(--dark-ben-franklin);
 }
 
 html[data-layout="blue"] .site-head {
@@ -53,15 +78,28 @@ html[data-layout="blue"] .site-head {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px 24px;
-  padding: 16px 0;
+  gap: 0 2rem;
+}
+
+html[data-layout="blue"] .unofficial {
+  order: -1;
+  flex: 0 0 100%;
+  padding: 0.6rem var(--gutter);
+  font-family: var(--heading);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #000;
+  background: var(--ghost-gray);
 }
 
 html[data-layout="blue"] .site-name {
   margin: 0;
-  font-size: 24px;
+  padding: 1.25rem 0 0.75rem var(--gutter);
+  font-family: var(--heading);
+  font-size: 1.5rem;
   font-weight: 700;
-  line-height: 1.33;
+  line-height: 1.2;
+  letter-spacing: 0.03rem;
 }
 
 html[data-layout="blue"] .site-name a {
@@ -70,158 +108,145 @@ html[data-layout="blue"] .site-name a {
 }
 
 html[data-layout="blue"] .site-name a:hover {
-  color: #fff;
-  text-decoration: underline;
-}
-
-html[data-layout="blue"] .tagline {
-  display: none;
+  color: var(--electric-blue);
 }
 
 html[data-layout="blue"] .search {
   flex: 1 1 100%;
+  padding: 0 var(--gutter) 1.25rem;
+}
+
+html[data-layout="blue"] .combo input,
+html[data-layout="blue"] .row input,
+html[data-layout="blue"] .row select {
+  height: 3rem;
+  padding: 0 0.75rem;
+  color: var(--dark-gray);
+  background: #fff;
+  border: 2px solid var(--dark-ben-franklin);
+  border-radius: 0;
 }
 
 html[data-layout="blue"] .combo input {
-  height: 40px;
-  padding: 0 12px;
-  font-size: 16px;
-  color: #212b32;
-  background: #fff;
-  border: 1px solid #fff;
-  border-radius: 4px 0 0 4px;
+  border-color: #fff;
 }
 
-html[data-layout="blue"] .combo input::placeholder {
-  color: #4c6272;
-}
-
-html[data-layout="blue"] .combo input:focus {
-  border: 2px solid #212b32;
-  outline: 4px solid #ffeb3b;
+html[data-layout="blue"] input:focus,
+html[data-layout="blue"] select:focus {
+  outline: 3px solid var(--electric-blue);
   outline-offset: 0;
 }
 
-html[data-layout="blue"] #show {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 40px;
-  padding: 0;
-  color: #005eb8;
-  background: #f0f4f5;
+html[data-layout="blue"] #show,
+html[data-layout="blue"] .button {
+  display: inline-flex;
+  align-items: center;
+  height: 3rem;
+  padding: 0 1rem;
+  font-family: var(--heading);
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.03rem;
+  color: var(--dark-gray);
+  text-decoration: none;
+  text-transform: uppercase;
+  background: var(--electric-blue);
   border: 0;
-  border-radius: 0 4px 4px 0;
+  border-radius: 0;
 }
 
-html[data-layout="blue"] #show:hover {
+html[data-layout="blue"] #show:hover,
+html[data-layout="blue"] .button:hover {
   color: #fff;
-  background: #003d78;
+  background: var(--dark-gray);
 }
 
-html[data-layout="blue"] #show svg {
-  display: block;
-  width: 27px;
-  height: 27px;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-width: 2.6;
-}
-
-html[data-layout="blue"] #show span {
-  display: none;
+html[data-layout="blue"] .site-header #show:hover {
+  color: var(--dark-ben-franklin);
+  background: #daedfe;
 }
 
 html[data-layout="blue"] .note {
-  margin-top: 6px;
-  font-size: 14px;
-  line-height: 1.4;
+  margin-top: 0.4rem;
+  font-size: 0.85rem;
   color: #fff;
 }
 
 html[data-layout="blue"] .suggestions {
-  font-size: 16px;
-  border: 1px solid #d8dde0;
-  border-radius: 0 0 4px 4px;
+  border: 2px solid var(--dark-ben-franklin);
+  border-top: 0;
+  box-shadow: none;
+}
+
+html[data-layout="blue"] .suggestions li {
+  padding: 0.75rem;
+  border-top: 1px solid var(--ghost-gray);
 }
 
 html[data-layout="blue"] .suggestions li[aria-selected="true"] {
-  background: #005eb8;
+  background: var(--dark-ben-franklin);
 }
 
-/* The answer */
+/* The page */
 
 html[data-layout="blue"] .page {
-  padding: 40px 0;
+  padding: 2rem var(--gutter) 3rem;
 }
 
+html[data-layout="blue"] :is(h2, h3) {
+  font-family: var(--heading);
+  font-weight: 600;
+  letter-spacing: 0.03rem;
+  color: var(--dark-gray);
+}
+
+/* The page title, with its blue rule. */
 html[data-layout="blue"] .l-blue > h2,
 html[data-layout="blue"] .choices h2,
 html[data-layout="blue"] .none {
-  margin: 0 0 40px;
-  font-size: 32px;
-  font-weight: 700;
-  line-height: 1.25;
+  margin: 0 0 1.15rem;
+  padding-bottom: 0.3rem;
+  font-family: var(--heading);
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+  border-bottom: 10px solid var(--ben-franklin);
 }
 
 html[data-layout="blue"] .lede,
 html[data-layout="blue"] .intro p {
-  margin: -8px 0 40px;
-  font-size: 20px;
-  line-height: 1.4;
+  margin-bottom: 2rem;
+  font-size: 1.15rem;
 }
 
-html[data-layout="blue"] .intro p {
-  margin-top: 0;
-}
-
-html[data-layout="blue"] .care {
-  margin: 40px 0;
-}
-
-html[data-layout="blue"] .care-head {
-  position: relative;
-  padding: 16px 24px;
-  color: #fff;
-  background: #005eb8;
-}
-
-html[data-layout="blue"] .care-head h3 {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 1.4;
+html[data-layout="blue"] .care-head h3,
+html[data-layout="blue"] .more-body h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.4rem;
+  line-height: 1.3;
 }
 
 html[data-layout="blue"] .care-arrow {
-  position: absolute;
-  bottom: -10px;
-  left: 30px;
-  width: 20px;
-  height: 20px;
-  background: #005eb8;
-  transform: rotate(45deg);
+  display: none;
 }
 
-html[data-layout="blue"] .care-body {
-  padding: 32px 24px 24px;
-  background: #fff;
-  border: 1px solid #d8dde0;
-  border-top: 0;
-}
+/* Rows striped the way the City's tables are. */
 
 html[data-layout="blue"] .facts {
   margin: 0;
 }
 
-html[data-layout="blue"] .facts > div {
-  padding: 8px 0;
-  border-bottom: 1px solid #d8dde0;
+html[data-layout="blue"] .facts > div,
+html[data-layout="blue"] .upcoming li {
+  padding: 0.6rem 0.75rem 0.7rem;
+  background: var(--ghost-gray);
+  border: 2px solid #fff;
+  border-width: 2px 0 0;
 }
 
-html[data-layout="blue"] .facts > div:last-child {
-  border-bottom: 0;
+html[data-layout="blue"] .facts > div:nth-child(even),
+html[data-layout="blue"] .upcoming li:nth-child(even) {
+  background: var(--sidewalk);
 }
 
 html[data-layout="blue"] .facts dt {
@@ -232,245 +257,214 @@ html[data-layout="blue"] .facts dd {
   margin: 0;
 }
 
-/* The warning callout, with its label tab. */
-
-html[data-layout="blue"] .notes {
-  margin: 56px 0 40px;
-  padding: 0 24px 16px;
-  list-style: none;
-  background: #fff9c4;
-  border: 1px solid #ffeb3b;
+html[data-layout="blue"] .cta {
+  margin: 1.5rem 0 0;
 }
 
-html[data-layout="blue"] .notes::before {
-  position: relative;
-  top: -16px;
-  display: inline-block;
-  margin: 0 0 0 -25px;
-  padding: 8px 24px;
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 1.4;
-  background: #ffeb3b;
-  content: "Important";
+/* Notices: the City's service-update rows, a colored block beside a grey one. */
+
+html[data-layout="blue"] .notes {
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
 }
 
 html[data-layout="blue"] .notes li {
-  margin-bottom: 8px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 4.4rem;
+  margin: 0 0 0.5rem 75px;
+  padding: 0.75rem 1rem;
+  font-weight: 700;
+  background: var(--ghost-gray);
+}
+
+html[data-layout="blue"] .notes li::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -75px;
+  display: grid;
+  place-items: center;
+  width: 70px;
+  font-family: var(--heading);
+  font-size: 2rem;
+  font-weight: 700;
+  color: #fff;
+  background: #54c247;
+  content: "i";
+}
+
+html[data-layout="blue"] .notes .note-change::before {
+  background: #f3c800;
+  content: "!";
 }
 
 html[data-layout="blue"] .problem {
-  margin-bottom: 40px;
-  padding: 16px;
+  margin-bottom: 2rem;
+  padding: 1rem;
   font-weight: 700;
-  background: #fff;
-  border: 4px solid #d5281b;
+  background: #fed0d0;
+  border-left: 5px solid #cc3000;
 }
 
 html[data-layout="blue"] #choices-list,
 html[data-layout="blue"] .saved-list {
-  margin-bottom: 40px;
-  background: #fff;
-  border: 1px solid #d8dde0;
+  margin-bottom: 2rem;
 }
 
 html[data-layout="blue"] #choices-list button,
 html[data-layout="blue"] .saved-list button {
-  padding: 12px 24px;
-  background: none;
+  padding: 0.75rem;
+  background: var(--ghost-gray);
   border: 0;
-  border-bottom: 1px solid #d8dde0;
+  border-bottom: 2px solid #fff;
 }
 
-/* More: the expander. */
+html[data-layout="blue"] #choices-list button:hover,
+html[data-layout="blue"] .saved-list button:hover {
+  color: #fff;
+  background: var(--dark-ben-franklin);
+}
+
+/* More: the City's accordion. */
 
 html[data-layout="blue"] .more {
-  margin-bottom: 40px;
-  background: #fff;
-  border: 1px solid #d8dde0;
-  border-bottom-width: 4px;
+  margin-top: 2rem;
 }
 
 html[data-layout="blue"] .more > summary {
-  display: block;
-  padding: 16px 24px 16px 60px;
-  color: #005eb8;
-  text-decoration: underline;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem;
+  font-family: var(--heading);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--dark-ben-franklin);
   list-style: none;
-  background: linear-gradient(#fff, #fff) 31px 50% / 2px 12px no-repeat, linear-gradient(#fff, #fff) 26px 50% / 12px 2px no-repeat, radial-gradient(circle, #005eb8 12px, transparent 12.5px) 20px 50% / 24px 24px no-repeat;
+  background: var(--ghost-gray);
 }
 
-html[data-layout="blue"] .more[open] > summary {
-  background: linear-gradient(#fff, #fff) 26px 50% / 12px 2px no-repeat, radial-gradient(circle, #005eb8 12px, transparent 12.5px) 20px 50% / 24px 24px no-repeat;
+html[data-layout="blue"] .more > summary:hover {
+  color: #fff;
+  background: var(--dark-ben-franklin);
 }
 
 html[data-layout="blue"] .more > summary::-webkit-details-marker {
   display: none;
 }
 
-html[data-layout="blue"] .more-body {
-  padding: 0 24px 24px;
+html[data-layout="blue"] .more > summary::after {
+  font-size: 1.5rem;
+  line-height: 1;
+  content: "+";
 }
 
-html[data-layout="blue"] .more-body h2 {
-  margin: 24px 0 8px;
-  font-size: 20px;
-  line-height: 1.4;
+html[data-layout="blue"] .more[open] > summary::after {
+  content: "\2212";
+}
+
+html[data-layout="blue"] .more-body {
+  padding: 1.5rem 1rem;
+  border: 2px solid var(--ghost-gray);
+  border-top: 0;
+}
+
+html[data-layout="blue"] .more-body h2:not(.coming h2) {
+  margin-top: 2rem;
 }
 
 html[data-layout="blue"] .more-body > p {
-  margin: 8px 0;
-}
-
-html[data-layout="blue"] .upcoming li {
-  padding: 8px 0;
-  border-bottom: 1px solid #d8dde0;
+  margin: 0.75rem 0;
 }
 
 html[data-layout="blue"] .upcoming .off {
-  color: #4c6272;
+  color: #666;
 }
 
 html[data-layout="blue"] .row {
-  gap: 12px;
-  max-width: 34em;
-  margin-bottom: 12px;
-}
-
-html[data-layout="blue"] .row input,
-html[data-layout="blue"] .row select {
-  height: 40px;
-  padding: 4px;
-  background: #fff;
-  border: 2px solid #4c6272;
-  border-radius: 0;
-}
-
-html[data-layout="blue"] .row input:focus,
-html[data-layout="blue"] .row select:focus {
-  border-color: #212b32;
-  outline: 4px solid #ffeb3b;
-  outline-offset: 0;
-  box-shadow: inset 0 0 0 2px #212b32;
-}
-
-html[data-layout="blue"] .button {
-  display: inline-block;
-  margin-bottom: 4px;
-  padding: 6px 16px;
-  font-weight: 700;
-  color: #fff;
-  text-decoration: none;
-  background: #007f3b;
-  border: 2px solid transparent;
-  border-radius: 4px;
-  box-shadow: 0 4px 0 #00401e;
-}
-
-html[data-layout="blue"] .button:hover {
-  color: #fff;
-  background: #00662f;
-}
-
-html[data-layout="blue"] .status {
-  color: #4c6272;
+  gap: 0.5rem;
+  max-width: 36rem;
 }
 
 html[data-layout="blue"] .sources {
-  margin-top: 24px;
+  margin-top: 2rem;
+}
+
+html[data-layout="blue"] .sources summary {
+  font-weight: 700;
 }
 
 html[data-layout="blue"] .sources ul {
-  padding-left: 20px;
+  padding-left: 1.25rem;
 }
 
+/* The footer: dark blue, then a black bar. */
+
 html[data-layout="blue"] .site-footer {
-  padding: 24px max(16px, calc((100% - 960px) / 2));
-  font-size: 14px;
-  line-height: 1.7;
-  color: #4c6272;
-  background: #d8dde0;
-  border-top: 4px solid #005eb8;
+  color: #fff;
+  background: #000;
+}
+
+html[data-layout="blue"] .site-footer p {
+  padding: 2rem var(--gutter);
+  background: var(--dark-ben-franklin);
 }
 
 html[data-layout="blue"] .layouts {
-  gap: 4px 16px;
-  margin-top: 8px;
+  gap: 0 1.25rem;
+  padding: 0.7rem var(--gutter);
+  font-family: var(--heading);
+  font-size: 0.9rem;
 }
 
 html[data-layout="blue"] .layouts button {
-  padding: 6px 0;
-  color: #4c6272;
-  text-decoration: underline;
+  padding: 0.5rem 0;
+  color: #fff;
   background: none;
   border: 0;
 }
 
-html[data-layout="blue"] .layouts button[aria-pressed="true"] {
-  font-weight: 700;
-  color: #212b32;
-  text-decoration: none;
+html[data-layout="blue"] .layouts button:hover {
+  color: var(--electric-blue);
 }
 
-@media (min-width: 40.0625em) {
-  html[data-layout="blue"] body {
-    font-size: 19px;
-    line-height: 1.4737;
-  }
+html[data-layout="blue"] .layouts button[aria-pressed="true"] {
+  font-weight: 700;
+  text-decoration: underline;
+}
 
-  html[data-layout="blue"] .site-head,
-  html[data-layout="blue"] .page {
-    margin: 0 32px;
-  }
-
-  html[data-layout="blue"] .site-head {
-    padding: 20px 0;
+@media (min-width: 48em) {
+  html[data-layout="blue"] .site-name {
+    padding: 1.6rem 0 1.6rem var(--gutter);
+    font-size: 1.75rem;
   }
 
   html[data-layout="blue"] .search {
-    flex: 0 1 300px;
+    flex: 0 1 30rem;
+    padding: 0 var(--gutter) 0 0;
   }
 
   html[data-layout="blue"] .page {
-    padding: 48px 0;
+    padding-top: 3rem;
   }
 
   html[data-layout="blue"] .l-blue > h2,
   html[data-layout="blue"] .choices h2,
   html[data-layout="blue"] .none {
-    margin-bottom: 48px;
-    font-size: 48px;
-    line-height: 1.1667;
+    font-size: 2.286rem;
   }
 
   html[data-layout="blue"] .lede,
   html[data-layout="blue"] .intro p {
-    margin-bottom: 48px;
-    font-size: 24px;
-    line-height: 1.3333;
-  }
-
-  html[data-layout="blue"] .care {
-    margin: 48px 0;
-  }
-
-  html[data-layout="blue"] .care-head {
-    padding: 16px 32px;
+    font-size: 1.3rem;
   }
 
   html[data-layout="blue"] .care-head h3,
-  html[data-layout="blue"] .notes::before,
   html[data-layout="blue"] .more-body h2 {
-    font-size: 24px;
-    line-height: 1.3333;
-  }
-
-  html[data-layout="blue"] .care-arrow {
-    left: 38px;
-  }
-
-  html[data-layout="blue"] .care-body {
-    padding: 36px 32px 32px;
+    font-size: 1.714rem;
   }
 
   html[data-layout="blue"] .facts > div {
@@ -479,42 +473,7 @@ html[data-layout="blue"] .layouts button[aria-pressed="true"] {
 
   html[data-layout="blue"] .facts dt {
     width: 30%;
-    padding-right: 24px;
-  }
-
-  html[data-layout="blue"] .notes {
-    margin: 64px 0 48px;
-    padding: 0 32px 24px;
-  }
-
-  html[data-layout="blue"] .notes::before {
-    margin-left: -33px;
-    padding: 8px 32px;
-  }
-
-  html[data-layout="blue"] .more > summary {
-    padding: 20px 32px 20px 68px;
-    background-position: 39px 50%, 34px 50%, 28px 50%;
-  }
-
-  html[data-layout="blue"] .more[open] > summary {
-    background-position: 34px 50%, 28px 50%;
-  }
-
-  html[data-layout="blue"] .more-body {
-    padding: 0 32px 32px;
-  }
-
-  html[data-layout="blue"] .site-footer {
-    padding: 32px max(32px, calc((100% - 960px) / 2));
-    font-size: 16px;
-  }
-}
-
-@media (min-width: 1024px) {
-  html[data-layout="blue"] .site-head,
-  html[data-layout="blue"] .page {
-    margin: 0 auto;
+    padding-right: 1rem;
   }
 }
 

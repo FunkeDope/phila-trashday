@@ -1,18 +1,13 @@
-// Shows an address's trash day in one of seven layouts. Each shows the
-// day, the bins and when to put them out; the rest is behind "More". Six
-// follow a published design system (looks/*.css names each), and the seventh
-// is a sticky note.
+// Shows an address's trash day in one of three layouts. Each shows the day,
+// the bins and when to put them out; the rest is behind "More". Each follows
+// a published design system, which its stylesheet in looks/ names.
 
 import { h, sourceLink, svg } from './dom.js';
 
 export const LAYOUTS = [
-  { id: 'bar', name: 'Bar' },
+  { id: 'blue', name: 'Philly' },
   { id: 'material', name: 'Material You' },
   { id: 'apple', name: 'Apple' },
-  { id: 'panel', name: 'Panel' },
-  { id: 'blue', name: 'Blue' },
-  { id: 'primer', name: 'Primer' },
-  { id: 'note', name: 'Sticky note' },
 ];
 
 const upperFirst = (text) => text.charAt(0).toUpperCase() + text.slice(1);
@@ -103,32 +98,7 @@ const ICONS = {
   Pickup: 'M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z',
 };
 
-// The seven layouts. Each returns the main answer.
-
-function bar(model) {
-  const { next } = model;
-  return h(
-    'div',
-    { class: 'l-bar' },
-    h('div', { class: 'big' },
-      h('h2', {}, when(model)),
-      h('p', {}, lowerFirst(what(model)).slice(0, -1))),
-    h('div', { class: 'sec' },
-      h('div', { class: 'sec-head' }, h('h3', {}, 'Next pickup'), h('small', {}, upperFirst(next.relative))),
-      factList(model, 'cols')),
-  );
-}
-
-function panel(model) {
-  return h(
-    'div',
-    { class: 'l-panel' },
-    h('div', { class: 'panel' },
-      h('h2', {}, when(model)),
-      h('p', {}, what(model).slice(0, -1))),
-    factList(model),
-  );
-}
+// The three layouts. Each returns the main answer.
 
 function blue(model) {
   const { next, goesOut } = model;
@@ -140,6 +110,7 @@ function blue(model) {
     h('div', { class: 'care' },
       h('div', { class: 'care-head' }, h('h3', {}, 'Next pickup'), h('span', { class: 'care-arrow', 'aria-hidden': 'true' })),
       h('div', { class: 'care-body' }, factList(model))),
+    h('p', { class: 'cta' }, h('a', { class: 'button cal-link', href: model.calendar.webcal }, 'Add to calendar')),
   );
 }
 
@@ -171,35 +142,7 @@ function apple(model) {
   );
 }
 
-function primer(model) {
-  const { next } = model;
-  return h(
-    'div',
-    { class: 'l-primer' },
-    h('div', { class: 'subhead' },
-      h('h2', {}, when(model)),
-      h('a', { class: 'btn btn-primary cal-link', href: model.calendar.webcal }, 'Add to calendar'),
-      h('p', {}, `${what(model)} ${pickupLine(next)}`)),
-    h('div', { class: 'box' },
-      h('div', { class: 'box-header' }, h('h3', {}, 'Next pickup'), h('span', {}, upperFirst(next.relative))),
-      factList(model)),
-  );
-}
-
-function note(model) {
-  const { next, goesOut } = model;
-  return h(
-    'div',
-    { class: 'l-note' },
-    h('div', { class: 'sticky' },
-      h('p', { class: 'n-what' }, kindsText(next.kinds).replace(' and ', ' + ')),
-      h('p', { class: 'n-when' }, next.away === 0 ? 'out by ' + goesOut.until : `out ${evening(model)}`),
-      next.away !== 0 && h('p', { class: 'n-time' }, `after ${goesOut.from}`),
-      h('p', { class: 'n-for' }, `pickup ${next.short}`)),
-  );
-}
-
-const DRAW = { bar, material, apple, panel, blue, primer, note };
+const DRAW = { blue, material, apple };
 
 // More: everything else, kept short.
 
@@ -291,7 +234,7 @@ function sources({ normal, twice, goesOut, closures, holidayNote, sources: list 
 
 // render replaces what's in root with the schedule, in the named layout.
 export function render(root, model, actions, layout) {
-  const draw = DRAW[layout] ?? bar;
+  const draw = DRAW[layout] ?? blue;
   root.replaceChildren(
     h('section', { class: 'answer', 'aria-label': 'Next pickup' }, model.next ? draw(model) : h('p', { class: 'none' }, 'No pickup scheduled.')),
     notes(model),

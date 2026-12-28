@@ -77,7 +77,7 @@ html[data-layout="apple"] .site-name a {
   color: var(--label);
 }
 
-html[data-layout="apple"] .tagline {
+html[data-layout="apple"] .unofficial {
   display: none;
 }
 

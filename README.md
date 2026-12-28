@@ -44,20 +44,19 @@ These match the City's notices for Thanksgiving and Christmas 2026 and the week 
 
 ## Layouts
 
-The page has seven layouts, switched at the bottom and remembered in the browser. Each shows when to put the bins out, which bins and the pickup day, with anything different underneath. The rest is under More. `site/view.js` draws them, and each has a stylesheet in `site/looks/`.
+The page has three layouts, switched at the bottom and remembered in the browser. Each shows when to put the bins out, which bins and the pickup day, with anything different underneath. The rest is under More. `site/view.js` draws them, and each has a stylesheet in `site/looks/`.
 
-Six follow a published design system, with that system's own sizes, colors and components. None uses a system's logo or its restricted fonts.
+Each follows a published design system, with that system's own sizes, colors and components.
 
 | Layout | Design system | What it is |
 | --- | --- | --- |
-| Bar | U.S. Web Design System, as on analytics.usa.gov | A navy bar with the search in it, a large light line, ruled sections |
+| Philly | The City of Philadelphia's Digital Standards and phila.gov theme | A grey bar over a dark blue header, a blue-ruled title, grey striped rows, service-update rows, light-blue uppercase buttons |
 | Material You | Google's Material Design 3 | A rounded search bar, a tonal card with a filled button, a list with icons |
 | Apple | Apple's Human Interface Guidelines for iOS | A large title, inset grouped lists, the system blue; light and dark |
-| Panel | GOV.UK Design System | A black header, a green panel for the answer, a summary list, warning text |
-| Blue | NHS.UK design system | A blue header with the search in it, a care card, a yellow callout |
-| Primer | GitHub's Primer | A dark header, a bordered box with a grey header row, flash messages |
 
-The seventh is Sticky note. Material You uses Roboto (Apache 2.0), in `site/fonts/`.
+Philly looks like phila.gov on purpose, so it leaves out the City's logo and seal, and its grey bar says the site isn't a City website, where phila.gov's says it is one. Keep both of those if you change it.
+
+The fonts in `site/fonts/` are Montserrat and Open Sans (OFL) for Philly, and Roboto (Apache 2.0) for Material You.
 
 ## Reasons and sources
 

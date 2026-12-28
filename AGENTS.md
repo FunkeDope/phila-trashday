@@ -48,7 +48,8 @@ npm test
 - Every date and rule on the page cites the City page it comes from (`SOURCES` in `explain.js`). Quote the page's own words, and check them when changing a rule.
 - `site/model.js` works out everything the page shows, and `site/view.js` lays it out. Facts and rules never go in `view.js`.
 - The page answers one question, when trash day is. Each layout in `LAYOUTS` shows only the day, the bins, when to put them out and anything different; everything else goes under More.
-- A layout follows one published design system: its fonts, sizes, colors and components come from that system's own stylesheet or guidelines, named at the top of the layout's file. Don't invent a look or mix systems, and don't use a system's logo or a font it restricts.
+- A layout follows one published design system: its fonts, sizes, colors and components come from that system's own stylesheet or guidelines, named at the top of the layout's file. Don't invent a look or mix systems.
+- The Philly layout looks like phila.gov, so it never shows the City's logo or seal or calls the site official, and its top bar always says the site isn't a City website.
 - Explanations and sources stay one tap away from the answer, not repeated down a list.
 - Use relative URLs in `site/`.
 - Keep `internal/schedule` and `internal/ical` where they are, so upstream's fixes merge.
