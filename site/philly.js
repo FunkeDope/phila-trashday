@@ -16,16 +16,12 @@ const isOn = (p) => Boolean(p) && !isOff(p);
 // Pieces every design uses.
 
 // headline is the answer. Each design sizes its two parts its own way.
-function headline(model, casing = (text) => text) {
+function headline(model) {
   const { what, when, day } = say(model);
   return h('h2', { class: 'say' },
-    h('span', { class: 'say-what' }, casing(what)), ' ',
-    h('span', { class: 'say-when' }, h('span', {}, casing(when)), ' ', dayPart(casing(day))));
+    h('span', { class: 'say-what' }, what), ' ',
+    h('span', { class: 'say-when' }, h('span', {}, when), ' ', dayPart(day)));
 }
-
-// hero is the headline as two big lines, in title case.
-const titleCase = (text) => text.replace(/\b(?!(?:and|in)\b)[a-z]/g, (letter) => letter.toUpperCase());
-const hero = (model) => headline(model, titleCase);
 
 const kindIcons = (kinds) => h('span', { class: 'kinds' }, kinds.map((kind) => icon(kind)));
 
@@ -270,7 +266,7 @@ function street({ next, goesOut }) {
 
 const curb = (model) => [
   h('div', { class: `scene ${model.next.away === 0 ? 'is-day' : 'is-dark'}` },
-    h('div', { class: 'wrap' }, hero(model)), street(model)),
+    h('div', { class: 'wrap' }, headline(model)), street(model)),
   h('div', { class: 'wrap' }, alerts(model),
     section('coming', 'Coming up', h('ol', { class: 'coming-list' }, [model.next, ...after(model, 5)].map((p) => (
       h('li', { class: isOff(p) ? 'is-off' : '' },
@@ -291,7 +287,7 @@ function timeline(model) {
     d.goesOut && { d, kind: 'night', glyph: 'moon', title: `Put ${d.goesOut.kinds.join(' + ')} out`, text: d.away === 0 ? 'Tonight' : 'At night' },
   ].filter(Boolean)).slice(0, 10);
   return [
-    h('div', { class: 'wrap' }, hero(model), !model.closures.isKnown || model.warning ? alerts({ ...model, missed: [], next: null }) : false,
+    h('div', { class: 'wrap' }, headline(model), !model.closures.isKnown || model.warning ? alerts({ ...model, missed: [], next: null }) : false,
       h('ol', { class: 'timeline' }, steps.map((s, i) => (
         h('li', { class: `step is-${s.kind}` },
           h('span', { class: 'step-date' }, s.d.date !== steps[i - 1]?.d.date && [h('strong', {}, dayName(s.d)), monthDay(s.d)]),
@@ -312,7 +308,7 @@ function tiles(model) {
   const holiday = model.holidays[0];
   const days = daysFrom(model, model.today, 7);
   return h('div', { class: 'wrap tiles' },
-    h('div', { class: 'tile tile-say' }, hero(model)),
+    h('div', { class: 'tile tile-say' }, headline(model)),
     alerts(model),
     tile('trash'), tile('recycling'),
     h('div', { class: 'tile tile-week' }, h('h3', {}, 'Next 7 days'),
@@ -337,7 +333,7 @@ function tearoff(model) {
       h('span', { class: 'page-kinds' }, kindIcons(p.kinds), kindsText(p.kinds)));
   };
   return [
-    h('div', { class: 'wrap tearoff' }, page(model.next, true), h('div', {}, hero(model), alerts(model))),
+    h('div', { class: 'wrap tearoff' }, page(model.next, true), h('div', {}, headline(model), alerts(model))),
     h('div', { class: 'wrap' }, section('pages', 'Next nights', h('ol', { class: 'pages-list' }, after(model, 12).filter(isOn).slice(0, 6).map((p) => page(p))))),
   ];
 }
@@ -345,7 +341,7 @@ function tearoff(model) {
 // Schedule: the City's own table, with both days for each pickup.
 function schedule(model) {
   const rows = [...model.missed, model.next, ...after(model, 9 - model.missed.length)];
-  return h('div', { class: 'wrap' }, hero(model), alerts({ ...model, missed: [], next: null }),
+  return h('div', { class: 'wrap' }, headline(model), alerts({ ...model, missed: [], next: null }),
     h('table', { class: 'schedule' },
       h('thead', {}, h('tr', {}, ['Put out', 'Trash day', 'What'].map((name) => h('th', { scope: 'col' }, name)))),
       h('tbody', {}, rows.map((p) => h('tr', { class: [isOff(p) && 'is-off', p === model.next && 'is-next'].filter(Boolean).join(' ') },

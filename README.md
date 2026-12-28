@@ -44,7 +44,7 @@ These match the City's notices for Thanksgiving and Christmas 2026 and the week 
 
 ## Designs
 
-The page has eight designs, switched from the menu in the header and remembered in the browser: a plain default, five others in the same Philly style, Material You and Apple. Each says what to do, like "Put trash and recycling out tonight (Monday)", in as few words as it can. It always names the day, counts the days when it's three or more away, and the day the City collects is only ever called the trash day. On trash day it says to hurry all day, since the truck can come at any hour. Anything different is noted by the answer. Tapping a marked day in a calendar shows what's collected, or why nothing is.
+The page has eight designs, switched from the menu in the header and remembered in the browser: a plain default, five others in the same Philly style, Material You and Apple. Each says what to do, like "Put Trash and Recycling Out Tonight (Monday)", in as few words as it can. It always names the day, counts the days when it's three or more away, and the day the City collects is only ever called the trash day. On trash day it says to hurry all day, since the truck can come at any hour. Anything different is noted by the answer. Tapping a marked day in a calendar shows what's collected, or why nothing is.
 
 `site/philly.js` draws the Philly ones, and `site/looks/philly.css` styles them.
 

@@ -23,8 +23,8 @@ const TRASH_DAY = 'Trash day: Wed, Dec 30';
 
 test('the answer always names the day', () => {
   for (const [today, want] of [
-    ['2026-12-29', 'Put trash and recycling out tonight (Tuesday)'],
-    ['2026-12-28', 'Put trash and recycling out tomorrow night (Tuesday)'],
+    ['2026-12-29', 'Put Trash and Recycling Out Tonight (Tuesday)'],
+    ['2026-12-28', 'Put Trash and Recycling Out Tomorrow Night (Tuesday)'],
   ]) {
     assert.deepEqual(answer(today), [want, TRASH_DAY], today);
   }
@@ -33,21 +33,21 @@ test('the answer always names the day', () => {
 test('days are counted from three out, for putting it out and for pickup', () => {
   for (const [today, out, pickup] of [
     ['2026-12-27', 'Dec 29', ' (pickup in 3 days)'],
-    ['2026-12-26', 'Dec 29, in 3 days', ' (pickup in 4 days)'],
-    ['2026-12-20', 'Dec 29, in 9 days', ' (pickup in 10 days)'],
+    ['2026-12-26', 'Dec 29, in 3 Days', ' (pickup in 4 days)'],
+    ['2026-12-20', 'Dec 29, in 9 Days', ' (pickup in 10 days)'],
   ]) {
-    assert.deepEqual(answer(today), [`Put trash and recycling out Tuesday night (${out})`, TRASH_DAY + pickup], today);
+    assert.deepEqual(answer(today), [`Put Trash and Recycling Out Tuesday Night (${out})`, TRASH_DAY + pickup], today);
   }
 });
 
 test('trash alone', () => {
-  assert.deepEqual(answer('2026-12-29', { kinds: ['trash'] }), ['Put trash out tonight (Tuesday)', TRASH_DAY]);
+  assert.deepEqual(answer('2026-12-29', { kinds: ['trash'] }), ['Put Trash Out Tonight (Tuesday)', TRASH_DAY]);
 });
 
 test('trash day says to hurry all day, and never to wait', () => {
   // Philadelphia is five hours behind UTC in December.
   for (const time of ['05:00', '09:00', '12:00', '23:59']) {
-    assert.deepEqual(answer('2026-12-30', { time }), ['Hurry! Put trash and recycling out today (Wednesday)', 'Pickup can come any time today'], time);
+    assert.deepEqual(answer('2026-12-30', { time }), ['Hurry! Put Trash and Recycling Out Today (Wednesday)', 'Pickup can come any time today'], time);
   }
 });
 

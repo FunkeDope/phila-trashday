@@ -29,18 +29,19 @@ const soon = ({ away }, what = '') => (away >= 3 ? keep(`${what}in ${away} days`
 // is. The day is always named: "tonight" and "Monday". Past tomorrow the
 // evening is the day, so the date is given. On trash day it says to hurry
 // until midnight: the truck comes at any hour, so it never says it's too late.
+// It's a heading, so it's in title case.
 // The City's set-out hours aren't shown, since they don't say when that is.
 export function say({ next, goesOut }) {
-  const what = `Put ${next.kinds.join(' and ')} out`;
+  const what = `Put ${next.kinds.map(upperFirst).join(' and ')} Out`;
   if (next.away === 0) {
-    return { what: `Hurry! ${what}`, when: 'today', day: weekday(next) };
+    return { what: `Hurry! ${what}`, when: 'Today', day: weekday(next) };
   }
   if (goesOut.isTonight) {
-    return { what, when: 'tonight', day: weekday(goesOut) };
+    return { what, when: 'Tonight', day: weekday(goesOut) };
   }
   return goesOut.away === 1
-    ? { what, when: 'tomorrow night', day: weekday(goesOut) }
-    : { what, when: `${weekday(goesOut)} night`, day: [keep(goesOut.short.split(', ')[1]), soon(goesOut)].filter(Boolean).join(', ') };
+    ? { what, when: 'Tomorrow Night', day: weekday(goesOut) }
+    : { what, when: `${weekday(goesOut)} Night`, day: [keep(goesOut.short.split(', ')[1]), soon(goesOut).replace('days', 'Days')].filter(Boolean).join(', ') };
 }
 
 // noPickup says a pickup is canceled. It's for a holiday that's often on
