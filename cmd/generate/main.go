@@ -44,6 +44,9 @@ func run(assets, closuresPath, out string, now time.Time) error {
 	if err := os.CopyFS(out, os.DirFS(assets)); err != nil {
 		return fmt.Errorf("copy the page: %w", err)
 	}
+	if err := version(out); err != nil {
+		return fmt.Errorf("version the page's files: %w", err)
+	}
 	if err := os.MkdirAll(filepath.Join(out, "data"), 0o755); err != nil {
 		return fmt.Errorf("create data directory: %w", err)
 	}
