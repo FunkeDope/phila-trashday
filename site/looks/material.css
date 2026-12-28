@@ -1,8 +1,8 @@
-/* Material You: Google's Material Design 3, with its color roles, type scale, shapes and state layers. A small top app bar
-   with a leading navigation icon that opens a menu, a search bar, a tonal
-   card for the answer with a filled button, tonal cards for what's different,
-   an outlined card holding a two-line list, outlined text fields, and tonal
-   and text buttons. Roboto (Apache 2.0) is in fonts/, and the icons are from
+/* Material You: Google's Material Design 3, with its color roles, type scale,
+   shapes and state layers. A small top app bar with a leading navigation icon
+   that opens a menu, a search bar, a tonal card for the answer with a filled
+   button, tonal cards for what's different, an outlined card holding a list,
+   outlined text fields, and tonal and text buttons. Roboto (Apache 2.0) is in fonts/, and the icons are from
    Google's Material Icons (Apache 2.0).
 
    The colors are Google's vibrant scheme for the City's dark Ben Franklin
@@ -49,7 +49,6 @@ html[data-design="material"] {
   --container-low: #f0f3ff;
   --container: #eaeefa;
   --container-high: #e4e8f4;
-  --container-highest: #dee2ef;
 
   /* Links on tonal cards: the container's own hue at tone 30, which is 7:1. */
   --link-on-secondary: #004689;
@@ -100,7 +99,6 @@ html[data-design="material"] {
     --container-low: #171c24;
     --container: #1b2029;
     --container-high: #252a33;
-    --container-highest: #30353e;
     --link-on-secondary: #d9e3f8;
     --link-on-tertiary: #ffd8e4;
     --hover: rgb(222 226 239 / 8%);
@@ -112,9 +110,9 @@ html[data-design="material"] {
   }
 }
 
-/* The system's own accent color, for browsers that share it (first-frame.js marks
-   them). Each role takes its hue, at the lightness Material's tone for that
-   role has, so the contrast holds for any color. A grey accent stays grey. */
+/* The system's own accent color, for browsers that share it (first-frame.js
+   marks them). Each role takes its hue, at the lightness Material's tone for
+   that role has, so the contrast holds for any color. A grey accent stays grey. */
 html[data-design="material"][data-accent] {
   --primary: oklch(from AccentColor 0.483 min(c, 0.12) h);
   --on-primary: #fff;
@@ -131,7 +129,6 @@ html[data-design="material"][data-accent] {
   --container-low: oklch(from AccentColor 0.966 min(c, 0.012) h);
   --container: oklch(from AccentColor 0.948 min(c, 0.012) h);
   --container-high: oklch(from AccentColor 0.931 min(c, 0.012) h);
-  --container-highest: oklch(from AccentColor 0.914 min(c, 0.012) h);
   --link-on-secondary: oklch(from AccentColor 0.397 min(c, 0.12) h);
   --hover: oklch(from AccentColor 0.224 min(c, 0.012) h / 8%);
   --pressed: oklch(from AccentColor 0.224 min(c, 0.012) h / 10%);
@@ -157,7 +154,6 @@ html[data-design="material"][data-accent] {
     --container-low: oklch(from AccentColor 0.224 min(c, 0.012) h);
     --container: oklch(from AccentColor 0.241 min(c, 0.012) h);
     --container-high: oklch(from AccentColor 0.284 min(c, 0.012) h);
-    --container-highest: oklch(from AccentColor 0.328 min(c, 0.012) h);
     --link-on-secondary: oklch(from AccentColor 0.914 min(c, 0.04) h);
     --hover: oklch(from AccentColor 0.914 min(c, 0.012) h / 8%);
     --pressed: oklch(from AccentColor 0.914 min(c, 0.012) h / 10%);
@@ -221,7 +217,6 @@ html[data-design="material"] .menu {
 html[data-design="material"] .menu > summary {
   width: 48px;
   height: 48px;
-  color: var(--on-surface);
   border-radius: 50%;
 }
 
@@ -261,7 +256,6 @@ html[data-design="material"] .designs span {
   font-size: 12px;
   font-weight: 500;
   line-height: 16px;
-  letter-spacing: 0.5px;
   color: var(--on-surface-variant);
 }
 
@@ -273,7 +267,6 @@ html[data-design="material"] .designs button {
   font-weight: 500;
   line-height: 20px;
   letter-spacing: 0.1px;
-  color: var(--on-surface);
   background: none;
   border: 0;
 }
@@ -343,14 +336,11 @@ html[data-design="material"] .combo input {
   height: 56px;
   padding: 0 24px 0 4px;
   text-overflow: ellipsis;
-  background: none;
-  border: 0;
   outline: 0;
 }
 
 html[data-design="material"] .combo input::placeholder {
   color: var(--on-surface-variant);
-  opacity: 1;
 }
 
 /* The row is reversed, so this is its far end. */
@@ -360,15 +350,9 @@ html[data-design="material"] #clear {
 }
 
 html[data-design="material"] #show {
-  display: grid;
-  place-items: center;
   width: 48px;
   height: 48px;
   margin: 4px 0 4px 4px;
-  padding: 0;
-  color: var(--on-surface);
-  background: none;
-  border: 0;
   border-radius: 50%;
 }
 
@@ -386,17 +370,9 @@ html[data-design="material"] #show:disabled {
 }
 
 html[data-design="material"] #show svg {
-  display: block;
   width: 24px;
   height: 24px;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
   stroke-width: 2;
-}
-
-html[data-design="material"] #show span {
-  display: none;
 }
 
 /* Supporting text, body small. */
@@ -414,9 +390,7 @@ html[data-design="material"] .suggestions {
   max-height: min(344px, 60vh);
   margin-top: 4px;
   padding: 8px 0;
-  color: var(--on-surface);
   background: var(--container);
-  border: 0;
   border-radius: 16px;
   box-shadow: var(--elevation-2);
 }
@@ -446,12 +420,12 @@ html[data-design="material"] .suggestions li:hover {
 }
 
 html[data-design="material"] .suggestions li[aria-selected="true"] {
-  color: inherit;
   background: var(--pressed);
 }
 
-/* The page: cards in one column, 8dp apart. The list of times is part of the
-   answer in the markup, and is shown after the notices. */
+/* The page: cards in one column, 8dp apart. The twice-a-week card is part of
+   the answer in the markup, and the wrappers around it are left out, so all
+   of them can be put in order. */
 
 html[data-design="material"] .page {
   padding-top: 16px;
@@ -592,7 +566,6 @@ html[data-design="material"] .problem::before {
 }
 
 html[data-design="material"] .twice {
-  margin: 0;
   color: var(--on-secondary-container);
   background: var(--secondary-container);
 }
@@ -640,7 +613,6 @@ html[data-design="material"] .notes {
 }
 
 html[data-design="material"] .notes li {
-  color: var(--on-surface);
   background: var(--container-high);
 }
 
@@ -689,7 +661,6 @@ html[data-design="material"] .loading {
 
 /* Where the days and times come from: body small, under the answer. */
 html[data-design="material"] .basis {
-  margin: 0;
   padding: 4px 16px 8px;
   font-size: 12px;
   line-height: 16px;
@@ -856,8 +827,6 @@ html[data-design="material"] .more-body > p {
 }
 
 html[data-design="material"] .upcoming li {
-  gap: 16px;
-  align-items: center;
   min-height: 48px;
   padding: 4px 0;
   border-bottom: 1px solid var(--outline-variant);
@@ -893,11 +862,6 @@ html[data-design="material"] .upcoming .off {
   color: var(--on-surface-variant);
 }
 
-html[data-design="material"] .row {
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
 html[data-design="material"] .row > span {
   flex: 1 1 100%;
 }
@@ -925,7 +889,6 @@ html[data-design="material"] .row select {
 
 html[data-design="material"] .row input::placeholder {
   color: var(--on-surface-variant);
-  opacity: 1;
 }
 
 html[data-design="material"] .row input:hover,
@@ -1081,9 +1044,19 @@ html[data-design="material"] .about p {
   html[data-design="material"] .row select {
     flex-basis: 100%;
   }
+}
 
-  /* The text buttons under "Saved as" line up with it. */
-  html[data-design="material"] .row > span + .link {
-    margin-left: -12px;
+/* High contrast: the icons are backgrounds with a shape cut out, so they keep
+   theirs, in the color of the text. */
+
+@media (forced-colors: active) {
+  html[data-design="material"] *::before,
+  html[data-design="material"] *::after {
+    background: CanvasText !important;
+    forced-color-adjust: none;
+  }
+
+  html[data-design="material"] .designs button::before {
+    background: HighlightText !important;
   }
 }

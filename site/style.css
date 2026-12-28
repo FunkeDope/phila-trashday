@@ -1,5 +1,5 @@
 /* What every design shares: resets, the address list's mechanics and the
-   structure of More. Each design’s look is in looks/. */
+   structure of More. Each design's look is in looks/. */
 
 *,
 *::before,
@@ -50,11 +50,20 @@ p {
   white-space: nowrap;
 }
 
-/* Parts around the search that only some designs show. */
+::placeholder {
+  opacity: 1;
+}
 
-.feedback,
-.city-links {
+/* Parts of the footer that only some designs show. */
+
+.feedback {
   display: none;
+}
+
+/* The date and the count after it stay together, if there's room. */
+.say-day {
+  display: inline-block;
+  max-width: 100%;
 }
 
 /* Search */
@@ -68,25 +77,18 @@ p {
   display: flex;
 }
 
+/* The browser's own search box look, and its clear button, are left out. */
 .combo input {
   flex: 1;
   min-width: 0;
-}
-
-/* The browser's own search box look, and its clear button, are left out. */
-.combo input {
+  background: none;
+  border: 0;
   appearance: none;
-  border-radius: 0;
 }
 
 .combo input::-webkit-search-cancel-button,
 .combo input::-webkit-search-decoration {
   display: none;
-}
-
-/* The date and the count after it stay together. */
-.say-day {
-  display: inline-block;
 }
 
 /* The clear button is there while something is being typed. */
@@ -96,7 +98,6 @@ p {
   place-items: center;
   width: 2.75rem;
   padding: 0;
-  color: inherit;
   cursor: pointer;
   background: none;
   border: 0;
@@ -117,12 +118,20 @@ p {
 }
 
 #show {
+  display: grid;
   flex-shrink: 0;
+  place-items: center;
+  padding: 0;
   cursor: pointer;
+  background: none;
+  border: 0;
 }
 
 #show svg {
-  display: none;
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
 }
 
 .suggestions {
@@ -136,27 +145,18 @@ p {
   overflow-y: auto;
   overscroll-behavior: contain;
   list-style: none;
-  font-weight: 400;
-  text-align: left;
-  color: #222;
-  background: #fff;
-  border: 1px solid #aaa;
-  box-shadow: 0 3px 8px rgb(0 0 0 / 20%);
 }
 
 .suggestions li {
-  padding: 8px 12px;
   cursor: pointer;
 }
 
-.suggestions li[aria-selected="true"] {
-  color: #fff;
-  background: #2a6ebb;
-}
-
+/* A screen reader reads these lines out as they change, but can miss the
+   first change to one that wasn't being drawn. So an empty one takes up no
+   room rather than being hidden. */
 .note:empty,
 .status:empty {
-  display: none;
+  position: absolute;
 }
 
 #choices-list button,
@@ -170,8 +170,8 @@ p {
 /* A saved address's name can be one long word. It breaks rather than make
    the page wider than the screen. */
 .saved-list button,
-.more-body .link,
-.more-body .row > span {
+.link,
+.row > span {
   overflow-wrap: anywhere;
 }
 
@@ -212,19 +212,13 @@ p {
 
 .upcoming li {
   display: flex;
-  gap: 1rem;
-  padding: 0.3rem 0;
-}
-
-.upcoming li > span:first-child {
-  width: 6.5em;
-  font-weight: 700;
+  gap: 16px;
+  align-items: center;
 }
 
 .upcoming li > span:last-child {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
 }
 
 .row {
@@ -241,6 +235,14 @@ p {
   min-width: 9rem;
 }
 
+/* The focus is put on this row after a button in it is pressed, so it isn't
+   lost. There's nothing to press in the row itself, so the mark is a thin
+   one. */
+.saved-controls:focus-visible {
+  outline: 1px solid;
+  outline-offset: 3px;
+}
+
 .button,
 .link {
   cursor: pointer;
@@ -253,10 +255,6 @@ p {
   text-decoration: underline;
   background: none;
   border: 0;
-}
-
-.row .link {
-  display: inline;
 }
 
 /* The menu in the header, which holds the design switch. */
@@ -321,7 +319,6 @@ p {
   display: flex;
   gap: 0.75em;
   align-items: center;
-  margin: 1.5rem 0;
 }
 
 .spinner {
@@ -383,4 +380,31 @@ p {
    frame (first-frame.js marks it; app.js takes over once it runs). */
 html[data-fresh] .loading {
   display: none;
+}
+
+/* High contrast: a browser that forces its own few colors drops backgrounds
+   and shadows, so what they set apart gets an outline. */
+
+@media (forced-colors: active) {
+  .button,
+  .combo,
+  .designs,
+  .suggestions {
+    outline: 1px solid;
+    outline-offset: -1px;
+  }
+
+  /* Each design marks these its own way, with a background. */
+  .designs button[aria-pressed="true"],
+  .suggestions li[aria-selected="true"] {
+    color: HighlightText !important;
+    background: Highlight !important;
+    forced-color-adjust: none;
+  }
+
+  /* The gap in the ring is what shows it turn. */
+  .spinner {
+    color: CanvasText;
+    forced-color-adjust: none;
+  }
 }

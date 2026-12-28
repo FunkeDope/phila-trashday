@@ -72,7 +72,6 @@
           </button>
           <button type="submit" id="show" aria-label="Search">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
-            <span aria-hidden="true">Search</span>
           </button>
           <ul class="suggestions" id="suggestions" role="listbox" aria-label="Matching addresses" hidden></ul>
         </div>
@@ -91,16 +90,12 @@
       <p>Enter your address.</p>
       <div class="saved-list" id="intro-saved" hidden></div>
     </div>
-    <p class="loading" id="loading" role="status"><span class="spinner" aria-hidden="true"></span><span id="loading-text">Loading…</span></p>
+    <p class="loading" id="loading"><span class="spinner" aria-hidden="true"></span><span id="loading-text">Loading…</span></p>
     <p class="visually-hidden" id="announcement" role="status"></p>
     <div id="result" hidden></div>
   </main>
   <footer class="site-footer">
     <p class="feedback"><a id="city-lookup" target="_blank" rel="noopener noreferrer">Wrong? Check the City’s lookup.</a></p>
-    <nav class="city-links" aria-labelledby="city-links-heading">
-      <h2 id="city-links-heading">City sources</h2>
-      <ul id="city-links"></ul>
-    </nav>
     <details class="about" id="about">
       <summary>About</summary>
       <p>This site doesn’t collect any data. There are no accounts, cookies or tracking. It’s a static page on GitHub Pages, and everything is worked out in your browser. Your address is sent only to the City’s public address records, to find its pickup days. Saved addresses stay in this browser.</p>

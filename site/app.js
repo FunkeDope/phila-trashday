@@ -11,7 +11,6 @@
 import { displayAddress } from './address/address.js';
 import { lookup, lookupSimilar } from './address/ais.js';
 import { DESIGNS, designFor } from './designs/index.js';
-import { h, sourceLink } from './lib/dom.js';
 import { local, shortDate } from './lib/dates.js';
 import { copyField } from './page/clipboard.js';
 import { wireMenu } from './page/menu.js';
@@ -377,10 +376,8 @@ wireMenu({
   },
 });
 
-// The links to the City's own pages, which a design may show.
+// The link to the City's own lookup, which a design may show.
 $('city-lookup').href = SOURCES.lookup.url;
-$('city-links').replaceChildren(...[SOURCES.holidays, SOURCES.rules, SOURCES.lookup, SOURCES.alerts].map((source) => (
-  h('li', {}, sourceLink(source)))));
 
 keepCurrent();
 // The alerts are asked for now, so they're likely in by the time an address

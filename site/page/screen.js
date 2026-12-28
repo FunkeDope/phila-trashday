@@ -54,6 +54,7 @@ export function showLoading(address) {
   $('show').disabled = true;
   const name = displayAddress(address);
   $('loading-text').textContent = `Looking up ${name}…`;
+  $('announcement').textContent = `Looking up ${name}…`;
   $('loading').hidden = false;
   still = setTimeout(() => {
     $('loading-text').textContent = `Still looking up ${name}…`;
@@ -81,7 +82,8 @@ export function showResult(address, drawn) {
   clear();
   result.replaceChildren(...[drawn].flat());
   result.hidden = false;
-  // A screen reader is told the answer, since the focus isn't on it.
+  // A screen reader is told the answer, since the focus isn't on it. The
+  // announcement is always there: one that appears already filled is missed.
   $('announcement').textContent = result.querySelector('h2, .none').textContent;
   document.title = `${address}: ${TITLE}`;
 }

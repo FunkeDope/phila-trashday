@@ -51,7 +51,7 @@ function details(d) {
 // explains the day under the grid; tapping it again puts that away. hasEvent
 // says which days those are, and inside draws what's in a day.
 export function picker(days, name, hasEvent, inside) {
-  const panel = h('div', { class: 'day-details', 'aria-live': 'polite', hidden: true });
+  const panel = h('div', { class: 'day-details', hidden: true });
   const buttons = new Map();
   const pick = (d) => {
     const isOpen = buttons.get(d).getAttribute('aria-pressed') === 'true';
@@ -76,5 +76,7 @@ export function picker(days, name, hasEvent, inside) {
     buttons.set(d, button);
     return button;
   });
-  return [h('ol', { class: name }, cells.map((cell) => h('li', {}, cell))), panel];
+  return [h('ol', { class: name }, cells.map((cell) => h('li', {}, cell))),
+    // What's around the details is always there, so they're read out.
+    h('div', { 'aria-live': 'polite' }, panel)];
 }
