@@ -76,13 +76,9 @@ type Collection struct {
 	Kinds     []Kind
 	// Closure is the closure that affects the pickup, set by [Apply].
 	Closure *Closure
-	// Rescheduled is whether Date is a new date the city stated for the
-	// closure. It can be one of the closure's own days.
-	Rescheduled bool
 }
 
-// Moved reports whether a holiday or the city moved the pickup off its
-// usual day.
+// Moved reports whether a holiday moved the pickup off its usual day.
 func (c Collection) Moved() bool {
 	return !c.Date.Equal(c.Scheduled)
 }
@@ -147,7 +143,7 @@ func Build(days Days, holidays Holidays, from, to time.Time) []Collection {
 	slices.SortStableFunc(out, func(a, b Collection) int {
 		return a.Date.Compare(b.Date)
 	})
-	return mergeSameDay(out)
+	return out
 }
 
 // Skip is a secondary pickup that a holiday cancels.
@@ -176,25 +172,6 @@ func Skipped(days Days, holidays Holidays, from, to time.Time) []Skip {
 			continue
 		}
 		out = append(out, Skip{Date: date, Holiday: holidays[holiday]})
-	}
-	return out
-}
-
-// mergeSameDay folds a collection into the one before it when both are on
-// the same day, so a day never has two events. The holiday rules don't allow
-// it, but a new date the city states can be the day of another pickup.
-func mergeSameDay(sorted []Collection) []Collection {
-	var out []Collection
-	for _, c := range sorted {
-		if n := len(out); n > 0 && out[n-1].Date.Equal(c.Date) {
-			for _, k := range c.Kinds {
-				if !slices.Contains(out[n-1].Kinds, k) {
-					out[n-1].Kinds = append(out[n-1].Kinds, k)
-				}
-			}
-			continue
-		}
-		out = append(out, c)
 	}
 	return out
 }

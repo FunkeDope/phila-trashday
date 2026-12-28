@@ -18,12 +18,15 @@ test('the reminder changes the calendar links, and is remembered', async ({ page
   }
 });
 
-test('the calendar link is copied', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+test('the calendar link is copied', async ({ page }) => {
+  // Only Chromium lets a test read the clipboard, so this stands in for it.
+  await page.addInitScript(() => {
+    navigator.clipboard.writeText = async (text) => { window.copied = text; };
+  });
   await visit(page, { address: HOME });
   await page.getByRole('button', { name: 'Copy link' }).click();
   await expect(page.locator('.remind .status')).toHaveText('Copied.');
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/calendars\/fri-tue\/2000\.ics$/);
+  expect(await page.evaluate(() => window.copied)).toMatch(/calendars\/fri-tue\/2000\.ics$/);
   await expect(page.getByLabel('Calendar link')).toBeHidden();
 });
 

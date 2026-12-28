@@ -23,12 +23,6 @@ test('a suspension outranks a newer possible closure, and live closures replace 
   assert.deepEqual(out.collections.map((c) => [c.status, c.closure_id]), [['suspended', 'stop'], [undefined, undefined]]);
 });
 
-test('a pickup the City gave a new date keeps it', () => {
-  const moved = pickup('2026-07-18', { status: 'rescheduled', closure_id: 'oem-1' });
-  const out = applyClosures({ collections: [moved] }, [{ id: 'oem-2', kind: 'possible', from: '2026-07-18', to: '2026-07-18', sentAt: '2026-07-17T09:31:00Z' }]);
-  assert.deepEqual(out.collections, [moved]);
-});
-
 test('the live check reads the relay, and fails rather than report no closures', async () => {
   let asked = '';
   const ok = async (url) => {

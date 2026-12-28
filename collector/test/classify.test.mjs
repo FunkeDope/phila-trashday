@@ -49,7 +49,6 @@ test('replays the July 2026 smoke suspension', () => {
     title: 'Air Quality Alert issued for unhealthy air. Trash suspended. Pools/spraygrounds closed.',
     url: 'https://tinyurl.com/bddmrtsd',
     sentAt: '2026-07-17T09:31:00.726Z',
-    moves: [],
   }]);
 });
 
@@ -200,7 +199,19 @@ for (const [message, want] of [
   ['No trash collection issues are expected Wednesday.', []],
   // It isn't clear for which of them the day is.
   ['On Wednesday, buses are suspended and trash collection is suspended.', ['possible 2026-01-28 2026-02-01']],
-  ['Trash is suspended Friday, and pools are closed until further notice.', ['suspended 2026-01-30 2026-01-30', 'possible 2026-01-30 2026-02-01']],
+  ['Trash is suspended Friday, and pools are closed until further notice.', ['suspended 2026-01-30 2026-01-30']],
+  // Something else after it has days of its own.
+  ['Trash is suspended today and schools are closed Wednesday.', ['suspended 2026-01-27 2026-01-27']],
+  ['Trash is suspended today, and all City buildings are closed until Friday.', ['suspended 2026-01-27 2026-01-27']],
+  ['Trash is suspended today and buses are on schedule Wednesday.', ['suspended 2026-01-27 2026-01-27']],
+  ['Trash is suspended today and recycling will be collected Wednesday.', ['suspended 2026-01-27 2026-01-27']],
+  ['Schools are closed Wednesday and trash is suspended today.', ['suspended 2026-01-27 2026-01-27']],
+  // And these are still about trash.
+  ['Trash is suspended today and recycling is suspended Wednesday.', ['suspended 2026-01-27 2026-01-28']],
+  ['Trash is suspended today and Wednesday because roads are icy.', ['suspended 2026-01-27 2026-01-28']],
+  ['Trash is suspended until further notice and crews will resume Friday.', ['suspended 2026-01-27 2026-02-02']],
+  ['Trash and recycling are suspended Wednesday.', ['suspended 2026-01-28 2026-01-28']],
+  ['Buses are suspended and trash is too.', ['possible 2026-01-27 2026-02-01']],
   ['The City canceled buses and will resume trash collection Friday.', []],
   ['Buses are suspended until crews resume trash collection.', ['possible 2026-01-27 2026-02-01']],
   // It isn't decided.

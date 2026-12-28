@@ -117,21 +117,16 @@ func TestClosures(t *testing.T) {
 	tests := []struct {
 		name        string
 		closure     schedule.Closure
-		status      string
-		date        string
+		status      schedule.ClosureKind
 		contains    string
 		notContains string
 	}{
-		{"suspended", schedule.Closure{Kind: schedule.Suspended}, "suspended", "2026-02-23",
+		{"suspended", schedule.Closure{Kind: schedule.Suspended}, "suspended",
 			"SUMMARY:Suspended: Trash and recycling", "TRIGGER"},
-		{"possible", schedule.Closure{Kind: schedule.Possible}, "possible", "2026-02-23",
+		{"possible", schedule.Closure{Kind: schedule.Possible}, "possible",
 			"Collection may be delayed or suspended.", "Suspended:"},
-		{"unknown", schedule.Closure{Kind: schedule.Unknown}, "unknown", "2026-02-23",
+		{"unknown", schedule.Closure{Kind: schedule.Unknown}, "unknown",
 			"Collection may still be suspended.", "Suspended:"},
-		{"rescheduled", schedule.Closure{Kind: schedule.Suspended, Moves: []schedule.Move{{From: day("2026-02-23"), To: day("2026-02-25")}}},
-			"rescheduled", "2026-02-25", `Moved from Monday\, February 23 by the City.`, "Suspended:"},
-		{"rescheduled within the closure", schedule.Closure{Kind: schedule.Suspended, Moves: []schedule.Move{{From: day("2026-02-23"), To: day("2026-02-24")}}},
-			"rescheduled", "2026-02-24", `Moved from Monday\, February 23 by the City.`, "Suspended:"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -141,8 +136,8 @@ func TestClosures(t *testing.T) {
 
 			got := read[scheduleJSON](t, filepath.Join(dir, "schedules", "mon.json")).Collections
 			i := slices.IndexFunc(got, func(c collectionJSON) bool { return c.ID == "2026-02-23-primary" })
-			if i < 0 || got[i].Status != tt.status || got[i].Date != tt.date || got[i].ClosureID != "oem-1" {
-				t.Fatalf("pickup = %+v, want status %q on %s", got, tt.status, tt.date)
+			if i < 0 || got[i].Status != tt.status || got[i].Date != "2026-02-23" || got[i].ClosureID != "oem-1" {
+				t.Fatalf("pickup = %+v, want status %q on 2026-02-23", got, tt.status)
 			}
 
 			b, err := os.ReadFile(filepath.Join(dir, "calendars", "mon", "2000.ics"))
@@ -175,13 +170,13 @@ func TestReminders(t *testing.T) {
 
 func TestParseClosures(t *testing.T) {
 	const good = `{"schemaVersion":1,"closures":[{"id":"oem-1","kind":"suspended","from":"2026-07-17","to":"2026-07-17",` +
-		`"title":"T","url":"https://example.com","sentAt":"2026-07-17T09:31:00Z","moves":[{"from":"2026-07-17","to":"2026-07-18"}]}]}`
+		`"title":"T","url":"https://example.com","sentAt":"2026-07-17T09:31:00Z"}]}`
 	got, err := ParseClosures([]byte(good))
 	if err != nil {
 		t.Fatal(err)
 	}
 	if len(got) != 1 || got[0].Kind != schedule.Suspended || got[0].From.Format(schedule.DateLayout) != "2026-07-17" ||
-		len(got[0].Moves) != 1 || got[0].SentAt.IsZero() {
+		got[0].SentAt.IsZero() {
 		t.Errorf("ParseClosures() = %+v", got)
 	}
 
@@ -192,8 +187,6 @@ func TestParseClosures(t *testing.T) {
 		"from":           {`"from":"2026-07-17","to":"2026-07-17"`, `"from":"7/17","to":"2026-07-17"`},
 		"to":             {`"from":"2026-07-17","to":"2026-07-17"`, `"from":"2026-07-17","to":""`},
 		"order":          {`"from":"2026-07-17","to":"2026-07-17"`, `"from":"2026-07-17","to":"2026-07-16"`},
-		"move":           {`"to":"2026-07-18"`, `"to":"Saturday"`},
-		"move outside":   {`"moves":[{"from":"2026-07-17"`, `"moves":[{"from":"2026-07-16"`},
 		"no closures":    {`"closures"`, `"closed"`},
 	} {
 		if _, err := ParseClosures([]byte(strings.Replace(good, edit[0], edit[1], 1))); err == nil {

@@ -27,9 +27,8 @@ test('a canceled second pickup names the holiday that week', () => {
   assert.deepEqual(explain({ skipped: true, date: '2026-12-29', holiday: "New Year's Day" }, data), { source: SOURCES.twice, holiday: "New Year's Day" });
 });
 
-test('regular pickups cite the address record, and ones the City moved nothing', () => {
+test('regular pickups cite the address record', () => {
   assert.deepEqual(explain(pickup('2027-01-08', '2027-01-08'), data), { source: recordSource('1 S BROAD ST'), holiday: null });
-  assert.deepEqual(explain(pickup('2027-01-05', '2027-01-07', { status: 'rescheduled' }), data), { source: null, holiday: null });
 });
 
 test('sources are secure links', () => {

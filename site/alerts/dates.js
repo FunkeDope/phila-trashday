@@ -17,6 +17,11 @@ const MORE_DAYS = /(?:(?<to>[-–])(?=\d+(?:st|nd|rd|th)?(?![\w/:%]))|(?:(?<thro
 const NOT_ANOTHERS = String.raw`(?!['’]s\b(?! (?:and|or|trash|recycl\w+|garbage|refuse|curbside|collections?|pick[- ]?ups?)\b))`;
 // "Sun" alone is left out: it's also a word, and nothing is collected then.
 const DAY = new RegExp(String.raw`\b(?:(?<next>next) )?(?<weekday>sunday|mon(?:day)?|tue(?:s(?:day)?)?|wed(?:nesday)?|thu(?:rs?(?:day)?)?|fri(?:day)?|sat(?:urday)?)\b${NOT_ANOTHERS}`, 'gi');
+// The weekdays before the one beside a date: "Monday" in "Monday through
+// Wednesday, July 22", and in "Monday and Wednesday, July 22".
+const WEEKDAY = String.raw`(?:sun|mon|tues?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?)(?:day)?`;
+const LEADING_DAYS = new RegExp(String.raw`\b(?<leading>${WEEKDAY}(?:(?:,| ?[-–—]| through| thru| to|,? and| &) ?${WEEKDAY})*)(?:,| ?[-–—]| through| thru| to|,? and| &) ?(?<beside>${WEEKDAY}),? (?:the )?$`, 'i');
+
 const RELATIVE_DAYS = { yesterday: -1, today: 0, tonight: 0, tomorrow: 1 };
 const RELATIVE = new RegExp(String.raw`\b(?:yesterday|today|tonight|tomorrow)\b${NOT_ANOTHERS}`, 'gi');
 
@@ -36,7 +41,7 @@ export function datesIn(sentence, sent, isPast = false) {
   const hasDates = named.length > 0;
   if (!hasDates) {
     named = [...text.matchAll(DAY)].map((m) => {
-      const ahead = (WEEKDAYS.indexOf(m.groups.weekday.slice(0, 3).toLowerCase()) - weekday(sent) + 7) % 7;
+      const ahead = (weekdayIn(m.groups.weekday) - weekday(sent) + 7) % 7;
       const days = isPast && ahead > 3 ? ahead - 7 : ahead;
       return mention(m, addDays(sent, days === 0 && m.groups.next ? 7 : days));
     });
@@ -79,7 +84,7 @@ function calendarDates(text, sent) {
     if (!date) {
       continue;
     }
-    out.push(mention(match, date));
+    out.push(...leadingDays(text.slice(0, match.index), date), mention(match, date));
     MORE_DAYS.lastIndex = match.index + match[0].length;
     for (let more = MORE_DAYS.exec(text); more; more = MORE_DAYS.exec(text)) {
       const next = Number(more.groups.day);
@@ -93,6 +98,21 @@ function calendarDates(text, sent) {
   }
   return out;
 }
+
+// leadingDays returns the weekdays that lead up to a date, given the text
+// before it.
+function leadingDays(before, date) {
+  const found = LEADING_DAYS.exec(before);
+  if (!found || weekdayIn(found.groups.beside) !== weekday(date)) {
+    return [];
+  }
+  return [...found.groups.leading.matchAll(new RegExp(WEEKDAY, 'gi'))].map((m) => {
+    const days = (weekday(date) - weekdayIn(m[0]) + 7) % 7;
+    return mention({ index: found.index + m.index, 0: m[0] }, addDays(date, -days));
+  });
+}
+
+const weekdayIn = (word) => WEEKDAYS.indexOf(word.slice(0, 3).toLowerCase());
 
 // nearest returns the date with a month and day closest to sent, so an alert
 // in December can name a day in January.

@@ -48,17 +48,13 @@ export function recordSource(address) {
   return { title: 'City address record', url: `https://api.phila.gov/ais/v1/addresses/${encodeURIComponent(address)}` };
 }
 
-// explain returns the page a pickup's date comes from, or null for a date the
-// City gave in an alert, and the holiday that moved or canceled the pickup.
+// explain returns the page a pickup's date comes from, and the holiday that moved or canceled the pickup.
 export function explain(item, { address, holidays }) {
   if (item.skipped) {
     return { source: SOURCES.twice, holiday: item.holiday };
   }
   if (!item.moved) {
     return { source: recordSource(address), holiday: null };
-  }
-  if (item.status === 'rescheduled') {
-    return { source: null, holiday: null };
   }
   const monday = mondayOf(item.scheduled_date);
   const cause = holidays.filter((h) => h.date >= monday && h.date < item.date);

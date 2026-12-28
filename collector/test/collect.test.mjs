@@ -19,7 +19,7 @@ const previous = {
   schemaVersion: 1,
   generatedAt: '2026-07-17T09:22:00.000Z',
   sources: { oem: { ok: true, lastSuccessAt: '2026-07-17T09:22:00.000Z' } },
-  closures: [{ id: 'oem-1', kind: 'suspended', from: '2026-07-17', to: '2026-07-17', title: 'T', url: '', sentAt: '2026-07-17T09:00:00.000Z', moves: [] }],
+  closures: [{ id: 'oem-1', kind: 'suspended', from: '2026-07-17', to: '2026-07-17', title: 'T', url: '', sentAt: '2026-07-17T09:00:00.000Z' }],
 };
 
 async function run(readAlerts, readPrevious = async () => previous) {

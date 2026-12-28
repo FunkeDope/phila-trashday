@@ -304,29 +304,6 @@ func TestBuildMovedKeepsID(t *testing.T) {
 	}
 }
 
-func TestMergeSameDay(t *testing.T) {
-	d := date(t, "2026-11-12")
-	got := mergeSameDay([]Collection{
-		{ID: "a", Date: d, Kinds: []Kind{Trash, Recycling}},
-		{ID: "b", Date: d, Kinds: []Kind{Trash}},
-		{ID: "c", Date: d.AddDate(0, 0, 1), Kinds: []Kind{Trash}},
-	})
-	if len(got) != 2 {
-		t.Fatalf("got %d collections, want 2", len(got))
-	}
-	if got[0].ID != "a" || !slices.Equal(got[0].Kinds, []Kind{Trash, Recycling}) {
-		t.Errorf("first = %+v, want a with trash and recycling", got[0])
-	}
-
-	got = mergeSameDay([]Collection{
-		{ID: "a", Date: d, Kinds: []Kind{Trash}},
-		{ID: "b", Date: d, Kinds: []Kind{Recycling}},
-	})
-	if len(got) != 1 || !slices.Equal(got[0].Kinds, []Kind{Trash, Recycling}) {
-		t.Errorf("got %+v, want one collection with trash and recycling", got)
-	}
-}
-
 func TestSummary(t *testing.T) {
 	tests := []struct {
 		kinds []Kind

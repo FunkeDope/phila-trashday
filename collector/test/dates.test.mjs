@@ -25,6 +25,12 @@ for (const [sentence, want, sent = '2026-07-16'] of [
   ['Monday-Wednesday', ['07-20', '07-21', '07-22']],
   ['today through Saturday', ['07-16', '07-17', '07-18']],
   ['July 16 through July 18 and July 20', ['07-16', '07-17', '07-18', '07-20']],
+  ['Monday through Wednesday, July 22', ['07-20', '07-21', '07-22']],
+  ['Monday-Wednesday July 22', ['07-20', '07-21', '07-22']],
+  ['Friday through Monday, July 20', ['07-17', '07-18', '07-19', '07-20']],
+  ['Monday, Tuesday and Friday, July 24', ['07-20', '07-21', '07-24']],
+  // The weekday isn't the date's, so there's no telling what they mean.
+  ['Monday through Tuesday, July 22', ['07-22']],
   // Sent during the days it names, and before them.
   ['Wednesday through Friday', ['07-15', '07-16', '07-17']],
   ['December 31 through January 2', ['12-31', '01-01', '01-02'], '2026-12-30'],

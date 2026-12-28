@@ -14,10 +14,9 @@ type collectionJSON struct {
 	Slot          schedule.Slot   `json:"slot"`
 	Kinds         []schedule.Kind `json:"kinds"`
 	Summary       string          `json:"summary"`
-	// Status is the kind of closure that affects the pickup, or
-	// "rescheduled" when the city stated its new date.
-	Status    string `json:"status,omitempty"`
-	ClosureID string `json:"closure_id,omitempty"`
+	// Status is the kind of closure that affects the pickup.
+	Status    schedule.ClosureKind `json:"status,omitempty"`
+	ClosureID string               `json:"closure_id,omitempty"`
 }
 
 type skipJSON struct {
@@ -67,9 +66,9 @@ func toJSON(days schedule.Days, holidays schedule.Holidays, collections []schedu
 			Slot:          c.Slot,
 			Kinds:         c.Kinds,
 			Summary:       c.Summary(),
-			Status:        status(c),
 		}
 		if c.Closure != nil {
+			out.Collections[i].Status = c.Closure.Kind
 			out.Collections[i].ClosureID = c.Closure.ID
 		}
 	}
@@ -77,16 +76,4 @@ func toJSON(days schedule.Days, holidays schedule.Holidays, collections []schedu
 		out.Skipped = append(out.Skipped, skipJSON{Date: s.Date.Format(schedule.DateLayout), Holiday: s.Holiday})
 	}
 	return out
-}
-
-// status returns what the page shows about a pickup's closure.
-func status(c schedule.Collection) string {
-	switch {
-	case c.Closure == nil:
-		return ""
-	case c.Rescheduled:
-		return "rescheduled"
-	default:
-		return string(c.Closure.Kind)
-	}
 }

@@ -27,7 +27,7 @@ test('a closure notice names its source', () => {
 test('each kind of closure has its own words', () => {
   for (const [status, text] of [
     ['suspended', 'Suspended. No new date yet.'], ['possible', 'May be delayed or suspended.'],
-    ['unknown', 'May still be suspended.'], ['rescheduled', 'Moved by the City.'],
+    ['unknown', 'May still be suspended.'],
   ]) {
     assert.equal(closureNotice({ status }, null).text, text);
   }

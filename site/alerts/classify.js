@@ -2,7 +2,6 @@
 //
 // A new pickup date is never worked out here. The city has skipped pickups
 // outright, so moving them by the number of closed days would be a guess.
-
 //
 // An alert can warn of a suspension, mention one that's over, or name trash
 // beside something else that's suspended. Only a plain statement that
@@ -45,6 +44,14 @@ const RESTARTED = /(?<!\bbe )\b(?:resumed|lifted|ended)\b/i;
 // What a sentence says next about the same collections: "is suspended Friday
 // and will resume Monday".
 const CLAUSE = /;|,? but\b|,? and (?=(?:is|are|was|were|will|has|have|remains?|may|resum\w+|delayed|postponed|back|\w+ days? behind)\b)|, (?=resum|delayed|back|\w+ days? behind)| after (?=being\b)/i;
+// Where a sentence turns to something else that has a verb of its own:
+// "is suspended today and schools are closed Wednesday". The subject is short,
+// and isn't a day or a reason: "today and Friday because roads are icy".
+const VERB = String.raw`(?:is|are|was|were|will|has|have|remains?)`;
+const NEXT_SUBJECT = new RegExp(String.raw`,? and (?=(?!(?:${DATE_WORDS})\b)(?:(?!(?:because|due|as|while|when|if|since|that|which|who|so|for|until|after|before|with|${VERB})\b)[\w'’-]+ ){1,5}${VERB}\b)`, 'i');
+const HAS_VERB = new RegExp(String.raw`\b${VERB}\b`, 'i');
+// Another name for trash collection, once a sentence has said which.
+const SAME_SUBJECT = new RegExp(String.raw`^(?:(?!${VERB}\b)[\w'’-]+ )*?(?:it|they|collections?|pick[- ]?ups?|service|crews|sanitation)\b`, 'i');
 // "Due to the storm on Monday, trash collection is suspended" doesn't say
 // it's suspended on Monday. The comma in "January 26, 2026," isn't the end.
 const CAUSE = /\b(?:due to|because of|after|following)\b[^,]*(?:, (?=(?:\w+\.? )?\d)[^,]*)*,/i;
@@ -106,7 +113,7 @@ function sentences(text) {
 // trash. A later part is still about trash if it doesn't say otherwise.
 function clauses(sentence) {
   const out = [];
-  for (const part of sentence.split(CLAUSE)) {
+  for (const part of sentence.split(CLAUSE).flatMap(subjects)) {
     if (names(part)) {
       out.push(part);
     } else if (out.length > 0) {
@@ -114,6 +121,19 @@ function clauses(sentence) {
     }
   }
   return out;
+}
+
+// subjects splits a clause where it turns from trash to something else, and
+// leaves out the rest. One that says something else is stopped first stays
+// whole, since trash may be too: "buses are suspended and so is trash".
+function subjects(clause) {
+  const [first] = clause.split(NEXT_SUBJECT);
+  const rest = clause.slice(first.length).replace(/^,? and /i, '');
+  if (!rest || !HAS_VERB.test(first) || !(names(first) || !STOPPED.test(first))) {
+    return [clause];
+  }
+  const isOthers = names(first) && !names(rest) && !SAME_SUBJECT.test(rest);
+  return isOthers ? [first] : [first, ...subjects(rest)];
 }
 
 const names = (text) => text.search(SERVICE) >= 0;
@@ -327,7 +347,6 @@ function closure(alert, kind, from, to) {
     title: alert.title,
     url: link(alert),
     sentAt: new Date(alert.sentAt).toISOString(),
-    moves: [],
   };
 }
 

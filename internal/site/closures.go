@@ -26,12 +26,6 @@ type closureJSON struct {
 	Title  string               `json:"title"`
 	URL    string               `json:"url"`
 	SentAt time.Time            `json:"sentAt"`
-	Moves  []moveJSON           `json:"moves"`
-}
-
-type moveJSON struct {
-	From string `json:"from"`
-	To   string `json:"to"`
 }
 
 // ParseClosures reads closures.json. It's strict, so a mistake in the
@@ -72,16 +66,6 @@ func (c closureJSON) parse() (schedule.Closure, error) {
 	}
 	if out.To.Before(out.From) {
 		return schedule.Closure{}, fmt.Errorf("ends %s, before it starts on %s", c.To, c.From)
-	}
-	for _, m := range c.Moves {
-		from, to, err := parseDates(m.From, m.To)
-		if err != nil {
-			return schedule.Closure{}, err
-		}
-		if from.Before(out.From) || from.After(out.To) {
-			return schedule.Closure{}, fmt.Errorf("moves a pickup on %s, which it doesn't cover", m.From)
-		}
-		out.Moves = append(out.Moves, schedule.Move{From: from, To: to})
 	}
 	return out, nil
 }

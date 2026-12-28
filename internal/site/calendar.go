@@ -53,13 +53,9 @@ func calendar(days schedule.Days, collections []schedule.Collection, r reminder)
 		}
 		var notes []string
 		if c.Moved() {
-			reason := "for a holiday"
-			if c.Rescheduled {
-				reason = "by the City"
-			}
-			notes = append(notes, fmt.Sprintf("Moved from %s %s.", c.Scheduled.Format("Monday, January 2"), reason))
+			notes = append(notes, fmt.Sprintf("Moved from %s for a holiday.", c.Scheduled.Format("Monday, January 2")))
 		}
-		if c.Closure != nil && !c.Rescheduled {
+		if c.Closure != nil {
 			switch c.Closure.Kind {
 			case schedule.Suspended:
 				e.Summary = "Suspended: " + e.Summary
@@ -70,8 +66,6 @@ func calendar(days schedule.Days, collections []schedule.Collection, r reminder)
 			case schedule.Unknown:
 				notes = append(notes, "Collection may still be suspended.")
 			}
-		}
-		if c.Closure != nil {
 			notes = append(notes, strings.TrimSpace("City notice: "+c.Closure.Title+" "+c.Closure.URL))
 		}
 		e.Description = strings.Join(notes, "\n")

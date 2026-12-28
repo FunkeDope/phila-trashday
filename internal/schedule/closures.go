@@ -19,13 +19,9 @@ const (
 	Unknown ClosureKind = "unknown"
 )
 
-// Move is a new pickup date the city announced.
-type Move struct {
-	From, To time.Time
-}
-
 // Closure is an announcement that affects the pickups from From to To,
-// inclusive.
+// inclusive. It never moves one: the city has skipped pickups outright, so a
+// new date can't be worked out.
 type Closure struct {
 	ID       string
 	Kind     ClosureKind
@@ -33,10 +29,6 @@ type Closure struct {
 	// Title and URL are the announcement's.
 	Title, URL string
 	SentAt     time.Time
-	// Moves are the new dates the city stated. A closure without one for a
-	// pickup never moves it: the city has skipped pickups outright, so a new
-	// date can't be worked out.
-	Moves []Move
 }
 
 // covers reports whether d is one of the closure's days.
@@ -44,30 +36,15 @@ func (c Closure) covers(d time.Time) bool {
 	return !d.Before(c.From) && !d.After(c.To)
 }
 
-// Apply returns collections with each one's closure set, and moved to its
-// new date if the city stated one. When several closures cover a pickup, a
-// suspension outranks the other kinds, and then the latest announcement
-// wins.
+// Apply returns collections with each one's closure set. When several closures
+// cover a pickup, a suspension outranks the other kinds, and then the latest
+// announcement wins.
 func Apply(collections []Collection, closures []Closure) []Collection {
 	out := slices.Clone(collections)
 	for i := range out {
-		c := closureFor(out[i].Date, closures)
-		if c == nil {
-			continue
-		}
-		out[i].Closure = c
-		for _, m := range c.Moves {
-			if m.From.Equal(out[i].Date) {
-				out[i].Date = m.To
-				out[i].Rescheduled = true
-				break
-			}
-		}
+		out[i].Closure = closureFor(out[i].Date, closures)
 	}
-	slices.SortStableFunc(out, func(a, b Collection) int {
-		return a.Date.Compare(b.Date)
-	})
-	return mergeSameDay(out)
+	return out
 }
 
 func closureFor(d time.Time, closures []Closure) *Closure {

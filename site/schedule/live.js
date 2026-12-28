@@ -37,14 +37,9 @@ export function shareLive(maxAge, read = readLive) {
 
 // applyClosures returns the schedule with each pickup's closure set from
 // closures, replacing what the build set. A suspension outranks the other
-// kinds, then the latest alert wins. The alerts never state a new date, so no
-// pickup moves.
+// kinds, then the latest alert wins.
 export function applyClosures(schedule, closures) {
   const collections = schedule.collections.map((item) => {
-    // A pickup the City gave a new date keeps it; none of these can.
-    if (item.status === 'rescheduled') {
-      return item;
-    }
     const { status: _, closure_id: __, ...rest } = item;
     const [closure] = closures.filter((c) => c.from <= item.date && item.date <= c.to).sort(byRank);
     return closure ? { ...rest, status: closure.kind, closure_id: closure.id } : rest;
