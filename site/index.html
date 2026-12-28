@@ -16,9 +16,24 @@
 </head>
 <body>
   <header class="site-header">
+    <div class="utility" id="utility"></div>
     <div class="site-head">
       <h1 class="site-name"><a href="./">Philly <span>trash day</span></a></h1>
-      <h2 class="page-title">Find your trash day</h2>
+      <label class="jump" for="address" title="Search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+      </label>
+      <p class="crumbs">
+        <a href="./" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 12h3v8h5v-6h4v6h5v-8h3z"/></svg></a>
+        <span>Find your trash day</span>
+      </p>
+      <h2 class="page-title">Trash &amp; recycling</h2>
+      <p class="page-sub">Find your trash and recycling day</p>
+      <details class="menu" id="menu">
+        <summary aria-label="Layout" title="Layout">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>
+        </summary>
+        <nav class="layouts" id="layouts" aria-label="Layout"></nav>
+      </details>
       <form class="search" id="search-form" role="search" autocomplete="off" novalidate>
         <label class="visually-hidden" for="address">Your address</label>
         <div class="combo">
@@ -46,16 +61,21 @@
       <p>Type your address to see your trash day.</p>
       <div class="saved-list" id="intro-saved" hidden></div>
     </div>
+    <p class="loading" id="loading" role="status" hidden><span class="spinner" aria-hidden="true"></span><span id="loading-text">Loading…</span></p>
     <div id="result" hidden></div>
 
   </main>
   <footer class="site-footer">
-    <details class="about">
+    <p class="feedback"><a id="city-lookup" target="_blank" rel="noopener noreferrer">Something look wrong? Check the City’s own lookup.</a></p>
+    <nav class="city-links" aria-labelledby="city-links-heading">
+      <h2 id="city-links-heading">City sources</h2>
+      <ul id="city-links"></ul>
+    </nav>
+    <details class="about" id="about">
       <summary>About</summary>
       <p>This site doesn’t collect any data. There are no accounts, cookies or tracking. It’s a static page on GitHub Pages, and everything is worked out in your browser. Your address is sent only to the City’s public address records, to find its pickup days. Saved addresses stay in this browser.</p>
       <p>An AI slop project that uses the City of Philadelphia’s data. It isn’t run by the City, because they can’t do anything useful at all. Combines the City’s address records, holiday schedule and Emergency Management alerts for real-time updates and delays.</p>
     </details>
-    <nav class="layouts" id="layouts" aria-label="Layout"></nav>
   </footer>
 </body>
 </html>

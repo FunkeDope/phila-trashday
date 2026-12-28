@@ -4,7 +4,8 @@
 
 import { displayAddress, normalizeAddress } from './address.js';
 import { lookup, lookupSimilar } from './ais.js';
-import { h } from './dom.js';
+import { h, sourceLink } from './dom.js';
+import { SOURCES } from './explain.js';
 import { applyClosures, readLive } from './live.js';
 import { buildModel } from './model.js';
 import { Store } from './saved.js';
@@ -400,13 +401,14 @@ function wireSearch() {
   });
 }
 
-// The layout switch.
+// The layout switch, in the header's menu.
 
 function layout() {
   return LAYOUTS.some((l) => l.id === store.layout) ? store.layout : LAYOUTS[0].id;
 }
 
 function wireLayouts() {
+  const menu = $('menu');
   const buttons = LAYOUTS.map(({ id, name }) => h('button', {
     type: 'button',
     'aria-pressed': String(id === layout()),
@@ -414,6 +416,7 @@ function wireLayouts() {
       store.layout = id;
       buttons.forEach((b, j) => b.setAttribute('aria-pressed', String(LAYOUTS[j].id === id)));
       document.documentElement.dataset.layout = id;
+      menu.open = false;
       if (state.data) {
         render();
       }
@@ -421,11 +424,36 @@ function wireLayouts() {
   }, name));
   $('layouts').replaceChildren(h('span', {}, 'Layout'), ...buttons);
   document.documentElement.dataset.layout = layout();
+
+  // The menu closes on a click outside it, and on Escape.
+  document.addEventListener('click', (e) => {
+    if (!menu.contains(e.target)) {
+      menu.open = false;
+    }
+  });
+  menu.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menu.open) {
+      menu.open = false;
+      menu.querySelector('summary').focus();
+    }
+  });
+}
+
+// The parts of the page around the search that a layout may show: a copy of
+// About for a bar at the top, and links to the City's own pages.
+function wireChrome() {
+  const about = $('about').cloneNode(true);
+  about.removeAttribute('id');
+  $('utility').append(about);
+  $('city-lookup').href = SOURCES.lookup.url;
+  $('city-links').replaceChildren(...[SOURCES.holidays, SOURCES.rules, SOURCES.lookup, SOURCES.alerts].map((source) => (
+    h('li', {}, sourceLink(source)))));
 }
 
 async function start() {
   wireSearch();
   wireLayouts();
+  wireChrome();
   const address = store.current || store.saved.find((a) => a.default)?.address;
   if (address) {
     await showAddress(address);

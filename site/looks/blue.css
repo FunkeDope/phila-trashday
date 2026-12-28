@@ -77,17 +77,100 @@ html[data-layout="blue"] .link:hover {
   color: var(--dark-gray);
 }
 
-/* The header: the dark blue bar. */
+/* The header: an orange menu square, then the name, on dark blue. The
+   first column is the page's side margin on a wide screen. */
+
+html[data-layout="blue"] .site-head {
+  display: grid;
+  grid-template-columns: max(0px, calc((100% - 75rem) / 2)) auto minmax(0, 1fr);
+}
+
+html[data-layout="blue"] .site-head::before {
+  grid-area: 1 / 1 / 2 / -1;
+  background: var(--dark-ben-franklin);
+  content: "";
+}
+
+html[data-layout="blue"] .menu {
+  grid-area: 1 / 2;
+}
+
+html[data-layout="blue"] .menu > summary {
+  width: 4.6rem;
+  height: 100%;
+  min-height: 4.6rem;
+  color: var(--dark-gray);
+  background: #f99300;
+}
+
+html[data-layout="blue"] .menu > summary:hover {
+  color: #fff;
+  background: var(--dark-gray);
+}
+
+html[data-layout="blue"] .menu[open] > summary {
+  color: var(--dark-ben-franklin);
+  background: var(--ghost-gray);
+}
+
+html[data-layout="blue"] .menu > summary svg {
+  width: 2.4rem;
+  height: 2.4rem;
+  stroke-linecap: butt;
+  stroke-width: 3;
+}
+
+/* The menu: grey rows, as the City's is. */
+
+html[data-layout="blue"] .layouts {
+  top: 100%;
+  left: 0;
+  width: 100vw;
+  font-family: var(--heading);
+  background: var(--ghost-gray);
+  box-shadow: 0 3px 10px rgb(161 161 161 / 50%);
+}
+
+html[data-layout="blue"] .layouts span {
+  padding: 0.75rem 1rem;
+  font-size: 1.3rem;
+  color: #000;
+  border-bottom: 1px solid #fff;
+}
+
+html[data-layout="blue"] .layouts button {
+  padding: 1rem;
+  line-height: 1;
+  color: var(--dark-ben-franklin);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid #fff;
+}
+
+html[data-layout="blue"] .layouts button:hover {
+  color: #fff;
+  background: var(--dark-ben-franklin);
+}
+
+html[data-layout="blue"] .layouts button[aria-pressed="true"] {
+  font-weight: 700;
+}
 
 html[data-layout="blue"] .site-name {
+  grid-area: 1 / 3;
+  align-self: center;
   margin: 0;
-  padding: 1.35rem var(--gutter);
+  padding: 0 1rem;
   font-family: var(--heading);
   font-size: 1.5rem;
   font-weight: 700;
   line-height: 1.25;
   letter-spacing: 0.03rem;
-  background: var(--dark-ben-franklin);
+}
+
+html[data-layout="blue"] .page-title,
+html[data-layout="blue"] .search {
+  grid-column: 1 / -1;
 }
 
 html[data-layout="blue"] .site-name a {
@@ -253,8 +336,14 @@ html[data-layout="blue"] .cta {
   order: 7;
 }
 
-html[data-layout="blue"] .more {
+html[data-layout="blue"] .basis {
   order: 8;
+  margin-top: 1.5rem;
+  font-size: 0.9rem;
+}
+
+html[data-layout="blue"] .more {
+  order: 9;
 }
 
 html[data-layout="blue"] :is(h2, h3) {
@@ -494,48 +583,11 @@ html[data-layout="blue"] .sources ul {
   padding-left: 2.5rem;
 }
 
-/* The footer: dark blue with a heading and large links, over a black bar. */
+/* The footer: the black bar. */
 
 html[data-layout="blue"] .site-footer {
-  display: flex;
-  flex-direction: column-reverse;
   color: #fff;
   background: #000;
-}
-
-html[data-layout="blue"] .layouts {
-  display: block;
-  padding: 2.5rem var(--gutter) 2rem;
-  background: var(--dark-ben-franklin);
-}
-
-html[data-layout="blue"] .layouts span {
-  display: block;
-  margin-bottom: 1rem;
-  font-family: var(--heading);
-  font-size: 1.3rem;
-  font-weight: 700;
-  letter-spacing: 0.03rem;
-}
-
-html[data-layout="blue"] .layouts button {
-  display: block;
-  padding: 0;
-  font-size: 1.4rem;
-  line-height: 2.1rem;
-  color: #fff;
-  text-decoration: underline;
-  background: none;
-  border: 0;
-}
-
-html[data-layout="blue"] .layouts button:hover {
-  color: var(--electric-blue);
-}
-
-html[data-layout="blue"] .layouts button[aria-pressed="true"] {
-  font-weight: 700;
-  text-decoration: none;
 }
 
 html[data-layout="blue"] .about {
@@ -554,9 +606,16 @@ html[data-layout="blue"] .about > summary:hover {
 
 @media (min-width: 48em) {
   html[data-layout="blue"] .site-name {
-    padding-top: 1.7rem;
-    padding-bottom: 1.7rem;
     font-size: 1.75rem;
+  }
+
+  html[data-layout="blue"] .menu > summary {
+    width: 5rem;
+    min-height: 5rem;
+  }
+
+  html[data-layout="blue"] .layouts {
+    width: 20rem;
   }
 
   html[data-layout="blue"] .page-title {

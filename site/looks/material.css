@@ -63,7 +63,77 @@ html[data-layout="material"] .site-footer {
 
 /* The top app bar and the search bar */
 
+html[data-layout="material"] .site-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 4px;
+  align-items: center;
+}
+
+/* The menu button leads, as the navigation icon does. */
+html[data-layout="material"] .menu {
+  order: -1;
+  margin-left: -12px;
+}
+
+html[data-layout="material"] .menu > summary {
+  width: 48px;
+  height: 48px;
+  color: var(--on-surface);
+  border-radius: 50%;
+}
+
+html[data-layout="material"] .menu > summary:hover,
+html[data-layout="material"] .menu[open] > summary {
+  background: rgb(29 27 32 / 8%);
+}
+
+html[data-layout="material"] .menu > summary svg {
+  width: 24px;
+  height: 24px;
+  stroke-width: 2;
+}
+
+html[data-layout="material"] .layouts {
+  top: 100%;
+  left: 0;
+  min-width: 200px;
+  padding: 8px 0;
+  background: #f3edf7;
+  border-radius: 4px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 2px 6px 2px rgb(0 0 0 / 15%);
+}
+
+html[data-layout="material"] .layouts span {
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--on-surface-variant);
+}
+
+html[data-layout="material"] .layouts button {
+  height: 48px;
+  padding: 0 12px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.1px;
+  color: var(--on-surface);
+  background: none;
+  border: 0;
+}
+
+html[data-layout="material"] .layouts button:hover {
+  background: rgb(29 27 32 / 8%);
+}
+
+html[data-layout="material"] .layouts button[aria-pressed="true"] {
+  color: var(--on-secondary-container);
+  background: var(--secondary-container);
+}
+
 html[data-layout="material"] .site-name {
+  flex: 1;
   display: flex;
   align-items: center;
   min-height: 64px;
@@ -80,6 +150,10 @@ html[data-layout="material"] .site-name a {
 }
 
 /* The search icon leads, as it does in the search bar. */
+html[data-layout="material"] .search {
+  flex: 1 1 100%;
+}
+
 html[data-layout="material"] .combo {
   flex-direction: row-reverse;
   background: var(--container-high);
@@ -255,10 +329,10 @@ html[data-layout="material"] .choices .note {
   color: var(--on-surface-variant);
 }
 
-/* Two pickups a week: a tonal card, right under the list. */
+/* Two pickups a week: a tonal card, right under the answer. */
 
 html[data-layout="material"] .twice {
-  margin: 0 0 8px;
+  margin: 8px 0 0;
   padding: 16px 16px 16px 56px;
   font-size: 14px;
   line-height: 20px;
@@ -270,6 +344,16 @@ html[data-layout="material"] .twice {
 
 html[data-layout="material"] .twice strong {
   font-weight: 500;
+}
+
+/* Where it comes from: small type under the notices. */
+html[data-layout="material"] .basis {
+  margin: 0 0 16px;
+  padding: 0 16px;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.4px;
+  color: var(--on-surface-variant);
 }
 
 /* Notices: one small card each. */
@@ -462,44 +546,9 @@ html[data-layout="material"] .site-footer {
   color: var(--on-surface-variant);
 }
 
-html[data-layout="material"] .site-footer {
-  display: flex;
-  flex-direction: column-reverse;
-  gap: 16px;
-}
-
 html[data-layout="material"] .about > summary {
   font-weight: 500;
   color: var(--primary);
-}
-
-/* Filter chips */
-
-html[data-layout="material"] .layouts {
-  gap: 8px;
-}
-
-html[data-layout="material"] .layouts span {
-  flex-basis: 100%;
-}
-
-html[data-layout="material"] .layouts button {
-  height: 32px;
-  padding: 0 16px;
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: 0.1px;
-  color: var(--on-surface-variant);
-  background: none;
-  border: 1px solid var(--outline);
-  border-radius: 8px;
-}
-
-html[data-layout="material"] .layouts button[aria-pressed="true"] {
-  padding: 0 16px 0 34px;
-  color: var(--on-secondary-container);
-  background: var(--secondary-container) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%231d192b' d='M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E") 8px 50% / 18px no-repeat;
-  border-color: transparent;
 }
 
 @media (min-width: 600px) {
@@ -511,14 +560,17 @@ html[data-layout="material"] .layouts button[aria-pressed="true"] {
   }
 
   html[data-layout="material"] .site-head {
-    display: flex;
-    gap: 24px;
-    align-items: center;
+    flex-wrap: nowrap;
     padding-top: 8px;
   }
 
+  html[data-layout="material"] .site-name {
+    flex: 0 0 auto;
+  }
+
   html[data-layout="material"] .search {
-    flex: 1;
+    flex: 1 1 0;
+    margin-left: 16px;
   }
 
   html[data-layout="material"] .m3-hero,

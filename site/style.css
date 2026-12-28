@@ -40,9 +40,15 @@ p {
   white-space: nowrap;
 }
 
-/* A heading over the search, for a layout that wants one. */
+/* Parts around the search that only some layouts show. */
 
-.page-title {
+.utility,
+.jump,
+.crumbs,
+.page-title,
+.page-sub,
+.feedback,
+.city-links {
   display: none;
 }
 
@@ -197,16 +203,42 @@ p {
   display: inline;
 }
 
-/* The layout switch */
+/* The menu in the header, which holds the layout switch. */
+
+.menu {
+  position: relative;
+}
+
+.menu > summary {
+  display: grid;
+  place-items: center;
+  list-style: none;
+  cursor: pointer;
+}
+
+.menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.menu > summary svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+}
 
 .layouts {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem;
+  position: absolute;
+  z-index: 30;
+}
+
+.layouts span {
+  display: block;
 }
 
 .layouts button {
+  display: block;
+  width: 100%;
+  text-align: left;
   cursor: pointer;
 }
 
@@ -225,4 +257,35 @@ p {
 .about p {
   max-width: 44em;
   margin: 0.5em 0 0;
+}
+
+/* Loading: a spinner and a line, shown while an address is looked up. */
+
+.loading {
+  display: flex;
+  gap: 0.75em;
+  align-items: center;
+  margin: 1.5rem 0;
+}
+
+.spinner {
+  flex-shrink: 0;
+  width: 1.25em;
+  height: 1.25em;
+  border: 0.18em solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 2.4s;
+  }
 }

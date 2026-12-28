@@ -39,19 +39,29 @@ function evening({ goesOut }) {
   return goesOut.away < 7 ? `${weekday(goesOut)} night` : `${goesOut.short} at night`;
 }
 
+// cite links a line to the City pages it comes from.
+function cite(...sources) {
+  const links = sources.filter((source) => source?.url).map((source, i) => [i > 0 && ', ', sourceLink(source)]);
+  return links.length > 0 && h('span', { class: 'cite' }, links.length > 1 ? ' Sources: ' : ' Source: ', links);
+}
+
+// An alert's own page, as a source.
+const alertSource = (alert) => alert.url && { title: alert.title || 'City alert', url: alert.url };
+
 // notes are the short lines for anything different, shown in every layout.
+// Each says where it comes from.
 function notes(model) {
   const { next, missed, closures, warning } = model;
-  const list = missed.map((p) => h('li', { class: 'note-change' }, p.alert
-    ? `${p.short}: ${p.alert.text}`
-    : `No pickup ${p.short}${p.holiday ? ` (${p.holiday} week)` : ''}`));
+  const list = missed.map((p) => (p.alert
+    ? h('li', { class: 'note-change' }, `${p.short}: ${p.alert.text}`, cite(alertSource(p.alert) || closures.source))
+    : h('li', { class: 'note-change' }, `No pickup ${p.short}${p.holiday ? ` (${p.holiday} week)` : ''}.`, cite(p.reason.source))));
   if (next?.alert) {
-    list.push(h('li', { class: 'note-change' }, next.alert.text));
+    list.push(h('li', { class: 'note-change' }, next.alert.text, cite(alertSource(next.alert) || closures.source)));
   } else if (next?.usual) {
-    list.push(h('li', { class: 'note-change' }, `Moved from ${weekday(next.usual)}${next.holiday ? ` for ${next.holiday}` : ''}`));
+    list.push(h('li', { class: 'note-change' }, `Moved from ${weekday(next.usual)}${next.holiday ? ` for ${next.holiday}` : ''}.`, cite(next.reason.source)));
   }
   if (!closures.isKnown) {
-    list.push(h('li', {}, closures.text));
+    list.push(h('li', {}, closures.text, cite(closures.source)));
   }
   if (warning) {
     list.push(h('li', {}, warning));
@@ -66,6 +76,17 @@ function twiceWeekly({ twice, normal }) {
     { class: 'twice' },
     h('strong', {}, 'Two pickups a week: '),
     `${normal.first.name} for trash and recycling, ${normal.second.name} for trash only. ${twice.holidayRule}`,
+    cite(normal.record, twice.rules[0].source),
+  );
+}
+
+// basis says where the pickup days and the put-out times come from.
+function basis({ normal, goesOut }) {
+  return h(
+    'p',
+    { class: 'basis' },
+    'Pickup days: ', sourceLink(normal.record), ', ', sourceLink(normal.lookup), '.',
+    goesOut && [' Put-out times: ', sourceLink(goesOut.source), '.'],
   );
 }
 
@@ -116,9 +137,10 @@ function blue(model) {
     'div',
     { class: 'l-blue' },
     h('h2', {}, title(model)),
-    // The City's own words, when nothing is different.
-    !notes(model) && h('p', { class: 'on-schedule' }, 'Trash and recycling collections are on schedule.'),
     h('p', { class: 'lede' }, next.away === 0 ? `Have it out by ${goesOut.until}.` : `Put it out after ${goesOut.from}. ${pickupLine(next)}`),
+    twiceWeekly(model),
+    // The City's own words, when nothing is different.
+    !notes(model) && h('p', { class: 'on-schedule' }, 'Trash and recycling collections are on schedule.', cite(model.closures.source)),
     h('h3', {}, 'Next pickup'),
     factList(model),
     h('p', { class: 'cta' }, h('a', { class: 'button cal-link', href: model.calendar.webcal }, 'Add to calendar')),
@@ -134,6 +156,7 @@ function material(model) {
       h('h2', {}, when(model)),
       h('p', {}, what(model)),
       h('a', { class: 'm3-filled cal-link', href: model.calendar.webcal }, 'Add to calendar')),
+    twiceWeekly(model),
     h('ul', { class: 'm3-list' }, facts(model).map(([label, value]) => h('li', {},
       icon(ICONS[label]),
       h('span', { class: 'm3-text' }, h('span', {}, value), h('span', { class: 'm3-support' }, label))))),
@@ -147,6 +170,7 @@ function apple(model) {
     h('div', { class: 'ios-summary' },
       h('h2', {}, when(model)),
       h('p', {}, what(model))),
+    twiceWeekly(model),
     h('h3', { class: 'ios-header' }, 'Next pickup'),
     factList(model, 'ios-group'),
     h('div', { class: 'ios-group ios-actions' }, h('a', { class: 'cal-link', href: model.calendar.webcal }, 'Add to Calendar')),
@@ -248,8 +272,8 @@ export function render(root, model, actions, layout) {
   const draw = DRAW[layout] ?? blue;
   root.replaceChildren(
     h('section', { class: 'answer', 'aria-label': 'Next pickup' }, model.next ? draw(model) : h('p', { class: 'none' }, 'No pickup scheduled.')),
-    twiceWeekly(model),
     notes(model),
+    model.next && basis(model),
     more(model, actions),
   );
 }
