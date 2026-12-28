@@ -9,7 +9,7 @@ import { buildModel } from './model.js';
 import { Store } from './saved.js';
 import { today } from './status.js';
 import { Suggester } from './suggest.js';
-import { render as draw } from './view.js';
+import { LAYOUTS, render as draw } from './view.js';
 
 const DEFAULT_ALARM = '20:00';
 const ALARMS = [
@@ -138,7 +138,7 @@ function render() {
   const model = currentModel();
   $('address').value = model.address;
   $('result').hidden = false;
-  draw($('result'), model, actions);
+  draw($('result'), model, actions, layout());
   document.title = `${model.address}: Philadelphia trash day`;
 }
 
@@ -388,8 +388,34 @@ function wireSearch() {
   });
 }
 
+// The layout switch, for trying the layouts side by side.
+
+function layout() {
+  return LAYOUTS.some((l) => l.id === store.layout) ? store.layout : LAYOUTS[0].id;
+}
+
+function wireLayouts() {
+  const buttons = LAYOUTS.map(({ id, name }, i) => h('button', {
+    type: 'button',
+    title: name,
+    'aria-label': `Layout ${i + 1}: ${name}`,
+    'aria-pressed': String(id === layout()),
+    onclick: () => {
+      store.layout = id;
+      buttons.forEach((b, j) => b.setAttribute('aria-pressed', String(LAYOUTS[j].id === id)));
+      document.documentElement.dataset.layout = id;
+      if (state.data) {
+        render();
+      }
+    },
+  }, String(i + 1)));
+  $('layouts').replaceChildren(h('span', {}, 'Layout'), ...buttons);
+  document.documentElement.dataset.layout = layout();
+}
+
 async function start() {
   wireSearch();
+  wireLayouts();
   const address = store.current || store.saved.find((a) => a.default)?.address;
   if (address) {
     await showAddress(address);

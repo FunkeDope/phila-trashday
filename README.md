@@ -42,6 +42,10 @@ The city's holidays are computed for every year: the federal holidays, plus Good
 
 These match the City's notices for Thanksgiving and Christmas 2026 and the week of July 4, 2026.
 
+## Layouts
+
+The page has five layouts, switched with the numbers at the bottom and remembered in the browser: Sentence, Countdown, Calendar page, Next 7 days and By bin. Each shows the next pickup, the bins and when to put them out, with anything different underneath. The rest is under More. They're in `site/view.js`.
+
 ## Reasons and sources
 
 Each date can say why it is when it is, with a link to the City page the rule comes from. Those pages and what they say are in `site/explain.js`. An address gets a second weekly pickup if the City's record for it lists a second trash day.

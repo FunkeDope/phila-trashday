@@ -1,15 +1,22 @@
-// Shows an address's trash day. The day is the page; everything else is
-// small and below it.
+// Shows an address's trash day in one of five layouts. Each shows only the
+// day, the bins and when to put them out; the rest is behind "More".
 
 import { h, sourceLink, svg } from './dom.js';
+import { addDays } from './model.js';
 
-const SOON = 4;
+export const LAYOUTS = [
+  { id: 'sentence', name: 'Sentence' },
+  { id: 'count', name: 'Countdown' },
+  { id: 'tile', name: 'Calendar page' },
+  { id: 'strip', name: 'Next 7 days' },
+  { id: 'bins', name: 'By bin' },
+];
 
 const upperFirst = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 const weekday = (d) => d.long.split(',')[0];
 const monthDay = (d) => d.long.split(', ')[1];
-const shortDay = (d) => d.short.split(',')[0];
 const isOff = (p) => p.state === 'canceled' || p.state === 'suspended';
+const kindsText = (kinds) => (kinds.length === 2 ? 'Trash and recycling' : upperFirst(kinds[0] ?? ''));
 
 function bin(kind) {
   return svg(
@@ -22,201 +29,240 @@ function bin(kind) {
 }
 
 const bins = (kinds) => h('span', { class: 'bins' }, kinds.map(bin));
-const kindsText = (kinds) => (kinds.length === 2 ? 'Trash and recycling' : upperFirst(kinds[0] ?? ''));
 
-// missedText says why a pickup won't happen.
-function missedText(p) {
-  if (p.alert) {
-    return p.alert.text;
-  }
-  return p.holiday ? `There’s no second pickup in a holiday week (${p.holiday}).` : 'There’s no second pickup in a holiday week.';
-}
-
-// changeText says what's different about the next pickup, or nothing.
-function changeText(p) {
-  if (p.alert) {
-    return p.alert.text;
-  }
-  if (p.usual) {
-    return p.holiday ? `Moved from ${weekday(p.usual)} because of ${p.holiday}.` : `Moved from ${weekday(p.usual)} by the City.`;
-  }
-  return '';
-}
-
-function setOut({ next, goesOut }) {
-  if (next.away === 0) {
-    return h('p', { class: 'out' }, `Have it out by ${goesOut.until}`);
-  }
-  let evening = goesOut.away < 7 ? weekday(goesOut) : `on ${goesOut.long}`;
+// evening names the night bins go out: tonight, Friday, or a date.
+function evening({ goesOut }) {
   if (goesOut.isTonight) {
-    evening = 'tonight';
-  } else if (goesOut.away === 1) {
-    evening = 'tomorrow';
+    return 'tonight';
   }
-  return h('p', { class: 'out' }, `Put it out ${evening} after ${goesOut.from}`, h('span', {}, ` · by ${goesOut.until} ${next.away === 1 ? 'tomorrow' : weekday(next)}`));
+  if (goesOut.away === 1) {
+    return 'tomorrow night';
+  }
+  return goesOut.away < 7 ? `${weekday(goesOut)} night` : `${goesOut.short} at night`;
 }
 
-function answer(model) {
-  const { next, missed, closures } = model;
-  const flags = missed.map((p) => h('p', { class: 'flag' }, h('strong', {}, `No pickup ${weekday(p)}, ${monthDay(p)}.`), ' ', missedText(p)));
+function outLine(model) {
+  const { next, goesOut } = model;
+  if (next.away === 0) {
+    return `Have it out by ${goesOut.until}`;
+  }
+  return `Put it out ${evening(model)} after ${goesOut.from}`;
+}
+
+// notes are the short lines for anything different, shown in every layout.
+function notes(model) {
+  const { next, missed, closures, warning } = model;
+  const list = missed.map((p) => h('li', { class: 'note-change' }, p.alert
+    ? `${p.short}: ${p.alert.text}`
+    : `No pickup ${p.short}${p.holiday ? ` (${p.holiday} week)` : ''}`));
+  if (next?.alert) {
+    list.push(h('li', { class: 'note-change' }, next.alert.text));
+  } else if (next?.usual) {
+    list.push(h('li', { class: 'note-change' }, `Moved from ${weekday(next.usual)}${next.holiday ? ` for ${next.holiday}` : ''}`));
+  }
   if (!closures.isKnown) {
-    flags.push(h('p', { class: 'flag flag-quiet' }, closures.text));
+    list.push(h('li', {}, closures.text));
   }
-  if (model.warning) {
-    flags.push(h('p', { class: 'flag flag-quiet' }, model.warning));
+  if (warning) {
+    list.push(h('li', {}, warning));
   }
-  if (!next) {
-    return h('section', { class: 'answer' }, flags, h('p', { class: 'day' }, 'No pickup scheduled'));
-  }
-  let day = weekday(next);
-  let date = `${monthDay(next)} · ${next.relative}`;
-  if (next.away <= 1) {
-    day = upperFirst(next.relative);
-    date = `${weekday(next)}, ${monthDay(next)}`;
-  }
-  const change = changeText(next);
+  return list.length > 0 && h('ul', { class: 'notes' }, list);
+}
+
+// The five layouts. Each returns the main answer.
+
+function sentence(model) {
+  const { next } = model;
+  const verb = next.kinds.length === 2 ? 'go' : 'goes';
+  const words = next.away === 0
+    ? [`${kindsText(next.kinds)} ${next.kinds.length === 2 ? 'get' : 'gets'} picked up `, h('em', {}, 'today'), '.']
+    : [`${kindsText(next.kinds)} ${verb} out `, h('em', {}, evening(model)), '.'];
   return h(
-    'section',
-    { class: `answer${model.goesOut.isTonight || next.away === 0 ? ' answer-now' : ''}`, 'aria-label': 'Next pickup' },
-    flags,
-    h('p', { class: 'label' }, next.away === 0 ? 'Trash day is' : 'Next trash day'),
-    h('p', { class: 'day' }, day),
-    h('p', { class: 'date' }, date),
-    h('p', { class: 'what' }, bins(next.kinds), kindsText(next.kinds)),
-    setOut(model),
-    change && h('p', { class: 'change' }, change, next.alert?.url && [' ', sourceLink({ url: next.alert.url, title: next.alert.title }, 'City notice')]),
+    'div',
+    { class: 'l-sentence' },
+    h('p', { class: 'words' }, words),
+    h('p', { class: 'sub' }, next.away === 0 ? outLine(model) : `After ${model.goesOut.from}, for pickup ${weekday(next)}, ${monthDay(next)}`),
   );
 }
 
-function soon({ next, missed, pickups }) {
-  // Missed pickups are already flagged above the answer.
-  const later = pickups.filter((p) => p !== next && !missed.includes(p));
-  const row = (p) => h(
-    'li',
-    { class: isOff(p) ? 'off' : '' },
-    h('span', { class: 'when' }, p.short),
-    isOff(p)
-      ? h('span', { class: 'what' }, p.state === 'suspended' ? 'Suspended' : `No pickup (${p.holiday ?? 'holiday'} week)`)
-      : h('span', { class: 'what' }, bins(p.kinds), kindsText(p.kinds), p.usual && h('small', {}, `Moved from ${shortDay(p.usual)}${p.holiday ? `, ${p.holiday}` : ''}`)),
-  );
-  const list = h('ul', { class: 'soon-list' }, later.slice(0, SOON).map(row));
-  const more = later.length > SOON && h('button', {
-    type: 'button',
-    class: 'link',
-    onclick: () => {
-      list.replaceChildren(...later.map(row));
-      more.remove();
-    },
-  }, 'Show the rest of the year');
-  return h('section', { class: 'soon' }, h('h2', {}, 'Coming up'), list, more);
-}
-
-function week({ normal, twice }) {
-  const day = (d) => h('li', {}, h('span', { class: 'when' }, d.name), h('span', { class: 'what' }, bins(d.kinds), kindsText(d.kinds)));
+function count(model) {
+  const { next } = model;
+  let big = String(next.away);
+  let label = next.away === 1 ? 'day until trash day' : 'days until trash day';
+  if (next.away === 0) {
+    big = 'Today';
+    label = 'is trash day';
+  }
   return h(
-    'section',
-    { class: 'week' },
-    h('h2', {}, 'Your normal week'),
-    h('ul', { class: 'soon-list' }, day(normal.first), normal.second && day(normal.second)),
-    twice.isEligible && h(
-      'p',
-      { class: 'aside' },
-      `You get two pickups a week because your block is in the City’s twice-weekly area, which covers dense neighborhoods with little room to store trash. In a week with a City holiday, there’s no ${normal.second.name} pickup.`,
-    ),
+    'div',
+    { class: 'l-count' },
+    h('p', { class: 'big' }, big),
+    h('p', { class: 'label' }, label),
+    h('p', { class: 'sub' }, `${weekday(next)}, ${monthDay(next)}`),
+    h('p', { class: 'kinds' }, bins(next.kinds), kindsText(next.kinds)),
+    h('p', { class: 'out' }, outLine(model)),
   );
 }
 
-const section = (title, ...body) => h('details', {}, h('summary', {}, title), h('div', { class: 'panel' }, body));
+function tile(model) {
+  const { next } = model;
+  const [month, day] = monthDay(next).split(' ');
+  return h(
+    'div',
+    { class: 'l-tile' },
+    h('div', { class: 'page-tile', 'aria-label': next.long, role: 'img' },
+      h('span', { class: 'month' }, month.slice(0, 3)),
+      h('span', { class: 'num' }, day),
+      h('span', { class: 'dow' }, weekday(next))),
+    h('div', { class: 'beside' },
+      h('p', { class: 'when' }, upperFirst(next.relative)),
+      h('p', { class: 'kinds' }, bins(next.kinds), kindsText(next.kinds)),
+      h('p', { class: 'out' }, outLine(model))),
+  );
+}
 
-function reminders({ calendar }, actions) {
+function strip(model) {
+  const { next, pickups, today } = model;
+  const byDate = new Map(pickups.map((p) => [p.date, p]));
+  const days = Array.from({ length: 7 }, (_, i) => addDays(today, i));
+  const name = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'short' });
+  return h(
+    'div',
+    { class: 'l-strip' },
+    h('ol', { class: 'days' }, days.map((date, i) => {
+      const p = byDate.get(date);
+      const label = name.format(Date.parse(`${date}T00:00:00Z`));
+      let state = '';
+      if (p) {
+        state = isOff(p) ? 'is-off' : 'is-pickup';
+      }
+      return h(
+        'li',
+        { class: `${state}${p === next ? ' is-next' : ''}` },
+        h('span', { class: 'dow' }, i === 0 ? 'Today' : label),
+        h('span', { class: 'num' }, String(Number(date.slice(8)))),
+        h('span', { class: 'mark' }, p && !isOff(p) ? bins(p.kinds) : p && h('span', { 'aria-label': 'No pickup' }, '×')),
+      );
+    })),
+    h('p', { class: 'line' }, h('strong', {}, `${upperFirst(next.away <= 1 ? next.relative : weekday(next))}: `), kindsText(next.kinds).toLowerCase()),
+    h('p', { class: 'out' }, outLine(model)),
+  );
+}
+
+function byBin(model) {
+  const { pickups, goesOut } = model;
+  const nextFor = (kind) => pickups.find((p) => !isOff(p) && p.kinds.includes(kind));
+  const column = (kind) => {
+    const p = nextFor(kind);
+    return h(
+      'div',
+      { class: `col col-${kind}` },
+      bin(kind),
+      h('p', { class: 'kind' }, upperFirst(kind)),
+      h('p', { class: 'day' }, p ? (p.away <= 1 ? upperFirst(p.relative) : weekday(p)) : 'None'),
+      p && h('p', { class: 'date' }, monthDay(p)),
+    );
+  };
+  return h(
+    'div',
+    { class: 'l-bins' },
+    h('div', { class: 'cols' }, column('trash'), column('recycling')),
+    h('p', { class: 'out' }, outLine({ ...model, goesOut })),
+  );
+}
+
+const DRAW = { sentence, count, tile, strip, bins: byBin };
+
+// More: everything else, kept short.
+
+function more(model, actions) {
+  const { next, missed, pickups, normal, calendar, savedAs, saved } = model;
+  const upcoming = pickups.filter((p) => p !== next && !missed.includes(p)).slice(0, 4);
+
   const url = h('input', { type: 'text', readonly: true, value: calendar.url, 'aria-label': 'Calendar link' });
   const add = h('a', { class: 'button', href: calendar.webcal }, 'Add to calendar');
-  const status = h('p', { class: 'note', role: 'status' });
+  const status = h('p', { class: 'status', role: 'status' });
   const alarm = h('select', {
-    'aria-label': 'Reminder time',
+    'aria-label': 'Reminder',
     onchange: () => {
       const links = actions.setAlarm(alarm.value);
       url.value = links.url;
       add.href = links.webcal;
-      status.textContent = '';
     },
-  }, calendar.alarms.map((a) => h('option', { value: a.value, selected: a.value === calendar.alarm }, a.value === 'off' ? 'No reminder' : `Remind me at ${a.label}`)));
+  }, calendar.alarms.map((a) => h('option', { value: a.value, selected: a.value === calendar.alarm }, a.value === 'off' ? 'No reminder' : `Reminder ${a.label}`)));
   const copy = h('button', {
     type: 'button',
-    class: 'button button-quiet',
+    class: 'link',
     onclick: async () => {
-      status.textContent = await actions.copy(url) ? 'Link copied.' : 'Select the link and copy it.';
+      status.textContent = await actions.copy(url) ? 'Copied.' : 'Select the link and copy it.';
     },
-  }, 'Copy');
-  return section(
-    'Calendar reminders',
-    h('p', {}, 'Every pickup goes on your calendar, with a reminder the evening before. Holiday changes update by themselves.'),
-    h('div', { class: 'row' }, alarm, add),
-    h('p', { class: 'aside' }, 'For Google Calendar, copy this link and add it under Other calendars, From URL.'),
-    h('div', { class: 'row' }, url, copy),
-    status,
-  );
-}
+  }, 'Copy link');
 
-function saving({ savedAs, saved }, actions) {
-  const status = h('p', { class: 'note', role: 'status' });
   const attempt = (kept) => {
     status.textContent = kept ? '' : 'This browser doesn’t allow saving.';
   };
+  const label = h('input', { type: 'text', maxlength: 40, placeholder: 'Name, like Home', 'aria-label': 'Name' });
   const others = saved.filter((a) => !a.isCurrent).map((a) => (
     h('button', { type: 'button', class: 'link', onclick: () => actions.show(a.id) }, a.label ? `${a.label}: ${a.address}` : a.address)));
-  if (savedAs) {
-    const name = savedAs.label || 'this address';
-    return section(
-      `Saved as ${savedAs.label || 'an address'}`,
-      h('p', {}, savedAs.isDefault ? `${upperFirst(name)} opens when you come back.` : `${upperFirst(name)} is saved in this browser.`),
-      others.length > 0 && [h('p', { class: 'aside' }, 'Your other addresses:'), others],
-      h('div', { class: 'row' },
-        !savedAs.isDefault && h('button', { type: 'button', class: 'button button-quiet', onclick: () => attempt(actions.makeDefault()) }, 'Open this one first'),
-        h('button', { type: 'button', class: 'button button-quiet', onclick: () => attempt(actions.remove()) }, `Remove ${name}`)),
+
+  const usually = normal.second ? `${normal.first.name}, and ${normal.second.name} for trash only` : normal.first.name;
+
+  return h(
+    'details',
+    { class: 'more' },
+    h('summary', {}, 'More'),
+    h('div', { class: 'more-body' },
+      h('h2', {}, 'Coming up'),
+      h('ul', { class: 'upcoming' }, upcoming.map((p) => h('li', { class: isOff(p) ? 'off' : '' },
+        h('span', {}, p.short), isOff(p) ? h('span', {}, 'No pickup') : h('span', {}, bins(p.kinds), kindsText(p.kinds))))),
+      h('p', {}, `Usually ${usually}.`),
+
+      h('h2', {}, 'Calendar'),
+      h('div', { class: 'row' }, alarm, add),
+      h('div', { class: 'row' }, url, copy),
+
+      h('h2', {}, 'Saved'),
+      others,
+      savedAs
+        ? h('div', { class: 'row' },
+          h('span', {}, `Saved as ${savedAs.label || 'an address'}.`),
+          !savedAs.isDefault && h('button', { type: 'button', class: 'link', onclick: () => attempt(actions.makeDefault()) }, 'Open first'),
+          h('button', { type: 'button', class: 'link', onclick: () => attempt(actions.remove()) }, 'Remove'))
+        : h('form', {
+          class: 'row',
+          onsubmit: (e) => {
+            e.preventDefault();
+            attempt(actions.save(label.value.trim()));
+          },
+        }, label, h('button', { type: 'submit', class: 'button' }, 'Save')),
       status,
-    );
-  }
-  const label = h('input', { type: 'text', maxlength: 40, placeholder: 'Name, like Home', 'aria-label': 'Name' });
-  return section(
-    'Save this address',
-    h('p', {}, 'Saved addresses stay in this browser, so you don’t have to type them again.'),
-    others.length > 0 && [h('p', { class: 'aside' }, 'Already saved:'), others],
-    h('form', {
-      class: 'row',
-      onsubmit: (e) => {
-        e.preventDefault();
-        attempt(actions.save(label.value.trim()));
-      },
-    }, label, h('button', { type: 'submit', class: 'button' }, 'Save')),
-    status,
+      sources(model)),
   );
 }
 
-function sources(model) {
-  const { normal, twice, goesOut, closures, holidayNote } = model;
-  const s = Object.fromEntries(model.sources.map((x) => [x.title, x]));
-  const fact = (title, text, ...links) => h('li', {}, h('strong', {}, title), h('span', {}, text, ' ', links.filter(Boolean).map((l, i) => [i > 0 && ', ', l])));
-  const days = normal.second ? `${normal.first.name} and ${normal.second.name}` : normal.first.name;
-  return section(
-    'Where this comes from',
-    h('ul', { class: 'facts' },
-      fact('Pickup days', `${days}, from the City’s record for this address.`, sourceLink(normal.record, 'Address record')),
-      fact('Holidays', `No pickup on City holidays, and the rest of that week runs a day late. ${holidayNote}`, sourceLink(s['City holidays and closures'], 'City holidays page')),
-      twice.isEligible && fact('Two pickups a week', 'The City’s notices list which neighborhoods get a second pickup.', ...twice.areas.map((a) => a.source).filter((x, i, all) => all.indexOf(x) === i).map((x) => sourceLink(x))),
-      goesOut && fact('Set-out times', `After ${goesOut.from} the evening before, and by ${goesOut.until}. ${goesOut.note}`, sourceLink(goesOut.source, 'City rules')),
-      fact('Closures', `From the City’s emergency alerts, checked every 15 minutes. ${closures.text}`, sourceLink(closures.source, 'Alerts')),
-    ),
-    h('p', { class: 'aside' }, 'To check an address yourself, use the ', sourceLink(normal.lookup, 'City’s lookup'), '.'),
+function sources({ normal, twice, goesOut, closures, holidayNote, sources: list }) {
+  const find = (title) => list.find((s) => s.title === title);
+  const line = (text, ...links) => h('li', {}, text, ' ', links.filter(Boolean).map((l, i) => [i > 0 && ', ', l]));
+  return h(
+    'details',
+    { class: 'sources' },
+    h('summary', {}, 'Sources'),
+    h('ul', {},
+      line('Pickup days: the City’s record for this address.', sourceLink(normal.record, 'Record')),
+      line(`Holidays: no pickup on City holidays, and the rest of the week runs a day late. ${holidayNote}`, sourceLink(find('City holidays and closures'), 'City page')),
+      twice.isEligible && line('Two pickups a week: the City chose dense neighborhoods.', ...[...new Set(twice.areas.map((a) => a.source))].map((s) => sourceLink(s))),
+      goesOut && line(`Set-out times: after ${goesOut.from} the night before, by ${goesOut.until}.`, sourceLink(goesOut.source, 'City rules')),
+      line(closures.text, sourceLink(closures.source, 'City alerts')),
+      line('Check any address:', sourceLink(normal.lookup, 'City lookup'))),
   );
 }
 
-// render replaces what's in root with the schedule in model.
-export function render(root, model, actions) {
+// render replaces what's in root with the schedule, in the named layout.
+export function render(root, model, actions, layout) {
+  const draw = DRAW[layout] ?? sentence;
   root.replaceChildren(
-    answer(model),
-    soon(model),
-    week(model),
-    h('section', { class: 'tools' }, reminders(model, actions), saving(model, actions), sources(model)),
+    h('section', { class: 'answer', 'aria-label': 'Next pickup' }, model.next ? draw(model) : h('p', { class: 'none' }, 'No pickup scheduled.')),
+    notes(model),
+    more(model, actions),
   );
 }

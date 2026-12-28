@@ -47,7 +47,7 @@ npm test
 - The page builds the DOM with `textContent`, never `innerHTML`, and drops links that aren't `http` or `https`. Alerts and addresses are written elsewhere.
 - Every date and rule on the page cites the City page it comes from (`SOURCES` in `explain.js`). Quote the page's own words, and check them when changing a rule.
 - `site/model.js` works out everything the page shows, and `site/view.js` lays it out. Facts and rules never go in `view.js`.
-- The page answers one question, when trash day is. The day is the largest thing on it; everything else stays small and below it.
+- The page answers one question, when trash day is. Each layout in `LAYOUTS` shows only the day, the bins, when to put them out and anything different; everything else goes under More.
 - Explanations and sources stay one tap away from the answer, not repeated down a list.
 - Use relative URLs in `site/`.
 - Keep `internal/schedule` and `internal/ical` where they are, so upstream's fixes merge.
