@@ -47,17 +47,13 @@ function notes(model) {
   return list.length > 0 && h('ul', { class: 'notes' }, list);
 }
 
-// outFor says when a usual trash day's is put out, and which day that's for.
-const outFor = ({ night, name, kinds }) => `Put out ${night} night for ${name} pickup: ${kindsText(kinds).toLowerCase()}`;
-
 // twiceWeekly says an address has two trash days a week, and which is which.
 function twiceWeekly({ twice, normal }) {
   return twice.isEligible && h(
     'p',
     { class: 'twice' },
-    h('strong', {}, 'Twice-a-week pickup'),
-    h('span', {}, outFor(normal.first)),
-    h('span', {}, outFor(normal.second)),
+    h('strong', {}, 'Twice a week: '),
+    `${normal.first.name}, plus ${normal.second.name} (trash only)`,
     cite(normal.record),
   );
 }
@@ -119,6 +115,8 @@ function more(model, actions) {
   const { url, add, alarm, copy, status: copied } = calendarParts(model, actions);
   const { others, form, status } = savedParts(model, actions);
 
+  const usually = normal.second ? `${normal.first.name}, plus ${normal.second.name} (trash only)` : normal.first.name;
+
   return h(
     'details',
     { class: 'more' },
@@ -127,9 +125,8 @@ function more(model, actions) {
       h('div', { class: 'coming' },
         h('h2', {}, 'Next trash days'),
         h('ul', { class: 'upcoming' }, upcoming.map((p) => h('li', { class: isOff(p) ? 'off' : '' },
-          h('span', {}, !isOff(p) && h('strong', {}, p.away === 0 ? 'Put out today' : `Put out ${p.goesOut.short}`), h('span', {}, `Trash day ${p.short}`)),
-          isOff(p) ? h('span', {}, noPickup(p)) : h('span', {}, bins(p.kinds), kindsText(p.kinds)))))),
-      !normal.second && h('p', {}, `Usual: ${outFor(normal.first)}`),
+          h('span', {}, p.short), isOff(p) ? h('span', {}, noPickup(p)) : h('span', {}, bins(p.kinds), kindsText(p.kinds)))))),
+      h('p', {}, `Usual: ${usually}`),
 
       h('h2', {}, 'Calendar'),
       h('div', { class: 'row' }, alarm, add),

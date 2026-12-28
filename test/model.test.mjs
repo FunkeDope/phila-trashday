@@ -68,8 +68,6 @@ test('twice a week follows the address record', () => {
   const once = build({ secondary_day: undefined });
   assert.equal(once.twice.isEligible, false);
   assert.equal(once.normal.second, null);
-  // It's put out the night before it's picked up.
-  assert.notEqual(once.normal.first.night, once.normal.first.name);
   assert.match(once.twice.answer, /^No\./);
 });
 

@@ -686,6 +686,9 @@ html[data-layout="apple"] .upcoming li {
 }
 
 html[data-layout="apple"] .upcoming li > span:first-child {
+  flex-shrink: 0;
+  width: auto;
+  font-weight: 400;
   white-space: nowrap;
 }
 

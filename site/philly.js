@@ -72,38 +72,16 @@ function saved(model, actions) {
   return section('saved', 'Saved addresses', others.length > 0 && h('div', { class: 'saved-others' }, others), form, status);
 }
 
-// outAndDay is a table with the night to put it out and the trash day next to
-// each other. They're a day apart, so a day is never listed without saying
-// which of the two it is.
-const outAndDay = (rows) => h('table', { class: 'both' },
-  h('thead', {}, h('tr', {}, ['Put out', 'Trash day', 'What'].map((name) => h('th', { scope: 'col' }, name)))),
-  h('tbody', {}, rows.map(({ out, day, what, look = '' }) => (
-    h('tr', { class: look }, h('td', {}, out), h('td', {}, day), h('td', {}, h('div', { class: 'both-what' }, what)))))));
-
-// outOf and dayOf are those two for a pickup.
-const outOf = (p) => {
-  if (isOff(p)) {
-    return '–';
-  }
-  return p.away === 0
-    ? [h('strong', {}, 'Hurry!'), 'Today']
-    : [h('strong', {}, keep(`${dayName(p.goesOut)} night`)), monthDay(p.goesOut)];
-};
-const dayOf = (p) => [h('span', {}, dayName(p)), monthDay(p)];
-
 // isTrashOnly is a second pickup of the week, which doesn't take recycling.
 const isTrashOnly = (p) => isOn(p) && !p.kinds.includes('recycling');
 
 // usual says whether the address gets two pickups a week, and what each takes.
 function usual({ normal, twice }) {
-  const row = ({ name, night }, what, look) => ({
-    out: h('strong', {}, `${night.slice(0, 3)} night`), day: name.slice(0, 3), what: [h('span', { class: `swatch is-pickup ${look}` }), h('span', {}, what)],
-  });
+  const day = ({ name }, what, look) => h('li', {}, h('span', { class: `swatch is-pickup ${look}` }), h('strong', {}, name), h('span', {}, what));
   return section('usual', `Twice-a-week pickup: ${twice.isEligible ? 'Yes' : 'No'}`,
-    outAndDay([
-      row(normal.first, 'Trash + recycling', ''),
-      normal.second && row(normal.second, 'Trash only', 'is-trash-only'),
-    ].filter(Boolean)),
+    h('ul', { class: 'usual-days' },
+      day(normal.first, 'Trash + recycling', ''),
+      normal.second && day(normal.second, 'Trash only', 'is-trash-only')),
     sourceLink(normal.record, 'Source'));
 }
 
@@ -194,8 +172,8 @@ const after = (model, count) => model.pickups.filter((p) => p.date > model.next.
 // Default: the answer, the next trash days and a calendar.
 function calendar(model) {
   const key = [
-    ['is-pickup', 'Trash day: trash + recycling'],
-    model.twice.isEligible && ['is-pickup is-trash-only', 'Trash day: trash only'],
+    ['is-pickup', 'Trash + recycling'],
+    model.twice.isEligible && ['is-pickup is-trash-only', 'Trash only'],
     ['is-off', 'No trash pickup'],
     ['is-today', 'Today'],
   ].filter(Boolean);
@@ -204,11 +182,11 @@ function calendar(model) {
   return section('calendar', 'Calendar',
     h('div', { class: 'calendar-names', 'aria-hidden': 'true' }, days.slice(0, 7).map((d) => h('span', {}, dayName(d)))),
     picker(days, 'calendar-days', (d, i) => [
-      // The month is named where one starts. A moon is a night to put it out.
-      h('span', { class: 'calendar-month' }, (i === 0 || d.day === 1) && monthDay(d).slice(0, 3), d.goesOut && d.away >= 0 && icon('moon')),
+      // The month is named where one starts.
+      h('span', { class: 'calendar-month' }, (i === 0 || d.day === 1) && monthDay(d).slice(0, 3)),
       h('span', { class: 'day-number' }, d.day),
     ]),
-    h('ul', { class: 'key' }, h('li', {}, icon('moon'), 'Put out at night'), key.map(([name, text]) => h('li', {}, h('span', { class: `swatch ${name}` }), text))));
+    h('ul', { class: 'key' }, key.map(([name, text]) => h('li', {}, h('span', { class: `swatch ${name}` }), text))));
 }
 
 const standard = (model) => h('div', { class: 'wrap' },
@@ -217,16 +195,12 @@ const standard = (model) => h('div', { class: 'wrap' },
   alerts(model),
   usual(model),
   // The alerts already say what changed about the next one.
-  section('coming', 'Next trash days', outAndDay([model.next, ...after(model, 5)].map((p) => ({
-    out: outOf(p),
-    day: dayOf(p),
-    what: [
+  section('coming', 'Next trash days', h('ol', { class: 'standard-list' }, [model.next, ...after(model, 5)].map((p) => (
+    h('li', {}, h('strong', {}, p.short),
       h('span', { class: `swatch ${isOff(p) ? 'is-off' : 'is-pickup'}${isTrashOnly(p) ? ' is-trash-only' : ''}` }),
       h('span', {}, isOff(p) ? change(p) : [
         kindsText(p.kinds), p !== model.next && change(p) && h('span', { class: 'standard-change' }, change(p)),
-      ]),
-    ],
-  })))),
+      ])))))),
   calendar(model));
 
 // Curb: a block of rowhouses, with what goes out at the curb.
@@ -287,12 +261,12 @@ const curb = (model) => [
   h('div', { class: `scene ${model.next.away === 0 ? 'is-day' : 'is-dark'}` },
     h('div', { class: 'wrap' }, headline(model)), street(model)),
   h('div', { class: 'wrap' }, alerts(model),
-    section('coming', 'Coming up', outAndDay([model.next, ...after(model, 5)].map((p) => ({
-      out: outOf(p),
-      day: dayOf(p),
-      what: isOff(p) ? [icon('none'), h('span', {}, change(p))] : [kindIcons(p.kinds), h('span', {}, kindsText(p.kinds))],
-      look: isOff(p) ? 'is-canceled' : '',
-    }))))),
+    section('coming', 'Coming up', h('ol', { class: 'coming-list' }, [model.next, ...after(model, 5)].map((p) => (
+      h('li', { class: isOff(p) ? 'is-off' : '' },
+        h('span', { class: 'coming-date' }, h('strong', {}, weekday(p)), monthDay(p)),
+        isOff(p)
+          ? h('span', { class: 'coming-what' }, icon('none'), change(p))
+          : h('span', { class: 'coming-what' }, kindIcons(p.kinds), kindsText(p.kinds)))))))),
 ];
 
 // Timeline: what happens, in the order it does.
@@ -321,11 +295,8 @@ function tiles(model) {
   const tile = (kind) => {
     const p = nextOf(kind);
     return p && h('div', { class: `tile tile-${kind}` }, icon(kind),
-      h('h3', {}, `Put ${kind} out`),
-      p.away === 0
-        ? [h('p', { class: 'tile-day' }, 'Today'), h('p', {}, 'Hurry!')]
-        : [h('p', { class: 'tile-day' }, `${weekday(p.goesOut)} night`), h('p', {}, monthDay(p.goesOut))],
-      h('p', { class: 'tile-pickup' }, `Trash day: ${keep(p.short)}`));
+      h('h3', {}, `Next ${kind} day`),
+      h('p', { class: 'tile-day' }, weekday(p)), h('p', {}, monthDay(p)));
   };
   const holiday = model.holidays[0];
   const days = daysFrom(model, model.today, 7);
@@ -339,7 +310,9 @@ function tiles(model) {
       ])),
     holiday && h('div', { class: 'tile tile-holiday' }, icon('holiday'), h('h3', {}, 'Next holiday'),
       h('p', { class: 'tile-day' }, holiday.name), h('p', {}, holiday.short)),
-    h('div', { class: 'tile tile-usual' }, usual(model)));
+    h('div', { class: 'tile tile-usual' }, h('h3', {}, `Twice-a-week pickup: ${model.twice.isEligible ? 'Yes' : 'No'}`),
+      h('p', { class: 'tile-day' }, model.normal.first.name), h('p', {}, 'Trash + recycling'),
+      model.normal.second && [h('p', { class: 'tile-day' }, model.normal.second.name), h('p', {}, 'Trash only')]));
 }
 
 // Tear-off: a page from a wall calendar for each night to act.
@@ -354,7 +327,7 @@ function tearoff(model) {
   };
   return [
     h('div', { class: 'wrap tearoff' }, page(model.next, true), h('div', {}, headline(model), alerts(model))),
-    h('div', { class: 'wrap' }, section('pages', 'Next nights to put out', h('ol', { class: 'pages-list' }, after(model, 12).filter(isOn).slice(0, 6).map((p) => page(p))))),
+    h('div', { class: 'wrap' }, section('pages', 'Next nights', h('ol', { class: 'pages-list' }, after(model, 12).filter(isOn).slice(0, 6).map((p) => page(p))))),
   ];
 }
 

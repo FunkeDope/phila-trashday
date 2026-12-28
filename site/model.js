@@ -76,11 +76,7 @@ export function buildModel({ data, closures, now, today }) {
   const next = pickups.find((p) => p.state !== 'canceled' && p.state !== 'suspended') ?? null;
   const checked = checkedNote(closures, now);
   const record = recordSource(data.address);
-  // night is the day it's put out, which is never the day it's picked up.
-  const day = (name, kinds) => {
-    const index = DAYS.indexOf(name);
-    return { name, index, night: DAYS[(index + 6) % 7], kinds };
-  };
+  const day = (name, kinds) => ({ name, index: DAYS.indexOf(name), kinds });
 
   return {
     today,
