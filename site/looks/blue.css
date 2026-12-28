@@ -1,9 +1,9 @@
 /* Philly: the look of phila.gov, from the City of Philadelphia's published
    Digital Standards and website theme: their colors, Montserrat and Open
-   Sans, the grey bar over a dark blue header, the blue-ruled page title, grey
-   striped rows, service-update rows and uppercase light-blue buttons. The
-   City's logo and seal are left out, and the grey bar says this isn't a City
-   website, where phila.gov's says it is one. Fonts (OFL) are in fonts/. */
+   Sans, the dark blue header, the blue-ruled page title, grey striped rows,
+   service-update rows and uppercase light-blue buttons. The City's logo and
+   seal are left out, and the footer says this isn't a City website. Fonts
+   (OFL) are in fonts/. */
 
 @font-face {
   font-family: Montserrat;
@@ -67,7 +67,7 @@ html[data-layout="blue"] .link:hover {
   color: var(--dark-gray);
 }
 
-/* The header: a grey bar, then the dark blue bar. */
+/* The header: the dark blue bar. */
 
 html[data-layout="blue"] .site-header {
   background: var(--dark-ben-franklin);
@@ -79,17 +79,6 @@ html[data-layout="blue"] .site-head {
   align-items: center;
   justify-content: space-between;
   gap: 0 2rem;
-}
-
-html[data-layout="blue"] .unofficial {
-  order: -1;
-  flex: 0 0 100%;
-  padding: 0.6rem var(--gutter);
-  font-family: var(--heading);
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: #000;
-  background: var(--ghost-gray);
 }
 
 html[data-layout="blue"] .site-name {
@@ -401,23 +390,23 @@ html[data-layout="blue"] .sources ul {
   padding-left: 1.25rem;
 }
 
-/* The footer: dark blue, then a black bar. */
+/* The footer: the City's black bar. */
 
 html[data-layout="blue"] .site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 2rem;
+  padding: 0.7rem var(--gutter);
+  font-family: var(--heading);
+  font-size: 0.9rem;
   color: #fff;
   background: #000;
 }
 
-html[data-layout="blue"] .site-footer p {
-  padding: 2rem var(--gutter);
-  background: var(--dark-ben-franklin);
-}
-
 html[data-layout="blue"] .layouts {
   gap: 0 1.25rem;
-  padding: 0.7rem var(--gutter);
-  font-family: var(--heading);
-  font-size: 0.9rem;
 }
 
 html[data-layout="blue"] .layouts button {

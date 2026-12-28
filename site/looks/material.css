@@ -79,10 +79,6 @@ html[data-layout="material"] .site-name a {
   text-decoration: none;
 }
 
-html[data-layout="material"] .unofficial {
-  display: none;
-}
-
 /* The search icon leads, as it does in the search bar. */
 html[data-layout="material"] .combo {
   flex-direction: row-reverse;

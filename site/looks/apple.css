@@ -77,10 +77,6 @@ html[data-layout="apple"] .site-name a {
   color: var(--label);
 }
 
-html[data-layout="apple"] .unofficial {
-  display: none;
-}
-
 /* The magnifying glass leads, as it does in a search field. */
 html[data-layout="apple"] .combo {
   flex-direction: row-reverse;
