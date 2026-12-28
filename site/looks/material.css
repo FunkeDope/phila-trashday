@@ -22,7 +22,7 @@
 
 html[data-layout="material"] {
   /* The room the page keeps while an address loads (style.css). */
-  --result-room: 22rem;
+  --result-room: 21rem;
   color-scheme: light;
   --primary: #6750a4;
   --on-primary: #fff;

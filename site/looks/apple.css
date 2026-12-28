@@ -7,7 +7,7 @@
 
 html[data-layout="apple"] {
   /* The room the page keeps while an address loads (style.css). */
-  --result-room: 19rem;
+  --result-room: 16rem;
   color-scheme: light dark;
   --bg: #f2f2f7;
   --cell: #fff;
@@ -496,7 +496,7 @@ html[data-layout="apple"] .none {
   padding: 11px 16px;
 }
 
-/* Two trash days a week: a row with a blue 2, in the answer's own group. */
+/* Twice a week: a row with a blue 2, in the answer's own group. */
 
 html[data-layout="apple"] .twice {
   position: relative;

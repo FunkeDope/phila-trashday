@@ -44,7 +44,7 @@ These match the City's notices for Thanksgiving and Christmas 2026 and the week 
 
 ## Layouts
 
-The page has three layouts, switched from the menu in the header and remembered in the browser. Each answers with one sentence, like "Trash and recycling go out Tuesday night (tomorrow)", then the hours and the trash day. It always names the day, and the day the City collects is only ever called the trash day. Anything different goes underneath. An address with two trash days a week says so, with both days. The rest is under More. `site/view.js` draws them, and each has a stylesheet in `site/looks/`.
+The page has three layouts, switched from the menu in the header and remembered in the browser. Each shows the day, like "Put out Tuesday night (tomorrow)", then the bins, the hours and the trash day, in as few words as it can. It always names the day, and the day the City collects is only ever called the trash day. Anything different goes underneath. The rest is under More. `site/view.js` draws them, and each has a stylesheet in `site/looks/`.
 
 Each follows a published design system, with that system's own sizes, colors and components.
 

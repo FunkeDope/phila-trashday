@@ -15,7 +15,7 @@ const format = (options) => {
 const longDate = format({ weekday: 'long', month: 'long', day: 'numeric' });
 const shortDate = format({ weekday: 'short', month: 'short', day: 'numeric' });
 
-const NO_SECOND_IN_HOLIDAY_WEEK = 'There’s no second trash day in a week with a City holiday.';
+const NO_SECOND_IN_HOLIDAY_WEEK = 'No second trash day in holiday weeks.';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -120,7 +120,7 @@ export function buildModel({ data, closures, now, today }) {
       holidayRule: NO_SECOND_IN_HOLIDAY_WEEK,
     },
     holidays: data.holidays.filter((h) => h.date >= today).map((h) => ({ ...describe(h.date, today), name: h.name || 'Holiday' })),
-    holidayNote: 'Holiday changes are worked out from the City’s rules. The City may announce something different closer to the date.',
+    holidayNote: 'The City may announce changes.',
     sources: [record, ...Object.values(SOURCES)],
   };
 }

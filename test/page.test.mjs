@@ -136,11 +136,11 @@ test('a closure notice names its source', () => {
   const file = { closures: [{ id: 'oem-1', title: 'Trash suspended', url: 'https://example.com/a' }] };
   assert.equal(closureNotice({}, file), null);
   assert.deepEqual(closureNotice({ status: 'suspended', closure_id: 'oem-1' }, file), {
-    text: 'Collection suspended. New date not announced.', title: 'Trash suspended', url: 'https://example.com/a',
+    text: 'Suspended. No new date yet.', title: 'Trash suspended', url: 'https://example.com/a',
   });
   // The schedule's status still shows if closures.json didn't load.
   assert.deepEqual(closureNotice({ status: 'possible', closure_id: 'oem-1' }, null), {
-    text: 'Collection may be delayed or suspended.', title: '', url: '',
+    text: 'May be delayed or suspended.', title: '', url: '',
   });
 });
 

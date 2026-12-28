@@ -15,7 +15,7 @@ const weekday = (d) => d.long.split(',')[0];
 // keep holds words on one line, like 7 AM.
 const keep = (text) => text.replaceAll(' ', '\u00a0');
 const isOff = (p) => p.state === 'canceled' || p.state === 'suspended';
-const kindsText = (kinds) => (kinds.length === 2 ? 'Trash and recycling' : upperFirst(kinds[0] ?? ''));
+const kindsText = (kinds) => (kinds.length === 2 ? 'Trash + recycling' : upperFirst(kinds[0] ?? ''));
 
 function bin(kind) {
   return svg(
@@ -44,11 +44,11 @@ function notes(model) {
   const { next, missed, closures, warning } = model;
   const list = missed.map((p) => (p.alert
     ? h('li', { class: 'note-change' }, `${p.short}: ${p.alert.text}`, cite(alertSource(p.alert) || closures.source))
-    : h('li', { class: 'note-change' }, `No trash day ${p.short}${p.holiday ? ` (${p.holiday} week)` : ''}.`, cite(p.reason.source))));
+    : h('li', { class: 'note-change' }, `No trash day ${p.short}${p.holiday ? ` (${p.holiday})` : ''}`, cite(p.reason.source))));
   if (next?.alert) {
     list.push(h('li', { class: 'note-change' }, next.alert.text, cite(alertSource(next.alert) || closures.source)));
   } else if (next?.usual) {
-    list.push(h('li', { class: 'note-change' }, `Trash day moved from ${weekday(next.usual)} to ${weekday(next)}${next.holiday ? ` for ${next.holiday}` : ''}.`, cite(next.reason.source)));
+    list.push(h('li', { class: 'note-change' }, `Moved from ${weekday(next.usual)}${next.holiday ? ` (${next.holiday})` : ''}`, cite(next.reason.source)));
   }
   if (!closures.isKnown) {
     list.push(h('li', {}, closures.text, cite(closures.source)));
@@ -64,9 +64,9 @@ function twiceWeekly({ twice, normal }) {
   return twice.isEligible && h(
     'p',
     { class: 'twice' },
-    h('strong', {}, 'Two trash days a week: '),
-    `${normal.first.name} for trash and recycling, ${normal.second.name} for trash only. ${twice.holidayRule}`,
-    cite(normal.record, twice.rules[0].source),
+    h('strong', {}, 'Twice a week: '),
+    `${normal.first.name}, ${normal.second.name} (trash only)`,
+    cite(normal.record),
   );
 }
 
@@ -75,29 +75,32 @@ function basis({ normal, goesOut }) {
   return h(
     'p',
     { class: 'basis' },
-    'Trash days: ', sourceLink(normal.record), ', ', sourceLink(normal.lookup), '.',
-    goesOut && [' Put-out times: ', sourceLink(goesOut.source), '.'],
+    'Sources: ', sourceLink(normal.record), ', ', sourceLink(normal.lookup),
+    goesOut && [', ', sourceLink(goesOut.source)],
   );
 }
 
-// title says what goes out and when. It always names the day, with how far
-// off that is after it: "Tuesday night (tomorrow)", never "tomorrow night".
+// title is when bins go out. It always names the day, with how far off that
+// is after it: "Tuesday night (tomorrow)", never "tomorrow night".
 export function title({ next, goesOut }) {
-  const kinds = kindsText(next.kinds);
   if (next.away === 0) {
-    return `${kinds} day is ${weekday(next)} (today)`;
+    return `Put out by ${keep(goesOut.until)} ${weekday(next)} (today)`;
   }
-  const date = goesOut.away < 7 ? '' : `, ${keep(goesOut.long.split(', ')[1])}`;
-  return `${kinds} ${next.kinds.length === 2 ? 'go' : 'goes'} out ${weekday(goesOut)} night${date} (${goesOut.isTonight ? 'tonight' : keep(goesOut.relative)})`;
+  const date = goesOut.away < 7 ? '' : `, ${keep(goesOut.short.split(', ')[1])}`;
+  return `Put out ${weekday(goesOut)} night${date} (${goesOut.isTonight ? 'tonight' : keep(goesOut.relative)})`;
 }
 
-// lede is the hours for that, and the trash day it's for. The day the City
-// collects is only ever called the trash day.
-export function lede({ next, goesOut }) {
-  return next.away === 0
-    ? `Have it out by ${keep(goesOut.until)}.`
-    : `Put it out between ${keep(goesOut.from)} ${weekday(goesOut)} and ${keep(goesOut.until)} ${weekday(next)}. Trash day is ${weekday(next)}, ${keep(next.long.split(', ')[1])}.`;
+// details are the short lines under it: the bins and hours, then the day the
+// City collects, which is only ever called the trash day.
+export function details({ next, goesOut }) {
+  const kinds = kindsText(next.kinds);
+  return next.away === 0 ? [kinds] : [
+    `${kinds}, ${keep(`${goesOut.from} – ${goesOut.until}`)}`,
+    `Trash day: ${keep(next.short)}`,
+  ];
 }
+
+const detailLines = (model) => details(model).map((text) => h('p', { class: 'lede' }, text));
 
 // The three layouts. Each returns the main answer.
 
@@ -106,10 +109,9 @@ function blue(model) {
     'div',
     { class: 'l-blue' },
     h('h2', {}, title(model)),
-    h('p', { class: 'lede' }, lede(model)),
+    detailLines(model),
     twiceWeekly(model),
-    // The City's own words, when nothing is different.
-    !notes(model) && h('p', { class: 'on-schedule' }, 'Trash and recycling collections are on schedule.', cite(model.closures.source)),
+    !notes(model) && h('p', { class: 'on-schedule' }, 'On schedule', cite(model.closures.source)),
     h('p', { class: 'cta' }, h('a', { class: 'button cal-link', href: model.calendar.webcal }, 'Add to calendar')),
   );
 }
@@ -120,7 +122,7 @@ function material(model) {
     { class: 'm3' },
     h('div', { class: 'm3-hero' },
       h('h2', {}, title(model)),
-      h('p', {}, lede(model)),
+      detailLines(model),
       h('a', { class: 'm3-filled cal-link', href: model.calendar.webcal }, 'Add to calendar')),
     twiceWeekly(model),
   );
@@ -134,7 +136,7 @@ function apple(model, notices) {
     { class: 'ios' },
     h('div', { class: 'ios-summary' },
       h('h2', {}, title(model)),
-      h('p', {}, lede(model))),
+      detailLines(model)),
     twiceWeekly(model),
     notices,
     h('div', { class: 'ios-group ios-actions' }, h('a', { class: 'cal-link', href: model.calendar.webcal }, 'Add to Calendar')),
@@ -178,7 +180,7 @@ function more(model, actions) {
   const others = saved.filter((a) => !a.isCurrent).map((a) => (
     h('button', { type: 'button', class: 'link', onclick: () => actions.show(a.id) }, a.label ? `${a.label}: ${a.address}` : a.address)));
 
-  const usually = normal.second ? `${normal.first.name}, and ${normal.second.name} for trash only` : normal.first.name;
+  const usually = normal.second ? `${normal.first.name}, ${normal.second.name} (trash only)` : normal.first.name;
 
   return h(
     'details',
@@ -189,7 +191,7 @@ function more(model, actions) {
         h('h2', {}, 'Next trash days'),
         h('ul', { class: 'upcoming' }, upcoming.map((p) => h('li', { class: isOff(p) ? 'off' : '' },
           h('span', {}, p.short), isOff(p) ? h('span', {}, 'No trash day') : h('span', {}, bins(p.kinds), kindsText(p.kinds)))))),
-      h('p', {}, `Usual trash day: ${usually}.`),
+      h('p', {}, `Usual: ${usually}`),
 
       h('h2', {}, 'Calendar'),
       h('div', { class: 'row' }, alarm, add),
@@ -222,10 +224,10 @@ function sources({ normal, twice, goesOut, closures, holidayNote, sources: list 
     { class: 'sources' },
     h('summary', {}, 'Sources'),
     h('ul', {},
-      line('Trash days: the City’s record for this address.', sourceLink(normal.record, 'Record')),
-      line(`Holidays: no trash day on City holidays, and the rest of the week runs a day late. ${holidayNote}`, sourceLink(find('City holidays and closures'), 'City page')),
-      twice.isEligible && line('Two trash days a week: the City chose dense neighborhoods.', ...[...new Set(twice.areas.map((a) => a.source))].map((s) => sourceLink(s))),
-      goesOut && line(`Put-out times: after ${goesOut.from} the night before, by ${goesOut.until}.`, sourceLink(goesOut.source, 'City rules')),
+      line('Trash days:', sourceLink(normal.record, 'City record')),
+      line(`Holidays: no collection, and the rest of the week runs a day late. ${holidayNote}`, sourceLink(find('City holidays and closures'), 'City page')),
+      twice.isEligible && line(`Twice a week: ${twice.holidayRule}`, ...[...new Set(twice.areas.map((a) => a.source))].map((s) => sourceLink(s))),
+      goesOut && line(`Put out: ${goesOut.from} – ${goesOut.until}`, sourceLink(goesOut.source, 'City rules')),
       line(closures.text, sourceLink(closures.source, 'City alerts')),
       line('Check any address:', sourceLink(normal.lookup, 'City lookup'))),
   );
@@ -239,7 +241,7 @@ export function render(root, model, actions, layout) {
   const notices = notes(model);
   const placesNotices = draw === apple && model.next;
   root.replaceChildren(...[
-    h('section', { class: 'answer', 'aria-label': 'Next trash day' }, model.next ? draw(model, notices) : h('p', { class: 'none' }, 'No trash day scheduled.')),
+    h('section', { class: 'answer', 'aria-label': 'Next trash day' }, model.next ? draw(model, notices) : h('p', { class: 'none' }, 'No trash day scheduled')),
     !placesNotices && notices,
     model.next && basis(model),
     more(model, actions),

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { buildModel } from '../site/model.js';
-import { lede, title } from '../site/view.js';
+import { details, title } from '../site/view.js';
 
 // The page's answer on a day, for one Wednesday trash day.
 const answer = (today, { kinds = ['trash', 'recycling'], centerCity = false } = {}) => {
@@ -15,26 +15,25 @@ const answer = (today, { kinds = ['trash', 'recycling'], centerCity = false } = 
     closures: null, now: Date.parse(`${today}T17:00:00Z`), today,
   });
   // Some spaces are ones that don't break.
-  return [title(model), lede(model)].map((text) => text.replaceAll('\u00a0', ' '));
+  return [title(model), ...details(model)].map((text) => text.replaceAll('\u00a0', ' '));
 };
-const HOURS = 'Put it out between 5 PM Tuesday and 7 AM Wednesday. Trash day is Wednesday, December 30.';
+const REST = ['Trash + recycling, 5 PM – 7 AM', 'Trash day: Wed, Dec 30'];
 
 test('the answer always names the day', () => {
-  for (const [today, want, hours = HOURS] of [
-    ['2026-12-30', 'Trash and recycling day is Wednesday (today)', 'Have it out by 7 AM.'],
-    ['2026-12-29', 'Trash and recycling go out Tuesday night (tonight)'],
-    ['2026-12-28', 'Trash and recycling go out Tuesday night (tomorrow)'],
-    ['2026-12-23', 'Trash and recycling go out Tuesday night (in 6 days)'],
+  for (const [today, want, rest = REST] of [
+    ['2026-12-30', 'Put out by 7 AM Wednesday (today)', ['Trash + recycling']],
+    ['2026-12-29', 'Put out Tuesday night (tonight)'],
+    ['2026-12-28', 'Put out Tuesday night (tomorrow)'],
+    ['2026-12-23', 'Put out Tuesday night (in 6 days)'],
     // A week off or more, the weekday alone could be the wrong one.
-    ['2026-12-22', 'Trash and recycling go out Tuesday night, December 29 (in 7 days)'],
+    ['2026-12-22', 'Put out Tuesday night, Dec 29 (in 7 days)'],
   ]) {
-    assert.deepEqual(answer(today), [want, hours], today);
+    assert.deepEqual(answer(today), [want, ...rest], today);
   }
 });
 
 test('trash alone, and Center City’s hours', () => {
   assert.deepEqual(answer('2026-12-28', { kinds: ['trash'], centerCity: true }), [
-    'Trash goes out Tuesday night (tomorrow)',
-    'Put it out between 6 PM Tuesday and 6 AM Wednesday. Trash day is Wednesday, December 30.',
+    'Put out Tuesday night (tomorrow)', 'Trash, 6 PM – 6 AM', 'Trash day: Wed, Dec 30',
   ]);
 });

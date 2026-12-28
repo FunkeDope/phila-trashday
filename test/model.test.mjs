@@ -55,7 +55,7 @@ test('a suspended pickup is missed, not next', () => {
   const m = build({ collections, skipped: [] }, closures([{ id: 'oem-1', title: 'Trash suspended', url: 'https://example.com/a' }]));
   assert.equal(m.next.date, '2027-01-08');
   assert.deepEqual(m.missed.map((p) => p.state), ['suspended']);
-  assert.deepEqual(m.missed[0].alert, { text: 'Collection suspended. New date not announced.', title: 'Trash suspended', url: 'https://example.com/a' });
+  assert.deepEqual(m.missed[0].alert, { text: 'Suspended. No new date yet.', title: 'Trash suspended', url: 'https://example.com/a' });
 });
 
 test('a regular pickup cites the address record', () => {

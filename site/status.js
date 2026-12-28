@@ -23,10 +23,10 @@ export function checkedNote(file, now) {
 }
 
 const MESSAGES = {
-  suspended: 'Collection suspended. New date not announced.',
-  possible: 'Collection may be delayed or suspended.',
-  unknown: 'Collection may still be suspended.',
-  rescheduled: 'The City moved this trash day.',
+  suspended: 'Suspended. No new date yet.',
+  possible: 'May be delayed or suspended.',
+  unknown: 'May still be suspended.',
+  rescheduled: 'Moved by the City.',
 };
 
 // closureNotice returns what to say about a pickup's closure, or null if it
