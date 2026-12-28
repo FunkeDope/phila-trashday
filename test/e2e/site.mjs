@@ -42,7 +42,9 @@ export const test = base.extend({
     page.on('pageerror', (err) => errors.push(err.message));
     page.on('console', (message) => {
       // Refused by the page's Content-Security-Policy, or a broken file.
-      if (message.type() === 'error' && !/api\.phila|carto|relay|\/schedules\/|\/data\//.test(message.location().url)) {
+      // Firefox reports a lost connection as this, without the address.
+      const isOffline = message.text().includes('CORS request did not succeed');
+      if (message.type() === 'error' && !isOffline && !/api\.phila|carto|relay|\/schedules\/|\/data\//.test(message.location().url)) {
         errors.push(message.text());
       }
     });
