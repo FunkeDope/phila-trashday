@@ -50,11 +50,11 @@ Each follows a published design system, with that system's own sizes, colors and
 
 | Layout | Design system | What it is |
 | --- | --- | --- |
-| Philly | The City of Philadelphia's Digital Standards and phila.gov theme | A dark blue header, a blue-ruled title, grey striped rows, service-update rows, light-blue uppercase buttons |
+| Philly | The City of Philadelphia's Digital Standards and phila.gov theme | A dark blue header, a blue-ruled title, a bordered search field with a blue button, a grey status box, grey-barred headings, a blue footer over a black bar |
 | Material You | Google's Material Design 3 | A rounded search bar, a tonal card with a filled button, a list with icons |
 | Apple | Apple's Human Interface Guidelines for iOS | A large title, inset grouped lists, the system blue; light and dark |
 
-Philly looks like phila.gov on purpose, so it leaves out the City's logo and seal, and its footer says the site isn't a City website. Keep both of those if you change it.
+Philly looks like phila.gov's trash day page on purpose, so it leaves out the City's logo, seal and "official website" bar, and About in the footer says the site is independent. Keep those if you change it.
 
 The fonts in `site/fonts/` are Montserrat and Open Sans (OFL) for Philly, and Roboto (Apache 2.0) for Material You.
 

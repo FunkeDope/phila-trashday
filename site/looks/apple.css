@@ -424,16 +424,25 @@ html[data-layout="apple"] .site-footer {
   color: var(--secondary);
 }
 
-html[data-layout="apple"] .site-footer p {
+html[data-layout="apple"] .about {
   margin: 0 16px;
+}
+
+html[data-layout="apple"] .about > summary {
+  color: var(--tint);
 }
 
 /* A segmented control */
 
+html[data-layout="apple"] .site-footer {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 12px;
+}
+
 html[data-layout="apple"] .layouts {
   flex-wrap: nowrap;
   gap: 0;
-  margin-top: 12px;
   padding: 2px;
   overflow-x: auto;
   background: var(--fill);

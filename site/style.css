@@ -40,6 +40,12 @@ p {
   white-space: nowrap;
 }
 
+/* A heading over the search, for a layout that wants one. */
+
+.page-title {
+  display: none;
+}
+
 /* Search */
 
 .search {
@@ -202,4 +208,21 @@ p {
 
 .layouts button {
   cursor: pointer;
+}
+
+/* About: one small word in the footer that opens. */
+
+.about > summary {
+  display: inline-block;
+  list-style: none;
+  cursor: pointer;
+}
+
+.about > summary::-webkit-details-marker {
+  display: none;
+}
+
+.about p {
+  max-width: 44em;
+  margin: 0.5em 0 0;
 }

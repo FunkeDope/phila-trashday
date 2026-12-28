@@ -106,10 +106,11 @@ function blue(model) {
     'div',
     { class: 'l-blue' },
     h('h2', {}, title(model)),
+    // The City's own words, when nothing is different.
+    !notes(model) && h('p', { class: 'on-schedule' }, 'Trash and recycling collections are on schedule.'),
     h('p', { class: 'lede' }, next.away === 0 ? `Have it out by ${goesOut.until}.` : `Put it out after ${goesOut.from}. ${pickupLine(next)}`),
-    h('div', { class: 'care' },
-      h('div', { class: 'care-head' }, h('h3', {}, 'Next pickup'), h('span', { class: 'care-arrow', 'aria-hidden': 'true' })),
-      h('div', { class: 'care-body' }, factList(model))),
+    h('h3', {}, 'Next pickup'),
+    factList(model),
     h('p', { class: 'cta' }, h('a', { class: 'button cal-link', href: model.calendar.webcal }, 'Add to calendar')),
   );
 }

@@ -49,7 +49,8 @@ npm test
 - `site/model.js` works out everything the page shows, and `site/view.js` lays it out. Facts and rules never go in `view.js`.
 - The page answers one question, when trash day is. Each layout in `LAYOUTS` shows only the day, the bins, when to put them out and anything different; everything else goes under More.
 - A layout follows one published design system: its fonts, sizes, colors and components come from that system's own stylesheet or guidelines, named at the top of the layout's file. Don't invent a look or mix systems.
-- The Philly layout looks like phila.gov, so it never shows the City's logo or seal or calls the site official, and its footer always says the site isn't a City website.
+- The Philly layout looks like phila.gov, so it never shows the City's logo or seal or calls the site official, and About in the footer always says the site isn't run by the City.
+- About in the footer says what the site does with data. Keep it true: if the page starts sending anything anywhere new, change the text.
 - Explanations and sources stay one tap away from the answer, not repeated down a list.
 - Use relative URLs in `site/`.
 - Keep `internal/schedule` and `internal/ical` where they are, so upstream's fixes merge.

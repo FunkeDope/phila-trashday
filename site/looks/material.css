@@ -445,11 +445,21 @@ html[data-layout="material"] .site-footer {
   color: var(--on-surface-variant);
 }
 
+html[data-layout="material"] .site-footer {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 16px;
+}
+
+html[data-layout="material"] .about > summary {
+  font-weight: 500;
+  color: var(--primary);
+}
+
 /* Filter chips */
 
 html[data-layout="material"] .layouts {
   gap: 8px;
-  margin-top: 16px;
 }
 
 html[data-layout="material"] .layouts span {
