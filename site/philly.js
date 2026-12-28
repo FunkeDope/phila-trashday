@@ -1,11 +1,12 @@
-// The Philly designs: ten ways to lay out the same answer, in the City's
-// colors, type and icons. looks/philly.css has how each looks.
+// The Philly designs: the default, and five other ways to lay out the same
+// answer, in the City's colors, type and icons. looks/philly.css has how each
+// looks.
 
 import { h, sourceLink, svg } from './dom.js';
 import { icon } from './icons.js';
-import { addDays, addMonths, daysFrom, monthFrom, weekOf } from './model.js';
+import { daysFrom, weekOf } from './model.js';
 import {
-  alertSource, calendarParts, isOff, keep, kindsText, savedParts, say, sources, weekday,
+  alertSource, calendarParts, detail, isOff, keep, kindsText, savedParts, say, sources, weekday,
 } from './parts.js';
 
 const dayName = (d) => d.short.split(',')[0];
@@ -103,113 +104,35 @@ const dayMarks = (d) => [
   d.goesOut && !isOn(d.pickup) && d.away >= 0 && h('span', { class: 'mark' }, 'Put out'),
 ];
 
-function weekTitle(days, i) {
-  return i < 2 ? ['This week', 'Next week'][i] : `${monthDay(days[0])} – ${monthDay(days[6])}`;
-}
-
-// weeks is one row of seven days for each week.
-function weeks(model, count) {
-  const [sunday] = weekOf(model.today);
-  return Array.from({ length: count }, (_, i) => daysFrom(model, addDays(sunday, i * 7), 7)).map((days, i) => (
-    h('section', { class: 'week' },
-      h('h3', {}, weekTitle(days, i)),
-      h('ol', { class: 'week-days' }, days.map((d) => (
-        h('li', { class: dayClass(d), 'aria-label': `${d.long}: ${about(d).join('. ')}` },
-          h('span', { class: 'day-name' }, dayName(d)),
-          h('span', { class: 'day-number' }, d.day),
-          dayMarks(d))))))));
-}
-
-const KEY = [['is-night', 'Put out at night'], ['is-pickup', 'Trash day'], ['is-off', 'No trash day']];
-const key = () => h('ul', { class: 'key' }, KEY.map(([name, text]) => h('li', {}, h('span', { class: `swatch ${name}` }), text)));
-
-// months is two months that can be paged, with the day picked explained under
-// its own month. Two, so the end of a month still shows what's next.
-function months(model) {
-  const first = model.today.slice(0, 7);
-  const last = (model.pickups.at(-1)?.date ?? model.today).slice(0, 7);
-  let shown = first;
-  let picked = model.next.date;
-  const root = h('div', { class: 'months' });
-  const step = (n, label, glyph, isOut) => h('button', {
-    type: 'button',
-    class: `month-step step-${glyph}`,
-    'aria-label': label,
-    disabled: isOut,
-    onclick: () => {
-      shown = addMonths(shown, n);
-      draw(`.step-${glyph}`);
-    },
-  }, icon(glyph));
-  const day = (d) => (d.isOutside ? h('span', {}) : h('button', {
-    type: 'button',
-    class: dayClass(d),
-    'aria-label': `${d.long}: ${about(d).join('. ')}`,
-    'aria-pressed': String(d.date === picked),
-    'data-date': d.date,
-    onclick: () => {
-      picked = d.date;
-      draw(`[data-date="${d.date}"]`);
-    },
-  }, h('span', { class: 'day-number' }, d.day), isOn(d.pickup) && kindIcons(d.pickup.kinds), d.holiday && icon('holiday')));
-  const month = (id, steps) => {
-    const { name, weeks: rows } = monthFrom(model, id);
-    const chosen = rows.flat().find((d) => d.date === picked && !d.isOutside);
-    return h('section', { class: 'month' },
-      h('div', { class: 'month-head' }, steps[0], h('h3', { 'aria-live': 'polite' }, name), steps[1]),
-      h('div', { class: 'month-days' }, rows[0].map((d) => h('span', { class: 'month-name', 'aria-hidden': 'true' }, dayName(d))), rows.flat().map(day)),
-      chosen && h('p', { class: 'month-picked' }, h('strong', {}, chosen.long), h('span', {}, about(chosen).join('. '))));
-  };
-  const draw = (focus) => {
-    const following = addMonths(shown, 1);
-    root.replaceChildren(
-      month(shown, [step(-1, 'Previous month', 'left', shown <= first), step(1, 'Next month', 'right', following >= last)]),
-      month(following, [h('span', {}), h('span', {})]));
-    if (focus) {
-      root.querySelector(focus)?.focus();
-    }
-  };
-  draw();
-  return root;
-}
-
 // after is the pickups that follow the next one, the canceled ones too.
 const after = (model, count) => model.pickups.filter((p) => p.date > model.next.date).slice(0, count);
 
 // The designs.
 
-// Week: three weeks as rows of days, with the nights to act filled in.
-const week = (model) => [
-  h('div', { class: 'wrap' }, headline(model), alerts(model)),
-  h('div', { class: 'wrap weeks' }, weeks(model, 3), key()),
-];
+// Default: the answer, the next trash days and a calendar.
+const KEY = [['is-pickup', 'Trash day'], ['is-off', 'No trash day'], ['is-today', 'Today']];
 
-// Month: a calendar to tap around in.
-const monthly = (model) => [
-  h('div', { class: 'band' }, h('div', { class: 'wrap' }, headline(model))),
-  h('div', { class: 'wrap' }, alerts(model), months(model), key()),
-];
-
-// Signal: the whole screen says it, and its color says how soon.
-function urgency({ next, goesOut }) {
-  if (next.away === 0) {
-    return 'now';
-  }
-  if (goesOut.isTonight) {
-    return 'tonight';
-  }
-  return goesOut.away === 1 ? 'soon' : 'later';
+function calendar(model) {
+  const [sunday] = weekOf(model.today);
+  const days = daysFrom(model, sunday, 35);
+  return section('calendar', 'Calendar',
+    h('div', { class: 'calendar-names', 'aria-hidden': 'true' }, days.slice(0, 7).map((d) => h('span', {}, dayName(d)))),
+    h('ol', { class: 'calendar-days' }, days.map((d, i) => (
+      h('li', { class: dayClass(d), 'aria-label': `${d.long}: ${about(d).join('. ')}` },
+        // The month is named where one starts.
+        h('span', { class: 'calendar-month' }, (i === 0 || d.day === 1) && monthDay(d).slice(0, 3)),
+        h('span', { class: 'day-number' }, d.day))))),
+    h('ul', { class: 'key' }, KEY.map(([name, text]) => h('li', {}, h('span', { class: `swatch ${name}` }), text))));
 }
 
-const signal = (model) => [
-  h('div', { class: `signal is-${urgency(model)}` },
-    h('div', { class: 'wrap' }, kindIcons(model.next.kinds), headline(model),
-      h('p', { class: 'signal-pickup' }, model.next.away === 0 ? 'Pickup can come any time today' : `Trash day: ${model.next.long}`))),
-  h('div', { class: 'wrap' }, alerts(model),
-    section('then', 'After that', h('ol', { class: 'then-list' }, after(model, 3).map((p) => (
-      h('li', { class: isOff(p) ? 'is-off' : '' },
-        h('strong', {}, p.short), h('span', {}, isOff(p) ? change(p) : kindsText(p.kinds)))))))),
-];
+const standard = (model) => h('div', { class: 'wrap' },
+  headline(model),
+  h('p', { class: 'standard-detail' }, detail(model)),
+  alerts(model),
+  section('coming', 'Next trash days', h('ol', { class: 'standard-list' }, after(model, 5).map((p) => (
+    h('li', {}, h('strong', {}, p.short),
+      h('span', {}, isOff(p) ? change(p) : [kindsText(p.kinds), change(p) && h('span', { class: 'standard-change' }, change(p))])))))),
+  calendar(model));
 
 // Curb: a block of rowhouses, with what goes out at the curb.
 const HOUSES = [['#a3432b', '#f4efe4'], ['#c96f4a', '#0f4d90'], ['#8a3324', '#f3c613'], ['#e3d3b4', '#a3432b'], ['#b5533a', '#f4efe4'], ['#7d3a2c', '#96c9ff'], ['#c2603f', '#f4efe4'], ['#e8dcc4', '#0f4d90']];
@@ -323,26 +246,6 @@ function tiles(model) {
       model.normal.second && [h('p', { class: 'tile-day' }, model.normal.second.name), h('p', {}, 'Trash only')]));
 }
 
-// Split: trash on one side and recycling on the other.
-function split(model) {
-  const side = (kind) => {
-    const list = model.pickups.filter((p) => p.kinds.includes(kind) && !isOff(p)).slice(0, 5);
-    const [first, ...rest] = list;
-    return h('section', { class: `side side-${kind}` }, icon(kind),
-      h('h3', {}, kind === 'trash' ? 'Trash' : 'Recycling'),
-      first && [
-        h('p', { class: 'side-label' }, first.away === 0 ? 'Hurry!' : 'Put out'),
-        h('p', { class: 'side-day' }, first.away === 0 ? 'Today' : weekday(first.goesOut)),
-        h('p', { class: 'side-when' }, first.away === 0 ? weekday(first) : `${monthDay(first.goesOut)}, at night`),
-        h('p', { class: 'side-label' }, 'Then'),
-        h('ol', {}, rest.map((p) => h('li', {}, h('strong', {}, dayName(p.goesOut)), ` ${monthDay(p.goesOut)}`)))]);
-  };
-  return [
-    h('div', { class: 'wrap' }, headline(model), alerts(model)),
-    h('div', { class: 'sides' }, side('trash'), side('recycling')),
-  ];
-}
-
 // Tear-off: a page from a wall calendar for each night to act.
 function tearoff(model) {
   const page = (p, isFirst) => {
@@ -371,65 +274,20 @@ function schedule(model) {
         h('td', {}, isOff(p) ? change(p) : [kindIcons(p.kinds), h('span', { class: 'schedule-what' }, kindsText(p.kinds)), change(p) && h('span', { class: 'schedule-change' }, change(p))]))))));
 }
 
-// Tabs: one thing at a time.
-function tabs(model, actions) {
-  const { next } = model;
-  const views = [
-    ['Next', h('div', { class: 'tab-next' }, headline(model), alerts(model),
-      h('ol', { class: 'tab-list' }, [next, ...after(model, 3)].map((p) => (
-        h('li', { class: isOff(p) ? 'is-off' : '' }, h('span', { class: 'date-box' }, h('span', {}, dayName(p)), h('strong', {}, Number(p.date.slice(8)))),
-          h('span', {}, h('strong', {}, isOff(p) ? 'No trash day' : kindsText(p.kinds)), h('span', {}, isOff(p) ? p.alert?.text ?? p.holiday : p.away === 0 ? 'Hurry!' : `Put out ${weekday(p.goesOut)} night`)))))))],
-    ['Week', h('div', { class: 'weeks' }, weeks(model, 4), key())],
-    ['Month', h('div', {}, months(model), key())],
-    ['Remind me', h('div', { class: 'tools' }, remind(model, actions), saved(model, actions), sources(model))],
-  ];
-  const panels = views.map(([name, view], i) => h('div', { class: 'panel wrap', role: 'tabpanel', id: `panel-${i}`, 'aria-label': name, hidden: i > 0 }, view));
-  const show = (i, focus) => {
-    buttons.forEach((b, j) => {
-      b.setAttribute('aria-selected', String(j === i));
-      b.tabIndex = j === i ? 0 : -1;
-    });
-    panels.forEach((panel, j) => {
-      panel.hidden = j !== i;
-    });
-    if (focus) {
-      buttons[i].focus();
-    }
-  };
-  const buttons = views.map(([name], i) => h('button', {
-    type: 'button',
-    role: 'tab',
-    'aria-controls': `panel-${i}`,
-    onclick: () => show(i),
-    onkeydown: (e) => {
-      const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-      if (step) {
-        show((i + step + views.length) % views.length, true);
-      }
-    },
-  }, name));
-  show(0);
-  return [h('div', { class: 'tabs', role: 'tablist' }, buttons), panels];
-}
-
-// PHILLY lists the designs, in the order they're flipped through.
+// PHILLY lists the designs, the default first.
 export const PHILLY = [
-  ['week', 'Week', week],
-  ['month', 'Month', monthly],
-  ['signal', 'Signal', signal],
+  ['standard', 'Default', standard],
   ['curb', 'Curb', curb],
   ['timeline', 'Timeline', timeline],
   ['tiles', 'Tiles', tiles],
-  ['split', 'Split', split],
   ['tearoff', 'Tear-off', tearoff],
   ['schedule', 'Schedule', schedule],
-  ['tabs', 'Tabs', tabs],
 ].map(([id, name, draw]) => ({
-  id: `philly-${id}`,
+  id,
   name,
   draw: (model, actions) => h('div', { class: `philly ${id}` },
     model.next
-      ? draw(model, actions)
+      ? draw(model)
       : h('div', { class: 'wrap' }, h('h2', { class: 'say' }, 'No trash day scheduled'), alerts(model)),
-    (id !== 'tabs' || !model.next) && tools(model, actions)),
+    tools(model, actions)),
 }));

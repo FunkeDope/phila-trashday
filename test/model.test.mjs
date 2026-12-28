@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { SOURCES } from '../site/explain.js';
-import { addMonths, buildModel, daysFrom, monthFrom, weekOf } from '../site/model.js';
+import { buildModel, daysFrom, weekOf } from '../site/model.js';
 
 const primary = (scheduled_date, rest = {}) => ({
   date: scheduled_date, scheduled_date, moved: false, slot: 'primary', kinds: ['trash', 'recycling'], ...rest,
@@ -91,18 +91,6 @@ test('each day says what happens on it', () => {
     [7, 11, '', '2027-01-08', ''],
     [8, 12, 'regular', '', ''],
   ]);
-});
-
-test('a month has only the weeks that aren’t over', () => {
-  const december = monthFrom(build(), '2026-12');
-  assert.equal(december.name, 'December 2026');
-  assert.deepEqual(december.weeks.map((week) => week.map((d) => d.day)), [[27, 28, 29, 30, 31, 1, 2]]);
-  assert.deepEqual(december.weeks[0].map((d) => d.isOutside), [false, false, false, false, false, true, true]);
-  const january = monthFrom(build(), '2027-01');
-  assert.deepEqual([january.weeks.length, january.weeks[0][0].date, january.weeks.at(-1)[0].date], [6, '2026-12-27', '2027-01-31']);
-  // February 2026 starts on a Sunday and fills four weeks exactly.
-  assert.equal(monthFrom(build({}, closures(), '2026-02-01'), '2026-02').weeks.length, 4);
-  assert.deepEqual([addMonths('2026-12', 1), addMonths('2027-01', -1), addMonths('2026-01', 14)], ['2027-01', '2026-12', '2027-03']);
 });
 
 test('weeks start on Sunday', () => {

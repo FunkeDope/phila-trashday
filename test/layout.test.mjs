@@ -40,6 +40,6 @@ test('the system’s color is used only where the browser shares it', () => {
 test('the saved layout is set, and an unknown one isn’t', () => {
   const layout = (id) => run({ agent: CHROME, stored: { 'phila-trashday.design': id } }).layout;
   assert.equal(layout('material'), 'material');
-  assert.equal(layout('philly-month'), 'philly-month');
-  assert.equal(layout('blue'), undefined);
+  assert.equal(layout('curb'), 'curb');
+  assert.equal(layout('philly-week'), undefined);
 });

@@ -5,8 +5,8 @@
    head. The bell is from the City's logo; the seal and "official website"
    wording are left out. Fonts (OFL) are in fonts/.
 
-   In every design yellow means put it out, blue means trash day and red
-   means there isn't one. */
+   The default is plain. In the others yellow means put it out, blue means
+   trash day and red means there isn't one. */
 
 @font-face {
   font-family: Montserrat;
@@ -45,7 +45,7 @@
 
 /* What every design shares: the page, the header, the search and the foot. */
 
-html[data-layout^="philly-"] {
+html:not([data-layout="material"], [data-layout="apple"]) {
   color-scheme: light;
   --navy: #0f4d90;
   --blue: #2176d2;
@@ -292,8 +292,7 @@ html[data-layout^="philly-"] {
   }
 
   .site-footer {
-    /* The bar for going through the designs covers the last of it. */
-    padding: 1rem max(var(--pad), calc((100% - 60rem) / 2 + var(--pad))) 4.5rem;
+    padding: 1rem max(var(--pad), calc((100% - 60rem) / 2 + var(--pad)));
     color: #fff;
     background: #111;
   }
@@ -311,49 +310,10 @@ html[data-layout^="philly-"] {
     text-decoration: underline;
   }
 
-  .flip {
-    position: fixed;
-    z-index: 20;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    display: grid;
-    grid-template: 100% / 4.5rem minmax(0, 1fr) 4.5rem;
-    align-items: center;
-    height: 3.25rem;
-    text-align: center;
-    color: #fff;
-    background: #111;
-    border-top: 1px solid #555;
-  }
-
-  .flip button {
-    display: grid;
-    place-items: center;
-    height: 100%;
-    color: #111;
-    cursor: pointer;
-    background: var(--yellow);
-    border: 0;
-  }
-
-  .flip .icon {
-    height: 1.3rem;
-    fill: currentColor;
-  }
-
-  .flip button:focus-visible {
-    outline-color: #111;
-    outline-offset: -6px;
-  }
-}
-
-.flip {
-  display: none;
 }
 
 @media (min-width: 48rem) {
-  html[data-layout^="philly-"] {
+  html:not([data-layout="material"], [data-layout="apple"]) {
     --pad: 1.5rem;
 
     .site-head {
@@ -372,11 +332,6 @@ html[data-layout^="philly-"] {
 
     .search {
       grid-area: 1 / 3;
-    }
-
-    .flip {
-      grid-template-columns: 4.5rem 14rem 4.5rem;
-      justify-content: center;
     }
   }
 }
@@ -617,203 +572,199 @@ html[data-layout^="philly-"] {
   }
 }
 
-/* 1. Week */
+/* Default: a plain page. A quiet header, one size of heading, thin lines,
+   and color only for trash days. */
 
-.philly.week {
-  .week + .week {
-    margin-top: 1.5rem;
-  }
-
-  .week h3 {
-    margin-bottom: 0.6rem;
-  }
-}
-
-/* 2. Month */
-
-.philly.month {
-  .band {
-    margin-bottom: 1.25rem;
+html[data-layout="standard"] {
+  .menu > summary {
     color: #fff;
+    background: none;
+  }
+
+  .menu > summary:hover {
     background: var(--blue);
   }
 
-  .say {
-    padding: 1.1rem 0;
+  .menu > summary:focus-visible {
+    outline-color: #fff;
+  }
+
+  .menu svg {
+    width: 1.6rem;
+    height: 1.6rem;
+    stroke-width: 2;
+  }
+
+  .site-name {
+    padding-left: 0.25rem;
+    font-size: 1.15rem;
+  }
+
+  .site-footer {
+    color: var(--ink);
+    background: none;
+  }
+
+  .site-footer > * {
+    max-width: 40rem;
+    margin-inline: auto;
+  }
+
+  .site-footer a {
+    color: var(--navy);
+  }
+
+  .site-footer {
+    padding-inline: var(--pad);
   }
 }
 
-.philly .months {
-  display: grid;
-  gap: 1.5rem;
-
-  .month-head {
-    display: grid;
-    min-height: 3rem;
-    grid-template-columns: 3rem 1fr 3rem;
-    align-items: center;
-    text-align: center;
+.philly.standard {
+  .wrap {
+    max-width: 40rem;
+    padding: 0 var(--pad);
   }
 
-  .month-head h3 {
-    font-size: 1.4rem;
+  .say {
+    padding: 1.5rem 0 0.35rem;
+    font-size: 1.6rem;
   }
 
-  .month-step {
-    display: grid;
-    place-items: center;
-    height: 3rem;
-    padding: 0;
-    color: #fff;
-    cursor: pointer;
-    background: var(--navy);
-    border: 0;
-    border-radius: 8px;
+  .say :is(.say-what, .say-when) {
+    display: inline;
+    font: inherit;
+    letter-spacing: normal;
   }
 
-  .month-step:disabled {
-    color: #757575;
-    cursor: default;
-    background: var(--pale);
+  .standard-detail {
+    margin-bottom: 1rem;
   }
 
-  .month-days {
-    display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 3px;
-    margin-top: 0.75rem;
-  }
-
-  .month-name {
-    font-size: 0.85rem;
-    font-weight: 700;
-    text-align: center;
-  }
-
-  .day {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    height: 3.6rem;
-    padding: 0.35rem 0;
-    cursor: pointer;
-    border: 0;
-    border-radius: 8px;
-  }
-
-  .day:not(.is-night, .is-pickup, .is-off, .is-past) {
-    background: #fff;
-    box-shadow: inset 0 0 0 1px var(--line);
-  }
-
-  .day-number {
+  .part > h3,
+  .sources > summary {
     font-size: 1.1rem;
   }
 
-  .day .kinds {
-    font-size: 0.85rem;
+  .part > h3 {
+    margin-bottom: 0.5rem;
   }
 
-  .day .icon-holiday {
-    position: absolute;
-    top: 0.3rem;
-    right: 0.3rem;
-    height: 0.65rem;
-  }
-
-  .day[aria-pressed="true"] {
-    outline: 3px solid var(--orange);
-    outline-offset: 0;
-  }
-
-  .month-picked {
-    margin-top: 0.75rem;
-    padding: 0.8rem 1rem;
-    background: var(--sky);
-    border-radius: 12px;
-  }
-
-  .month-picked > * {
-    display: block;
-  }
-}
-
-/* 3. Signal */
-
-.philly.signal {
-  .signal {
+  .standard-list li {
     display: grid;
-    align-items: center;
-    min-height: min(34rem, calc(100svh - 14rem));
-    padding: 1.5rem 0;
+    grid-template-columns: 7rem 1fr;
+    padding: 0.6rem 0;
+    border-top: 1px solid var(--line);
   }
 
-  .signal > .wrap {
-    width: 100%;
+  .standard-list li:last-child {
+    border-bottom: 1px solid var(--line);
   }
 
-  .signal.is-tonight {
-    color: #111;
-    background: var(--yellow);
+  .standard-change {
+    display: block;
+    color: var(--soft);
   }
 
-  .signal.is-now {
-    color: #111;
-    background: var(--orange);
+  .calendar-names,
+  .calendar-days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    text-align: center;
   }
 
-  .signal.is-soon,
-  .signal.is-later {
+  .calendar-names {
+    font-size: 0.85rem;
+    color: var(--soft);
+  }
+
+  .calendar-days .day {
+    display: grid;
+    justify-items: center;
+    padding: 0.1rem 0;
+    background: none;
+    box-shadow: none;
+    outline: 0;
+  }
+
+  .calendar-month {
+    height: 1rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1rem;
+    color: var(--ink);
+  }
+
+  .day-number {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    font: inherit;
+    color: var(--ink);
+    border: 2px solid transparent;
+    border-radius: 50%;
+  }
+
+  .is-past .day-number {
+    color: #595959;
+  }
+
+  .is-pickup .day-number {
+    font-weight: 700;
     color: #fff;
     background: var(--navy);
   }
 
-  .signal .kinds {
-    font-size: clamp(4rem, 18vw, 7rem);
+  .is-off .day-number {
+    color: var(--red);
+    text-decoration: line-through;
   }
 
-  .say {
-    padding: 1.25rem 0 1rem;
-    font-size: clamp(1.4rem, 5.6vw, 2.5rem);
+  .is-today .day-number {
+    border-color: #111;
   }
 
-  .signal-pickup {
-    font-size: 1.15rem;
-    font-weight: 700;
+  .is-today.is-pickup .day-number {
+    border-color: #fff;
+    box-shadow: 0 0 0 2px #111;
   }
 
-  .signal + .wrap {
-    padding-top: 1.25rem;
+  .key {
+    font-size: 0.85rem;
   }
 
-  .then {
-    margin-top: 0;
+  .swatch {
+    width: 0.95rem;
+    height: 0.95rem;
+    border-radius: 50%;
   }
 
-  .then-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
-    gap: 0.5rem;
+  .swatch.is-off {
+    height: 2px;
+    background: var(--red);
+    border-radius: 0;
   }
 
-  .then-list li {
-    display: grid;
-    padding: 0.8rem 1rem;
-    background: var(--sky);
-    border-radius: 12px;
+  .swatch.is-today {
+    border: 2px solid #111;
   }
 
-  .then-list .is-off {
-    background: var(--pink);
+  .tools {
+    display: block;
+    margin-top: 1.75rem;
   }
 
-  .then-list strong {
-    font: 700 1.15rem/1.4 var(--heading);
+  .tools .part,
+  .sources {
+    border-top: 1px solid var(--line);
+  }
+
+  .tools :is(input, select) {
+    border-width: 1px;
   }
 }
 
-/* 4. Curb */
+/* Curb */
 
 .philly.curb {
   .scene {
@@ -898,7 +849,7 @@ html[data-layout^="philly-"] {
   }
 }
 
-/* 5. Timeline */
+/* Timeline */
 
 .philly.timeline {
   .step {
@@ -992,7 +943,7 @@ html[data-layout^="philly-"] {
   }
 }
 
-/* 6. Tiles */
+/* Tiles */
 
 .philly .tiles {
   display: grid;
@@ -1060,60 +1011,7 @@ html[data-layout^="philly-"] {
   }
 }
 
-/* 7. Split */
-
-.philly.split {
-  .sides {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    color: #fff;
-  }
-
-  .side {
-    min-width: 0;
-    padding: 1.5rem var(--pad) 1.75rem;
-  }
-
-  .side-trash {
-    padding-left: max(var(--pad), calc(50vw - 30rem + var(--pad)));
-    background: #333;
-  }
-
-  .side-recycling {
-    background: var(--navy);
-  }
-
-  .side > .icon {
-    display: block;
-    height: 3.5rem;
-  }
-
-  .side h3 {
-    margin-top: 0.75rem;
-    font-size: 1.35rem;
-  }
-
-  .side-label {
-    margin-top: 1rem;
-    font-weight: 700;
-    color: var(--yellow);
-  }
-
-  .side-day {
-    font: 700 clamp(1.35rem, 6.2vw, 2.75rem)/1.15 var(--heading);
-  }
-
-  .side li {
-    padding: 0.4rem 0;
-    border-top: 1px solid rgb(255 255 255 / 35%);
-  }
-
-  .side ol {
-    margin-top: 0.35rem;
-  }
-}
-
-/* 8. Tear-off */
+/* Tear-off */
 
 .philly.tearoff {
   .page-off {
@@ -1196,7 +1094,7 @@ html[data-layout^="philly-"] {
   }
 }
 
-/* 9. Schedule */
+/* Schedule */
 
 .philly.schedule {
   table {
@@ -1249,97 +1147,6 @@ html[data-layout^="philly-"] {
   }
 }
 
-/* 10. Tabs */
-
-.philly.tabs {
-  [role="tablist"] {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr 1.5fr;
-    background: var(--sky);
-  }
-
-  [role="tab"] {
-    height: 3.25rem;
-    padding: 0;
-    font: 600 1rem/1 var(--heading);
-    color: var(--navy);
-    cursor: pointer;
-    background: none;
-    border: 0;
-    border-bottom: 5px solid transparent;
-  }
-
-  [role="tab"][aria-selected="true"] {
-    color: #111;
-    background: #fff;
-    border-bottom-color: var(--orange);
-  }
-
-  [role="tab"]:focus-visible {
-    outline-offset: -4px;
-  }
-
-  .panel {
-    padding-top: 0.5rem;
-    padding-bottom: 1.5rem;
-  }
-
-  .panel :is(.weeks, .month) {
-    margin-top: 1rem;
-  }
-
-  .week + .week {
-    margin-top: 1.5rem;
-  }
-
-  .week h3 {
-    margin-bottom: 0.6rem;
-  }
-
-  .tab-list li {
-    display: grid;
-    grid-template-columns: 4rem 1fr;
-    gap: 1rem;
-    align-items: center;
-    padding: 0.7rem 0;
-    border-top: 1px solid var(--line);
-  }
-
-  .tab-list li > span:last-child {
-    display: grid;
-  }
-
-  .tab-list li > span:last-child strong {
-    font: 700 1.15rem/1.35 var(--heading);
-  }
-
-  .date-box {
-    display: grid;
-    padding: 0.35rem;
-    line-height: 1.25;
-    text-align: center;
-    color: #fff;
-    background: var(--navy);
-    border-radius: 8px;
-  }
-
-  .date-box strong {
-    font: 700 1.5rem/1.15 var(--heading);
-  }
-
-  .is-off .date-box {
-    background: var(--red);
-  }
-
-  .tools {
-    margin-top: 0;
-  }
-
-  .panel > .tools .part:first-child {
-    border-top: 0;
-  }
-}
-
 /* Wide screens */
 
 @media (min-width: 48rem) {
@@ -1375,11 +1182,6 @@ html[data-layout^="philly-"] {
     .tools .sources {
       grid-column: 1 / -1;
     }
-  }
-
-  .philly .months {
-    grid-template-columns: 1fr 1fr;
-    gap: 2.5rem;
   }
 
   .philly.timeline .timeline {

@@ -16,7 +16,7 @@
   }
   try {
     const layout = localStorage.getItem('phila-trashday.design');
-    if (/^(philly-\w+|material|apple)$/.test(layout)) {
+    if (['curb', 'timeline', 'tiles', 'tearoff', 'schedule', 'material', 'apple'].includes(layout)) {
       root.dataset.layout = layout;
     }
     const saved = localStorage.getItem('phila-trashday.saved') || '';

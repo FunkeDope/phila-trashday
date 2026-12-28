@@ -44,22 +44,18 @@ These match the City's notices for Thanksgiving and Christmas 2026 and the week 
 
 ## Designs
 
-The page has twelve designs, switched from the menu in the header and remembered in the browser: ten Philly ones, Material You and Apple. Each says what to do, like "Put trash and recycling out tonight (Monday)", in as few words as it can. It always names the day, and the day the City collects is only ever called the trash day. On trash day it says to hurry all day, since the truck can come at any hour. Anything different is noted by the answer.
+The page has eight designs, switched from the menu in the header and remembered in the browser: a plain default, five others in the same Philly style, Material You and Apple. Each says what to do, like "Put trash and recycling out tonight (Monday)", in as few words as it can. It always names the day, and the day the City collects is only ever called the trash day. On trash day it says to hurry all day, since the truck can come at any hour. Anything different is noted by the answer.
 
-The Philly designs are ten tries at the same page, until one is picked. The bar at the bottom goes through them. `site/philly.js` draws them, and `site/looks/philly.css` styles them. In all of them yellow means put it out, blue means trash day and red means there isn't one.
+`site/philly.js` draws the Philly ones, and `site/looks/philly.css` styles them.
 
 | Design | What it shows |
 | --- | --- |
-| Week | This week and the next two as rows of days |
-| Month | Two months at a time, to page through; tap a day for what happens on it |
-| Signal | A full screen of color: blue for later, yellow for tonight, orange for trash day |
+| Default | The answer, the next trash days and a five-week calendar, kept plain |
 | Curb | A block of rowhouses, with the bins that go out at the curb |
 | Timeline | Each night to put it out, trash day and holiday, in order |
 | Tiles | The next trash day, recycling day and holiday, the next 7 days and the usual days |
-| Split | Trash on one side and recycling on the other, each with its next nights |
 | Tear-off | A wall calendar page for the next night, and one for each after it |
 | Schedule | A table of put-out nights and trash days |
-| Tabs | Next, Week, Month and Remind me |
 
 They use the City of Philadelphia's published colors, type and icons, and the bell from the City's logo. They leave out the City's seal, navigation and "official website" wording, and About says the site isn't run by the City.
 

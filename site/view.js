@@ -9,7 +9,7 @@ import {
 import { PHILLY } from './philly.js';
 
 export const LAYOUTS = [
-  ...PHILLY.map(({ id, name }) => ({ id, name, isPhilly: true })),
+  ...PHILLY.map(({ id, name }) => ({ id, name })),
   { id: 'material', name: 'Material You' },
   { id: 'apple', name: 'Apple' },
 ];
