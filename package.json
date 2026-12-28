@@ -6,6 +6,16 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test"
+    "lint": "eslint .",
+    "test": "node --test \"test/unit/**/*.test.mjs\" \"collector/**/*.test.mjs\"",
+    "test:coverage": "node --test --experimental-test-coverage \"test/unit/**/*.test.mjs\" \"collector/**/*.test.mjs\"",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.63.0",
+    "eslint": "10.17.0",
+    "globals": "17.15.1"
   }
 }

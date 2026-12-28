@@ -6,6 +6,10 @@ name: Pages
 on:
   push:
     branches: [main]
+  # Schedules and calendars go a year past the build, so without this they'd
+  # run out if the code didn't change.
+  schedule:
+    - cron: "23 8 * * 1"
   workflow_dispatch: {}
 
 permissions:

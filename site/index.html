@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-layout="standard">
+<html lang="en" data-design="standard">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,12 +8,47 @@
   <meta name="description" content="When is trash day? Pickup days for any Philadelphia address, with holiday changes.">
   <title>Philly trash day</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <script src="layout.js"></script>
+  <script src="first-frame.js"></script>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="looks/philly.css">
   <link rel="stylesheet" href="looks/material.css">
   <link rel="stylesheet" href="looks/apple.css">
   <script type="module" src="app.js"></script>
+  <!-- Everything app.js imports, so the browser asks for it all at once. -->
+  <link rel="modulepreload" href="address/address.js">
+  <link rel="modulepreload" href="address/ais.js">
+  <link rel="modulepreload" href="address/suggest.js">
+  <link rel="modulepreload" href="alerts/classify.js">
+  <link rel="modulepreload" href="alerts/closures.js">
+  <link rel="modulepreload" href="alerts/dates.js">
+  <link rel="modulepreload" href="alerts/oem.js">
+  <link rel="modulepreload" href="designs/apple.js">
+  <link rel="modulepreload" href="designs/controls.js">
+  <link rel="modulepreload" href="designs/curb.js">
+  <link rel="modulepreload" href="designs/days.js">
+  <link rel="modulepreload" href="designs/icons.js">
+  <link rel="modulepreload" href="designs/index.js">
+  <link rel="modulepreload" href="designs/material.js">
+  <link rel="modulepreload" href="designs/philly.js">
+  <link rel="modulepreload" href="designs/schedule.js">
+  <link rel="modulepreload" href="designs/standard.js">
+  <link rel="modulepreload" href="designs/system.js">
+  <link rel="modulepreload" href="designs/tearoff.js">
+  <link rel="modulepreload" href="designs/tiles.js">
+  <link rel="modulepreload" href="designs/timeline.js">
+  <link rel="modulepreload" href="designs/words.js">
+  <link rel="modulepreload" href="lib/dates.js">
+  <link rel="modulepreload" href="lib/dom.js">
+  <link rel="modulepreload" href="lib/links.js">
+  <link rel="modulepreload" href="page/clipboard.js">
+  <link rel="modulepreload" href="page/menu.js">
+  <link rel="modulepreload" href="page/screen.js">
+  <link rel="modulepreload" href="page/search.js">
+  <link rel="modulepreload" href="page/store.js">
+  <link rel="modulepreload" href="schedule/explain.js">
+  <link rel="modulepreload" href="schedule/live.js">
+  <link rel="modulepreload" href="schedule/model.js">
+  <link rel="modulepreload" href="schedule/status.js">
 </head>
 <body>
   <header class="site-header">
@@ -23,7 +58,7 @@
         <summary aria-label="Design" title="Design">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>
         </summary>
-        <nav class="layouts" id="layouts" aria-label="Design"></nav>
+        <nav class="designs" id="designs" aria-label="Design"></nav>
       </details>
       <form class="search" id="search-form" role="search" autocomplete="off" novalidate>
         <label class="visually-hidden" for="address">Your address</label>
@@ -57,8 +92,8 @@
       <div class="saved-list" id="intro-saved" hidden></div>
     </div>
     <p class="loading" id="loading" role="status"><span class="spinner" aria-hidden="true"></span><span id="loading-text">Loading…</span></p>
+    <p class="visually-hidden" id="announcement" role="status"></p>
     <div id="result" hidden></div>
-
   </main>
   <footer class="site-footer">
     <p class="feedback"><a id="city-lookup" target="_blank" rel="noopener noreferrer">Wrong? Check the City’s lookup.</a></p>

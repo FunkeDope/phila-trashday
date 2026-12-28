@@ -26,7 +26,7 @@
   src: url("../fonts/roboto-500.woff2") format("woff2");
 }
 
-html[data-layout="material"] {
+html[data-design="material"] {
   /* The room the page keeps while an address loads (style.css). */
   --result-room: 19rem;
   color-scheme: light;
@@ -79,7 +79,7 @@ html[data-layout="material"] {
 }
 
 @media (prefers-color-scheme: dark) {
-  html[data-layout="material"] {
+  html[data-design="material"] {
     color-scheme: dark;
     --primary: #a8c8ff;
     --on-primary: #003061;
@@ -112,10 +112,10 @@ html[data-layout="material"] {
   }
 }
 
-/* The system's own accent color, for browsers that share it (layout.js marks
+/* The system's own accent color, for browsers that share it (first-frame.js marks
    them). Each role takes its hue, at the lightness Material's tone for that
    role has, so the contrast holds for any color. A grey accent stays grey. */
-html[data-layout="material"][data-accent] {
+html[data-design="material"][data-accent] {
   --primary: oklch(from AccentColor 0.483 min(c, 0.12) h);
   --on-primary: #fff;
   --primary-container: oklch(from AccentColor 0.914 min(c, 0.06) h);
@@ -141,7 +141,7 @@ html[data-layout="material"][data-accent] {
 }
 
 @media (prefers-color-scheme: dark) {
-  html[data-layout="material"][data-accent] {
+  html[data-design="material"][data-accent] {
     --primary: oklch(from AccentColor 0.828 min(c, 0.09) h);
     --on-primary: oklch(from AccentColor 0.31 min(c, 0.09) h);
     --primary-container: oklch(from AccentColor 0.397 min(c, 0.12) h);
@@ -168,7 +168,7 @@ html[data-layout="material"][data-accent] {
 }
 
 /* Body large is the default. */
-html[data-layout="material"] body {
+html[data-design="material"] body {
   min-height: 100vh;
   font: 400 16px/24px Roboto, system-ui, sans-serif;
   letter-spacing: 0.5px;
@@ -178,26 +178,26 @@ html[data-layout="material"] body {
   overflow-wrap: break-word;
 }
 
-html[data-layout="material"] a,
-html[data-layout="material"] .link {
+html[data-design="material"] a,
+html[data-design="material"] .link {
   color: var(--primary);
 }
 
-html[data-layout="material"] a {
+html[data-design="material"] a {
   text-underline-offset: 2px;
 }
 
 /* Keyboard focus: the 3dp focus ring. */
-html[data-layout="material"] a:focus-visible,
-html[data-layout="material"] button:focus-visible,
-html[data-layout="material"] summary:focus-visible {
+html[data-design="material"] a:focus-visible,
+html[data-design="material"] button:focus-visible,
+html[data-design="material"] summary:focus-visible {
   outline: 3px solid var(--secondary);
   outline-offset: 2px;
 }
 
-html[data-layout="material"] .site-head,
-html[data-layout="material"] .page,
-html[data-layout="material"] .site-footer {
+html[data-design="material"] .site-head,
+html[data-design="material"] .page,
+html[data-design="material"] .site-footer {
   max-width: 712px;
   margin: 0 auto;
   padding: 0 16px;
@@ -206,45 +206,45 @@ html[data-layout="material"] .site-footer {
 /* The top app bar: navigation icon, then the title. The search bar is under
    it on a phone and beside it on a wider screen. */
 
-html[data-layout="material"] .site-head {
+html[data-design="material"] .site-head {
   display: flex;
   flex-wrap: wrap;
   gap: 0 4px;
   align-items: flex-start;
 }
 
-html[data-layout="material"] .menu {
+html[data-design="material"] .menu {
   order: -1;
   margin: 8px 0 8px -12px;
 }
 
-html[data-layout="material"] .menu > summary {
+html[data-design="material"] .menu > summary {
   width: 48px;
   height: 48px;
   color: var(--on-surface);
   border-radius: 50%;
 }
 
-html[data-layout="material"] .menu > summary:hover {
+html[data-design="material"] .menu > summary:hover {
   background: var(--hover);
 }
 
-html[data-layout="material"] .menu[open] > summary,
-html[data-layout="material"] .menu > summary:active {
+html[data-design="material"] .menu[open] > summary,
+html[data-design="material"] .menu > summary:active {
   background: var(--pressed);
 }
 
-html[data-layout="material"] .menu > summary svg {
+html[data-design="material"] .menu > summary svg {
   width: 24px;
   height: 24px;
   stroke-width: 2;
 }
 
 /* The menu: a surface container at elevation 2, with 48dp items. The current
-   layout has a leading check, and the others keep its space so the labels
+   design has a leading check, and the others keep its space so the labels
    line up. */
 
-html[data-layout="material"] .layouts {
+html[data-design="material"] .designs {
   top: calc(100% + 4px);
   left: 12px;
   width: max-content;
@@ -256,7 +256,7 @@ html[data-layout="material"] .layouts {
   box-shadow: var(--elevation-2);
 }
 
-html[data-layout="material"] .layouts span {
+html[data-design="material"] .designs span {
   padding: 8px 12px;
   font-size: 12px;
   font-weight: 500;
@@ -265,7 +265,7 @@ html[data-layout="material"] .layouts span {
   color: var(--on-surface-variant);
 }
 
-html[data-layout="material"] .layouts button {
+html[data-design="material"] .designs button {
   position: relative;
   min-height: 48px;
   padding: 0 24px 0 48px;
@@ -278,20 +278,20 @@ html[data-layout="material"] .layouts button {
   border: 0;
 }
 
-html[data-layout="material"] .layouts button:hover {
+html[data-design="material"] .designs button:hover {
   background: var(--hover);
 }
 
-html[data-layout="material"] .layouts button:focus-visible {
+html[data-design="material"] .designs button:focus-visible {
   outline-offset: -3px;
 }
 
-html[data-layout="material"] .layouts button[aria-pressed="true"] {
+html[data-design="material"] .designs button[aria-pressed="true"] {
   color: var(--on-secondary-container);
   background: var(--secondary-container);
 }
 
-html[data-layout="material"] .layouts button[aria-pressed="true"]::before {
+html[data-design="material"] .designs button[aria-pressed="true"]::before {
   position: absolute;
   top: 12px;
   left: 12px;
@@ -304,7 +304,7 @@ html[data-layout="material"] .layouts button[aria-pressed="true"]::before {
 }
 
 /* Title large */
-html[data-layout="material"] .site-name {
+html[data-design="material"] .site-name {
   flex: 1;
   display: flex;
   align-items: center;
@@ -317,7 +317,7 @@ html[data-layout="material"] .site-name {
   letter-spacing: 0;
 }
 
-html[data-layout="material"] .site-name a {
+html[data-design="material"] .site-name a {
   color: var(--on-surface);
   text-decoration: none;
   border-radius: 4px;
@@ -325,21 +325,21 @@ html[data-layout="material"] .site-name a {
 
 /* The search bar: 56dp, fully rounded, with the search icon leading. */
 
-html[data-layout="material"] .search {
+html[data-design="material"] .search {
   flex: 1 1 100%;
 }
 
-html[data-layout="material"] .combo {
+html[data-design="material"] .combo {
   flex-direction: row-reverse;
   background: var(--container-high);
   border-radius: 28px;
 }
 
-html[data-layout="material"] .combo:focus-within {
+html[data-design="material"] .combo:focus-within {
   outline: 2px solid var(--primary);
 }
 
-html[data-layout="material"] .combo input {
+html[data-design="material"] .combo input {
   height: 56px;
   padding: 0 24px 0 4px;
   text-overflow: ellipsis;
@@ -348,18 +348,18 @@ html[data-layout="material"] .combo input {
   outline: 0;
 }
 
-html[data-layout="material"] .combo input::placeholder {
+html[data-design="material"] .combo input::placeholder {
   color: var(--on-surface-variant);
   opacity: 1;
 }
 
 /* The row is reversed, so this is its far end. */
-html[data-layout="material"] #clear {
+html[data-design="material"] #clear {
   order: -1;
   color: var(--on-surface-variant);
 }
 
-html[data-layout="material"] #show {
+html[data-design="material"] #show {
   display: grid;
   place-items: center;
   width: 48px;
@@ -372,20 +372,20 @@ html[data-layout="material"] #show {
   border-radius: 50%;
 }
 
-html[data-layout="material"] #show:hover {
+html[data-design="material"] #show:hover {
   background: var(--hover);
 }
 
-html[data-layout="material"] #show:focus-visible {
+html[data-design="material"] #show:focus-visible {
   outline-offset: -3px;
 }
 
-html[data-layout="material"] #show:disabled {
+html[data-design="material"] #show:disabled {
   color: var(--on-surface-variant);
   cursor: default;
 }
 
-html[data-layout="material"] #show svg {
+html[data-design="material"] #show svg {
   display: block;
   width: 24px;
   height: 24px;
@@ -395,12 +395,12 @@ html[data-layout="material"] #show svg {
   stroke-width: 2;
 }
 
-html[data-layout="material"] #show span {
+html[data-design="material"] #show span {
   display: none;
 }
 
 /* Supporting text, body small. */
-html[data-layout="material"] .note {
+html[data-design="material"] .note {
   margin: 4px 16px 0;
   font-size: 12px;
   line-height: 16px;
@@ -410,7 +410,7 @@ html[data-layout="material"] .note {
 
 /* Suggestions: a menu under the search bar, with one-line 56dp items. */
 
-html[data-layout="material"] .suggestions {
+html[data-design="material"] .suggestions {
   max-height: min(344px, 60vh);
   margin-top: 4px;
   padding: 8px 0;
@@ -421,7 +421,7 @@ html[data-layout="material"] .suggestions {
   box-shadow: var(--elevation-2);
 }
 
-html[data-layout="material"] .suggestions li {
+html[data-design="material"] .suggestions li {
   display: flex;
   gap: 16px;
   align-items: center;
@@ -429,9 +429,9 @@ html[data-layout="material"] .suggestions li {
   padding: 8px 24px 8px 16px;
 }
 
-html[data-layout="material"] .suggestions li::before,
-html[data-layout="material"] #choices-list button::before,
-html[data-layout="material"] .saved-list button::before {
+html[data-design="material"] .suggestions li::before,
+html[data-design="material"] #choices-list button::before,
+html[data-design="material"] .saved-list button::before {
   flex-shrink: 0;
   width: 24px;
   height: 24px;
@@ -441,11 +441,11 @@ html[data-layout="material"] .saved-list button::before {
   content: "";
 }
 
-html[data-layout="material"] .suggestions li:hover {
+html[data-design="material"] .suggestions li:hover {
   background: var(--hover);
 }
 
-html[data-layout="material"] .suggestions li[aria-selected="true"] {
+html[data-design="material"] .suggestions li[aria-selected="true"] {
   color: inherit;
   background: var(--pressed);
 }
@@ -453,54 +453,54 @@ html[data-layout="material"] .suggestions li[aria-selected="true"] {
 /* The page: cards in one column, 8dp apart. The list of times is part of the
    answer in the markup, and is shown after the notices. */
 
-html[data-layout="material"] .page {
+html[data-design="material"] .page {
   padding-top: 16px;
 }
 
-html[data-layout="material"] #result {
+html[data-design="material"] #result {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-html[data-layout="material"] .answer,
-html[data-layout="material"] .m3 {
+html[data-design="material"] .answer,
+html[data-design="material"] .m3 {
   display: contents;
 }
 
-html[data-layout="material"] .m3-hero,
-html[data-layout="material"] .none {
+html[data-design="material"] .m3-hero,
+html[data-design="material"] .none {
   order: 1;
 }
 
-html[data-layout="material"] .twice {
+html[data-design="material"] .twice {
   order: 2;
 }
 
-html[data-layout="material"] .notes {
+html[data-design="material"] .notes {
   order: 3;
 }
 
-html[data-layout="material"] .basis {
+html[data-design="material"] .basis {
   order: 4;
 }
 
-html[data-layout="material"] .more {
+html[data-design="material"] .more {
   order: 5;
 }
 
 /* The answer: a tonal card, extra-large shape, with display type. */
 
-html[data-layout="material"] .m3-hero,
-html[data-layout="material"] .intro,
-html[data-layout="material"] .none {
+html[data-design="material"] .m3-hero,
+html[data-design="material"] .intro,
+html[data-design="material"] .none {
   padding: 24px;
   color: var(--on-primary-container);
   background: var(--primary-container);
   border-radius: 28px;
 }
 
-html[data-layout="material"] .m3-hero h2 {
+html[data-design="material"] .m3-hero h2 {
   margin: 0;
   font-size: 36px;
   font-weight: 400;
@@ -508,14 +508,14 @@ html[data-layout="material"] .m3-hero h2 {
   letter-spacing: 0;
 }
 
-html[data-layout="material"] .m3-hero p {
+html[data-design="material"] .m3-hero p {
   margin-top: 8px;
 }
 
 /* Filled and filled tonal buttons: 40dp, fully rounded, label large. */
 
-html[data-layout="material"] .m3-filled,
-html[data-layout="material"] .button {
+html[data-design="material"] .m3-filled,
+html[data-design="material"] .button {
   display: inline-flex;
   flex-shrink: 0;
   gap: 8px;
@@ -535,13 +535,13 @@ html[data-layout="material"] .button {
   border-radius: 20px;
 }
 
-html[data-layout="material"] .m3-filled,
-html[data-layout="material"] .button.cal-link {
+html[data-design="material"] .m3-filled,
+html[data-design="material"] .button.cal-link {
   padding-left: 16px;
 }
 
-html[data-layout="material"] .m3-filled::before,
-html[data-layout="material"] .button.cal-link::before {
+html[data-design="material"] .m3-filled::before,
+html[data-design="material"] .button.cal-link::before {
   width: 18px;
   height: 18px;
   background: currentColor;
@@ -550,25 +550,25 @@ html[data-layout="material"] .button.cal-link::before {
   content: "";
 }
 
-html[data-layout="material"] .m3-filled {
+html[data-design="material"] .m3-filled {
   margin-top: 24px;
 }
 
-html[data-layout="material"] .button {
+html[data-design="material"] .button {
   color: var(--on-secondary-container);
   background: var(--secondary-container);
 }
 
-html[data-layout="material"] .m3-filled:hover,
-html[data-layout="material"] .button:hover {
+html[data-design="material"] .m3-filled:hover,
+html[data-design="material"] .button:hover {
   box-shadow: var(--elevation-1);
 }
 
 /* Two pickups a week: a tonal card right under the answer, with a title. */
 
-html[data-layout="material"] .twice,
-html[data-layout="material"] .notes li,
-html[data-layout="material"] .problem {
+html[data-design="material"] .twice,
+html[data-design="material"] .notes li,
+html[data-design="material"] .problem {
   position: relative;
   padding: 16px 16px 16px 56px;
   font-size: 14px;
@@ -577,9 +577,9 @@ html[data-layout="material"] .problem {
   border-radius: 12px;
 }
 
-html[data-layout="material"] .twice::before,
-html[data-layout="material"] .notes li::before,
-html[data-layout="material"] .problem::before {
+html[data-design="material"] .twice::before,
+html[data-design="material"] .notes li::before,
+html[data-design="material"] .problem::before {
   position: absolute;
   top: 16px;
   left: 16px;
@@ -591,19 +591,19 @@ html[data-layout="material"] .problem::before {
   content: "";
 }
 
-html[data-layout="material"] .twice {
+html[data-design="material"] .twice {
   margin: 0;
   color: var(--on-secondary-container);
   background: var(--secondary-container);
 }
 
-html[data-layout="material"] .twice::before {
+html[data-design="material"] .twice::before {
   -webkit-mask-image: var(--icon-repeat);
   mask-image: var(--icon-repeat);
 }
 
 /* Title medium, on its own line. */
-html[data-layout="material"] .twice strong {
+html[data-design="material"] .twice strong {
   display: block;
   margin-bottom: 4px;
   font-size: 16px;
@@ -613,7 +613,7 @@ html[data-layout="material"] .twice strong {
 }
 
 /* Where a card's words come from: its own line, body small. */
-html[data-layout="material"] .cite {
+html[data-design="material"] .cite {
   display: block;
   margin-top: 8px;
   font-size: 12px;
@@ -621,17 +621,17 @@ html[data-layout="material"] .cite {
   letter-spacing: 0.4px;
 }
 
-html[data-layout="material"] .cite a {
+html[data-design="material"] .cite a {
   font-weight: 500;
 }
 
-html[data-layout="material"] .twice a {
+html[data-design="material"] .twice a {
   color: var(--link-on-secondary);
 }
 
 /* Notices: one card each. A change to a pickup is tonal, the rest are plain. */
 
-html[data-layout="material"] .notes {
+html[data-design="material"] .notes {
   display: grid;
   gap: 8px;
   margin: 0;
@@ -639,48 +639,48 @@ html[data-layout="material"] .notes {
   list-style: none;
 }
 
-html[data-layout="material"] .notes li {
+html[data-design="material"] .notes li {
   color: var(--on-surface);
   background: var(--container-high);
 }
 
-html[data-layout="material"] .notes li::before {
+html[data-design="material"] .notes li::before {
   background: var(--on-surface-variant);
 }
 
-html[data-layout="material"] .notes .note-change {
+html[data-design="material"] .notes .note-change {
   color: var(--on-tertiary-container);
   background: var(--tertiary-container);
 }
 
-html[data-layout="material"] .notes .note-change::before {
+html[data-design="material"] .notes .note-change::before {
   background: currentColor;
   -webkit-mask-image: var(--icon-warning);
   mask-image: var(--icon-warning);
 }
 
-html[data-layout="material"] .notes .note-change a {
+html[data-design="material"] .notes .note-change a {
   color: var(--link-on-tertiary);
 }
 
-html[data-layout="material"] .problem {
+html[data-design="material"] .problem {
   margin-bottom: 16px;
   color: var(--on-error-container);
   background: var(--error-container);
 }
 
-html[data-layout="material"] .problem::before {
+html[data-design="material"] .problem::before {
   -webkit-mask-image: var(--icon-error);
   mask-image: var(--icon-error);
 }
 
 /* Body medium */
-html[data-layout="material"] .more-body > p,
-html[data-layout="material"] .row > span,
-html[data-layout="material"] .status,
-html[data-layout="material"] .sources li,
-html[data-layout="material"] .about p,
-html[data-layout="material"] .loading {
+html[data-design="material"] .more-body > p,
+html[data-design="material"] .row > span,
+html[data-design="material"] .status,
+html[data-design="material"] .sources li,
+html[data-design="material"] .about p,
+html[data-design="material"] .loading {
   font-size: 14px;
   line-height: 20px;
   letter-spacing: 0.25px;
@@ -688,7 +688,7 @@ html[data-layout="material"] .loading {
 }
 
 /* Where the days and times come from: body small, under the answer. */
-html[data-layout="material"] .basis {
+html[data-design="material"] .basis {
   margin: 0;
   padding: 4px 16px 8px;
   font-size: 12px;
@@ -699,7 +699,7 @@ html[data-layout="material"] .basis {
 
 /* Loading: a circular progress indicator where the answer will be. */
 
-html[data-layout="material"] .loading {
+html[data-design="material"] .loading {
   flex-direction: column;
   gap: 16px;
   justify-content: center;
@@ -711,7 +711,7 @@ html[data-layout="material"] .loading {
   border-radius: 28px;
 }
 
-html[data-layout="material"] .spinner {
+html[data-design="material"] .spinner {
   width: 40px;
   height: 40px;
   border: 4px solid var(--secondary-container);
@@ -720,14 +720,14 @@ html[data-layout="material"] .spinner {
 
 /* The empty state: the same card as the answer, headline small. */
 
-html[data-layout="material"] .intro,
-html[data-layout="material"] .none {
+html[data-design="material"] .intro,
+html[data-design="material"] .none {
   font-size: 24px;
   line-height: 32px;
   letter-spacing: 0;
 }
 
-html[data-layout="material"] .intro .saved-list {
+html[data-design="material"] .intro .saved-list {
   margin: 16px -8px -8px;
   font-size: 16px;
   line-height: 24px;
@@ -736,7 +736,7 @@ html[data-layout="material"] .intro .saved-list {
 
 /* Several matches: a headline and a list in a card. */
 
-html[data-layout="material"] .choices h2 {
+html[data-design="material"] .choices h2 {
   margin: 8px 16px;
   font-size: 22px;
   font-weight: 400;
@@ -744,15 +744,15 @@ html[data-layout="material"] .choices h2 {
   letter-spacing: 0;
 }
 
-html[data-layout="material"] #choices-list {
+html[data-design="material"] #choices-list {
   padding: 8px 0;
   overflow: hidden;
   border: 1px solid var(--outline-variant);
   border-radius: 12px;
 }
 
-html[data-layout="material"] #choices-list button,
-html[data-layout="material"] .saved-list button {
+html[data-design="material"] #choices-list button,
+html[data-design="material"] .saved-list button {
   display: flex;
   gap: 16px;
   align-items: center;
@@ -762,38 +762,38 @@ html[data-layout="material"] .saved-list button {
   border: 0;
 }
 
-html[data-layout="material"] .saved-list button {
+html[data-design="material"] .saved-list button {
   padding: 8px 16px;
   border-radius: 16px;
 }
 
-html[data-layout="material"] .saved-list button::before {
+html[data-design="material"] .saved-list button::before {
   background: currentColor;
 }
 
-html[data-layout="material"] #choices-list button:hover,
-html[data-layout="material"] .saved-list button:hover {
+html[data-design="material"] #choices-list button:hover,
+html[data-design="material"] .saved-list button:hover {
   background: var(--hover);
 }
 
-html[data-layout="material"] #choices-list button:focus-visible,
-html[data-layout="material"] .saved-list button:focus-visible {
+html[data-design="material"] #choices-list button:focus-visible,
+html[data-design="material"] .saved-list button:focus-visible {
   outline-offset: -3px;
 }
 
-html[data-layout="material"] .choices .note {
+html[data-design="material"] .choices .note {
   margin: 8px 16px 0;
 }
 
 /* More: an outlined card that opens. */
 
-html[data-layout="material"] .more {
+html[data-design="material"] .more {
   border: 1px solid var(--outline-variant);
   border-radius: 12px;
 }
 
 /* Title medium, with a trailing arrow. */
-html[data-layout="material"] .more > summary {
+html[data-design="material"] .more > summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -805,21 +805,21 @@ html[data-layout="material"] .more > summary {
   border-radius: 11px;
 }
 
-html[data-layout="material"] .more > summary:hover {
+html[data-design="material"] .more > summary:hover {
   background: var(--hover);
 }
 
-html[data-layout="material"] .more[open] > summary {
+html[data-design="material"] .more[open] > summary {
   border-radius: 11px 11px 0 0;
 }
 
-html[data-layout="material"] .more > summary::-webkit-details-marker,
-html[data-layout="material"] .sources > summary::-webkit-details-marker {
+html[data-design="material"] .more > summary::-webkit-details-marker,
+html[data-design="material"] .sources > summary::-webkit-details-marker {
   display: none;
 }
 
-html[data-layout="material"] .more > summary::after,
-html[data-layout="material"] .sources > summary::after {
+html[data-design="material"] .more > summary::after,
+html[data-design="material"] .sources > summary::after {
   width: 24px;
   height: 24px;
   background: var(--on-surface-variant);
@@ -828,17 +828,17 @@ html[data-layout="material"] .sources > summary::after {
   content: "";
 }
 
-html[data-layout="material"] .more[open] > summary::after,
-html[data-layout="material"] .sources[open] > summary::after {
+html[data-design="material"] .more[open] > summary::after,
+html[data-design="material"] .sources[open] > summary::after {
   transform: rotate(180deg);
 }
 
-html[data-layout="material"] .more-body {
+html[data-design="material"] .more-body {
   padding: 0 16px 8px;
 }
 
 /* Section headers: title small, in primary. */
-html[data-layout="material"] .more-body h2 {
+html[data-design="material"] .more-body h2 {
   margin: 24px 0 8px;
   font-size: 14px;
   font-weight: 500;
@@ -847,15 +847,15 @@ html[data-layout="material"] .more-body h2 {
   color: var(--primary);
 }
 
-html[data-layout="material"] .coming h2 {
+html[data-design="material"] .coming h2 {
   margin-top: 8px;
 }
 
-html[data-layout="material"] .more-body > p {
+html[data-design="material"] .more-body > p {
   margin: 8px 0 0;
 }
 
-html[data-layout="material"] .upcoming li {
+html[data-design="material"] .upcoming li {
   gap: 16px;
   align-items: center;
   min-height: 48px;
@@ -863,11 +863,11 @@ html[data-layout="material"] .upcoming li {
   border-bottom: 1px solid var(--outline-variant);
 }
 
-html[data-layout="material"] .upcoming li:last-child {
+html[data-design="material"] .upcoming li:last-child {
   border-bottom: 0;
 }
 
-html[data-layout="material"] .upcoming li > span:first-child {
+html[data-design="material"] .upcoming li > span:first-child {
   flex-shrink: 0;
   width: 88px;
   font-size: 14px;
@@ -876,7 +876,7 @@ html[data-layout="material"] .upcoming li > span:first-child {
   letter-spacing: 0.1px;
 }
 
-html[data-layout="material"] .upcoming li > span:last-child {
+html[data-design="material"] .upcoming li > span:last-child {
   gap: 8px;
   min-width: 0;
   font-size: 14px;
@@ -884,27 +884,27 @@ html[data-layout="material"] .upcoming li > span:last-child {
   letter-spacing: 0.25px;
 }
 
-html[data-layout="material"] .upcoming .bin {
+html[data-design="material"] .upcoming .bin {
   width: 20px;
   height: 20px;
 }
 
-html[data-layout="material"] .upcoming .off {
+html[data-design="material"] .upcoming .off {
   color: var(--on-surface-variant);
 }
 
-html[data-layout="material"] .row {
+html[data-design="material"] .row {
   gap: 8px;
   margin-bottom: 8px;
 }
 
-html[data-layout="material"] .row > span {
+html[data-design="material"] .row > span {
   flex: 1 1 100%;
 }
 
 /* Outlined text fields: 56dp, extra-small shape, 2dp primary when focused. */
-html[data-layout="material"] .row input,
-html[data-layout="material"] .row select {
+html[data-design="material"] .row input,
+html[data-design="material"] .row select {
   height: 56px;
   padding: 0 16px;
   text-overflow: ellipsis;
@@ -913,7 +913,7 @@ html[data-layout="material"] .row select {
   border-radius: 4px;
 }
 
-html[data-layout="material"] .row select {
+html[data-design="material"] .row select {
   padding-right: 48px;
   appearance: none;
   background-image: var(--icon-drop);
@@ -923,25 +923,25 @@ html[data-layout="material"] .row select {
   cursor: pointer;
 }
 
-html[data-layout="material"] .row input::placeholder {
+html[data-design="material"] .row input::placeholder {
   color: var(--on-surface-variant);
   opacity: 1;
 }
 
-html[data-layout="material"] .row input:hover,
-html[data-layout="material"] .row select:hover {
+html[data-design="material"] .row input:hover,
+html[data-design="material"] .row select:hover {
   border-color: var(--on-surface);
 }
 
-html[data-layout="material"] .row input:focus,
-html[data-layout="material"] .row select:focus {
+html[data-design="material"] .row input:focus,
+html[data-design="material"] .row select:focus {
   border-color: var(--primary);
   outline: 0;
   box-shadow: inset 0 0 0 1px var(--primary);
 }
 
 /* Text buttons: 40dp, label large. */
-html[data-layout="material"] .link {
+html[data-design="material"] .link {
   min-height: 40px;
   padding: 10px 12px;
   font-size: 14px;
@@ -952,24 +952,24 @@ html[data-layout="material"] .link {
   border-radius: 20px;
 }
 
-html[data-layout="material"] .more-body > .link {
+html[data-design="material"] .more-body > .link {
   margin-left: -12px;
 }
 
-html[data-layout="material"] .link:hover,
-html[data-layout="material"] .sources > summary:hover,
-html[data-layout="material"] .about > summary:hover {
+html[data-design="material"] .link:hover,
+html[data-design="material"] .sources > summary:hover,
+html[data-design="material"] .about > summary:hover {
   background: var(--hover-primary);
 }
 
 /* Sources: a text button that opens a list. */
 
-html[data-layout="material"] .sources {
+html[data-design="material"] .sources {
   margin-top: 16px;
   border-top: 1px solid var(--outline-variant);
 }
 
-html[data-layout="material"] .sources > summary {
+html[data-design="material"] .sources > summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -985,32 +985,32 @@ html[data-layout="material"] .sources > summary {
   border-radius: 8px;
 }
 
-html[data-layout="material"] .sources > summary::after {
+html[data-design="material"] .sources > summary::after {
   background: currentColor;
 }
 
-html[data-layout="material"] .sources ul {
+html[data-design="material"] .sources ul {
   margin: 0;
   padding: 0 0 8px;
   list-style: none;
 }
 
-html[data-layout="material"] .sources li {
+html[data-design="material"] .sources li {
   padding: 8px 0;
 }
 
-html[data-layout="material"] .sources a {
+html[data-design="material"] .sources a {
   font-weight: 500;
 }
 
 /* The footer: About is a text button that opens two paragraphs. */
 
-html[data-layout="material"] .site-footer {
+html[data-design="material"] .site-footer {
   padding-top: 8px;
   padding-bottom: 32px;
 }
 
-html[data-layout="material"] .about > summary {
+html[data-design="material"] .about > summary {
   display: inline-flex;
   align-items: center;
   min-height: 40px;
@@ -1024,66 +1024,66 @@ html[data-layout="material"] .about > summary {
   border-radius: 20px;
 }
 
-html[data-layout="material"] .about p {
+html[data-design="material"] .about p {
   max-width: none;
   margin: 8px 0 0;
 }
 
 @media (min-width: 600px) {
-  html[data-layout="material"] .site-head,
-  html[data-layout="material"] .page,
-  html[data-layout="material"] .site-footer {
+  html[data-design="material"] .site-head,
+  html[data-design="material"] .page,
+  html[data-design="material"] .site-footer {
     padding-right: 24px;
     padding-left: 24px;
   }
 
-  html[data-layout="material"] .site-head {
+  html[data-design="material"] .site-head {
     flex-wrap: nowrap;
     padding-top: 8px;
   }
 
-  html[data-layout="material"] .site-name {
+  html[data-design="material"] .site-name {
     flex: 0 0 auto;
   }
 
-  html[data-layout="material"] .search {
+  html[data-design="material"] .search {
     flex: 1 1 0;
     margin: 4px 0 4px 20px;
   }
 
-  html[data-layout="material"] .page {
+  html[data-design="material"] .page {
     padding-top: 24px;
   }
 
-  html[data-layout="material"] .m3-hero,
-  html[data-layout="material"] .intro,
-  html[data-layout="material"] .none {
+  html[data-design="material"] .m3-hero,
+  html[data-design="material"] .intro,
+  html[data-design="material"] .none {
     padding: 32px;
   }
 
-  html[data-layout="material"] .loading {
+  html[data-design="material"] .loading {
     min-height: 220px;
   }
 
   /* Display medium */
-  html[data-layout="material"] .m3-hero h2 {
+  html[data-design="material"] .m3-hero h2 {
     font-size: 45px;
     line-height: 52px;
   }
 
-  html[data-layout="material"] .row > span {
+  html[data-design="material"] .row > span {
     flex: 1 1 auto;
   }
 }
 
 @media (max-width: 599px) {
   /* The reminder gets its own line, so its text isn't cut off. */
-  html[data-layout="material"] .row select {
+  html[data-design="material"] .row select {
     flex-basis: 100%;
   }
 
   /* The text buttons under "Saved as" line up with it. */
-  html[data-layout="material"] .row > span + .link {
+  html[data-design="material"] .row > span + .link {
     margin-left: -12px;
   }
 }

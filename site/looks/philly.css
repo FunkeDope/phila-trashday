@@ -47,7 +47,7 @@
 
 /* What every design shares: the page, the header, the search and the foot. */
 
-html:not([data-layout="material"], [data-layout="apple"]) {
+html:not([data-design="material"], [data-design="apple"]) {
   color-scheme: light;
   --navy: #0f4d90;
   --blue: #2176d2;
@@ -132,7 +132,7 @@ html:not([data-layout="material"], [data-layout="apple"]) {
     stroke-width: 2.4;
   }
 
-  .layouts {
+  .designs {
     top: 100%;
     left: 0;
     width: 16rem;
@@ -142,12 +142,12 @@ html:not([data-layout="material"], [data-layout="apple"]) {
     box-shadow: 0 6px 16px rgb(0 0 0 / 35%);
   }
 
-  .layouts span {
+  .designs span {
     padding: 0.75rem 1rem 0.5rem;
     font: 600 0.85rem/1.2 var(--heading);
   }
 
-  .layouts button {
+  .designs button {
     min-height: 2.75rem;
     padding: 0.5rem 1rem;
     font: 600 1rem/1.3 var(--heading);
@@ -157,11 +157,11 @@ html:not([data-layout="material"], [data-layout="apple"]) {
     border-top: 1px solid var(--line);
   }
 
-  .layouts button:hover {
+  .designs button:hover {
     background: var(--sky);
   }
 
-  .layouts button[aria-pressed="true"] {
+  .designs button[aria-pressed="true"] {
     color: #fff;
     background: var(--navy);
   }
@@ -325,7 +325,7 @@ html:not([data-layout="material"], [data-layout="apple"]) {
 }
 
 @media (min-width: 48rem) {
-  html:not([data-layout="material"], [data-layout="apple"]) {
+  html:not([data-design="material"], [data-design="apple"]) {
     --pad: 1.5rem;
 
     .site-head {
@@ -669,7 +669,7 @@ html:not([data-layout="material"], [data-layout="apple"]) {
 /* Default: a plain page under the City's header, which every design here
    shares. One size of heading, thin lines, and color only for trash days. */
 
-html[data-layout="standard"] {
+html[data-design="standard"] {
   .site-footer {
     color: var(--ink);
     background: none;

@@ -1,5 +1,5 @@
-/* What every layout shares: resets, the address list's mechanics and the
-   structure of More. Each layout's look is in looks/. */
+/* What every design shares: resets, the address list's mechanics and the
+   structure of More. Each design’s look is in looks/. */
 
 *,
 *::before,
@@ -50,7 +50,7 @@ p {
   white-space: nowrap;
 }
 
-/* Parts around the search that only some layouts show. */
+/* Parts around the search that only some designs show. */
 
 .feedback,
 .city-links {
@@ -259,7 +259,7 @@ p {
   display: inline;
 }
 
-/* The menu in the header, which holds the layout switch. */
+/* The menu in the header, which holds the design switch. */
 
 .menu {
   position: relative;
@@ -282,16 +282,16 @@ p {
   stroke-linecap: round;
 }
 
-.layouts {
+.designs {
   position: absolute;
   z-index: 30;
 }
 
-.layouts span {
+.designs span {
   display: block;
 }
 
-.layouts button {
+.designs button {
   display: block;
   width: 100%;
   text-align: left;
@@ -348,8 +348,8 @@ p {
 
 /* While an address is looked up, the page keeps room for its answer, so the
    footer doesn't sit under the loader and then drop when the answer comes.
-   The room is a little less than the shortest answer in any layout, so the
-   footer only ever moves down; a layout can set its own in --result-room. */
+   The room is a little less than the shortest answer in any design, so the
+   footer only ever moves down; a design can set its own in --result-room. */
 
 .page.busy {
   min-height: var(--result-room, 24rem);
@@ -380,7 +380,7 @@ p {
 }
 
 /* A first visit has nothing to load, so the loader stays out of the first
-   frame (layout.js marks it; app.js takes over once it runs). */
+   frame (first-frame.js marks it; app.js takes over once it runs). */
 html[data-fresh] .loading {
   display: none;
 }

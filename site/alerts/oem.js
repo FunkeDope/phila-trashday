@@ -28,14 +28,20 @@ export async function fetchAlerts(url = OEM_URL, fetchFn = fetch, timeout = TIME
   if (!Array.isArray(body?.data) || body.data.length === 0) {
     throw new Error('OEM feed has no alerts');
   }
-  const alerts = body.data.map(normalize).filter((a) => a.id && a.sentAt);
+  const alerts = body.data.map(normalize).filter((a) => a.id && isTime(a.sentAt));
   if (alerts.length === 0) {
     throw new Error('OEM feed has no alerts in the expected format');
   }
   return alerts;
 }
 
-export function normalize(it) {
+const isTime = (ms) => ms > 0 && !Number.isNaN(new Date(ms).getTime());
+
+// normalize returns what's used of an alert in the feed. A field that's
+// missing or of another type is empty, so one bad alert doesn't cost the
+// others.
+export function normalize(alert) {
+  const it = alert ?? {};
   return {
     id: String(it.notificationId ?? it.publicationId ?? ''),
     title: toText(it.title),
@@ -51,13 +57,20 @@ const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', 
 // toText turns an alert's HTML into plain text, with a line for each block so
 // a heading isn't read as part of the sentence after it.
 export function toText(html) {
-  return String(html ?? '')
+  if (typeof html !== 'string') {
+    return '';
+  }
+  return html
     .replace(/<(style|script)\b[\s\S]*?<\/\1>/gi, ' ')
     .replace(/<br\s*\/?>|<\/(p|div|li|h[1-6]|tr|ul|ol)>/gi, '\n')
     .replace(/<[^>]*>/g, ' ')
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-    .replace(/&([a-z]+);/gi, (m, name) => ENTITIES[name.toLowerCase()] ?? m)
+    .replace(/&(?:#(\d+)|#x([\da-f]+)|([a-z]+));/gi, (all, decimal, hex, name) => (
+      name ? ENTITIES[name.toLowerCase()] ?? all : character(decimal ? Number(decimal) : parseInt(hex, 16))))
     .replace(/[^\S\n]+/g, ' ')
     .replace(/ ?\n[ \n]*/g, '\n')
     .trim();
 }
+
+// character returns the character with a code, or the replacement character,
+// as browsers show, if there's none.
+const character = (code) => (code <= 0x10ffff ? String.fromCodePoint(code) : '\uFFFD');

@@ -11,25 +11,17 @@ import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 
 import { classify } from '../site/alerts/classify.js';
+import { closuresFile, SCHEMA_VERSION } from '../site/alerts/closures.js';
 import { fetchAlerts } from '../site/alerts/oem.js';
 
-const SCHEMA_VERSION = 1;
-
 export async function collect({ now, readAlerts, readPrevious, warn }) {
-  const generatedAt = new Date(now).toISOString();
   try {
-    const closures = classify(await readAlerts(), now);
-    return {
-      schemaVersion: SCHEMA_VERSION,
-      generatedAt,
-      sources: { oem: { ok: true, lastSuccessAt: generatedAt } },
-      closures,
-    };
+    return closuresFile(classify(await readAlerts(), now), now);
   } catch (err) {
     warn(`OEM alerts not read: ${err.message}`);
   }
 
-  let previous = null;
+  let previous;
   try {
     previous = await readPrevious();
     if (previous?.schemaVersion !== SCHEMA_VERSION || !Array.isArray(previous.closures)) {
@@ -40,10 +32,8 @@ export async function collect({ now, readAlerts, readPrevious, warn }) {
     previous = null;
   }
   return {
-    schemaVersion: SCHEMA_VERSION,
-    generatedAt,
+    ...closuresFile(previous?.closures ?? [], now),
     sources: { oem: { ok: false, lastSuccessAt: previous?.sources?.oem?.lastSuccessAt ?? null } },
-    closures: previous?.closures ?? [],
   };
 }
 

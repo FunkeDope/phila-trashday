@@ -27,6 +27,18 @@ jobs:
           # go.mod version.
           install-mode: goinstall
 
+  eslint:
+    name: ESLint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+
   actionlint:
     name: actionlint
     runs-on: ubuntu-latest
