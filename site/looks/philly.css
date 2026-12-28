@@ -631,6 +631,16 @@ html:not([data-layout="material"], [data-layout="apple"]) {
     font-size: 0.95rem;
   }
 
+  .week-days .is-holiday:not(.is-night, .is-pickup, .is-off) {
+    background: #d0d0d0;
+  }
+
+  .week-days .icon-holiday {
+    width: 1.1rem;
+    height: 1.1rem;
+    margin-top: 0.3rem;
+  }
+
   .week-days .icon-none {
     width: 1.1rem;
     height: 1.1rem;
@@ -758,12 +768,12 @@ html[data-layout="standard"] {
   }
 
   /* The day picked: its square is filled, or ringed if it has a color. */
-  .calendar-days .day[aria-pressed="true"]:not(.is-pickup) .day-number {
+  .calendar-days .day[aria-pressed="true"]:not(.is-pickup, .is-holiday) .day-number {
     background: var(--sky);
   }
 
-  .calendar-days .day.is-pickup:not(.is-today)[aria-pressed="true"] .day-number {
-    box-shadow: 0 0 0 4px #96c9ff;
+  .calendar-days .day:is(.is-pickup, .is-holiday):not(.is-today)[aria-pressed="true"] .day-number {
+    box-shadow: inset 0 0 0 3px #96c9ff;
   }
 
   .calendar-month {
@@ -802,6 +812,12 @@ html[data-layout="standard"] {
   .is-off .day-number {
     color: var(--red);
     text-decoration: line-through;
+  }
+
+  .is-holiday:not(.is-pickup, .is-off) .day-number,
+  .swatch.is-holiday {
+    font-weight: 700;
+    background: #d0d0d0;
   }
 
   .is-today .day-number {

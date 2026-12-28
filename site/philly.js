@@ -164,6 +164,7 @@ function picker(days, name, hasEvent, inside) {
 }
 
 const dayMarks = (d) => [
+  d.holiday && !d.pickup && !d.goesOut && icon('holiday'),
   isOn(d.pickup) && kindIcons(d.pickup.kinds),
   d.pickup && isOff(d.pickup) && icon('none'),
   d.goesOut && !isOn(d.pickup) && d.away >= 0 && h('span', { class: 'mark' }, 'Put out'),
@@ -180,13 +181,14 @@ function calendar(model) {
     ['is-pickup', 'Trash + recycling'],
     model.twice.isEligible && ['is-pickup is-trash-only', 'Trash only'],
     ['is-off', 'No trash pickup'],
+    ['is-holiday', 'City holiday'],
     ['is-today', 'Today'],
   ].filter(Boolean);
   const [sunday] = weekOf(model.today);
   const days = daysFrom(model, sunday, 35);
   return section('calendar', 'Calendar',
     h('div', { class: 'calendar-names', 'aria-hidden': 'true' }, days.slice(0, 7).map((d) => h('span', {}, dayName(d)))),
-    picker(days, 'calendar-days', (d) => d.pickup, (d, i) => [
+    picker(days, 'calendar-days', (d) => d.pickup || d.holiday, (d, i) => [
       // The month is named where one starts.
       h('span', { class: 'calendar-month' }, (i === 0 || d.day === 1) && monthDay(d).slice(0, 3)),
       h('span', { class: 'day-number' }, d.day),
@@ -310,7 +312,7 @@ function tiles(model) {
     alerts(model),
     tile('trash'), tile('recycling'),
     h('div', { class: 'tile tile-week' }, h('h3', {}, 'Next 7 days'),
-      picker(days, 'week-days', (d) => d.pickup || d.goesOut, (d) => [
+      picker(days, 'week-days', (d) => d.pickup || d.goesOut || d.holiday, (d) => [
         h('span', { class: 'day-name' }, dayName(d)), h('span', { class: 'day-number' }, d.day), dayMarks(d),
       ])),
     holiday && h('div', { class: 'tile tile-holiday' }, icon('holiday'), h('h3', {}, 'Next holiday'),
