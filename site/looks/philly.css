@@ -1,9 +1,10 @@
 /* The Philly designs. The colors, type, header and icons are the City of
    Philadelphia's, from its published Digital Standards, website theme and
    component library: Montserrat over Open Sans, a dark blue header with an
-   orange menu square, 8px buttons, rounded callouts and tables with a blue
-   head. The bell is from the City's logo; the seal and "official website"
-   wording are left out. Fonts (OFL) are in fonts/.
+   orange menu square, square corners, bold capitals on buttons, dark blue
+   borders on fields, notices with a block behind the icon, and tables with a
+   blue head. The bell is from the City's logo; the seal and "official
+   website" wording are left out. Fonts (OFL) are in fonts/.
 
    Blue is a trash day with recycling, and red is a day without one. A
    trash-only day is orange in the default. The others use yellow for the
@@ -79,6 +80,11 @@ html:not([data-layout="material"], [data-layout="apple"]) {
   a,
   .link {
     color: var(--navy);
+  }
+
+  /* The City's corners are square. Browsers round some of these. */
+  :is(button, input, select) {
+    border-radius: 0;
   }
 
   :is(a, button, summary, input, select):focus-visible {
@@ -192,7 +198,6 @@ html:not([data-layout="material"], [data-layout="apple"]) {
   .combo {
     height: 3rem;
     background: #fff;
-    border-radius: 8px;
   }
 
   .combo:focus-within {
@@ -209,7 +214,6 @@ html:not([data-layout="material"], [data-layout="apple"]) {
     color: var(--ink);
     background: none;
     border: 0;
-    border-radius: 8px;
   }
 
   .combo input::placeholder {
@@ -225,7 +229,6 @@ html:not([data-layout="material"], [data-layout="apple"]) {
     color: #fff;
     background: var(--blue);
     border: 0;
-    border-radius: 0 8px 8px 0;
   }
 
   #show svg {
@@ -245,7 +248,6 @@ html:not([data-layout="material"], [data-layout="apple"]) {
   .suggestions {
     max-height: 60vh;
     border: 0;
-    border-radius: 8px;
   }
 
   .suggestions li {
@@ -299,7 +301,6 @@ html:not([data-layout="material"], [data-layout="apple"]) {
     color: var(--navy);
     background: #fff;
     border: 2px solid var(--navy);
-    border-radius: 8px;
   }
 
   .site-footer {
@@ -404,22 +405,23 @@ html:not([data-layout="material"], [data-layout="apple"]) {
 
   .alerts li {
     display: flex;
-    gap: 0.7rem;
-    padding: 0.8rem 1rem;
-    background: var(--sky);
-    border-radius: 12px;
+    gap: 1rem;
+    align-items: center;
+    padding: 0.7rem 1rem 0.7rem 0;
+    background: linear-gradient(90deg, #96c9ff 3rem, var(--sky) 3rem);
   }
 
   .alerts li.is-change {
-    background: var(--pink);
+    background: linear-gradient(90deg, #fbb9ad 3rem, var(--pink) 3rem);
   }
 
   .alerts .icon {
-    margin-top: 0.2em;
+    width: 3rem;
+    height: 1.25rem;
   }
 
   .is-change .icon {
-    fill: var(--red);
+    fill: #a32600;
   }
 
   .part {
@@ -446,8 +448,7 @@ html:not([data-layout="material"], [data-layout="apple"]) {
     padding: 0 0.75rem;
     color: var(--ink);
     background: #fff;
-    border: 2px solid #757575;
-    border-radius: 8px;
+    border: 2px solid var(--navy);
   }
 
   .tools > .remind > input {
@@ -458,17 +459,18 @@ html:not([data-layout="material"], [data-layout="apple"]) {
     display: inline-grid;
     place-items: center;
     height: 2.9rem;
-    padding: 0 1.1rem;
-    font: 600 1rem/1 var(--heading);
+    padding: 0 0.85rem;
+    font: 700 0.9rem/1 var(--heading);
     color: #fff;
+    letter-spacing: 0.03rem;
     text-decoration: none;
+    text-transform: uppercase;
     background: var(--navy);
     border: 0;
-    border-radius: 8px;
   }
 
   .button:hover {
-    background: var(--blue);
+    background: var(--soft);
   }
 
   .sources {
@@ -486,6 +488,21 @@ html:not([data-layout="material"], [data-layout="apple"]) {
   }
 
   /* Calendar colors, the same in the week, the month and the key. */
+  /* A day to tap. The colors after this are for what the day is. */
+  .day {
+    width: 100%;
+    padding: 0;
+    color: inherit;
+    cursor: pointer;
+    background: none;
+    border: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .day:disabled {
+    cursor: default;
+  }
+
   .is-night {
     color: #111;
     background: var(--yellow);
@@ -535,7 +552,6 @@ html:not([data-layout="material"], [data-layout="apple"]) {
   .swatch {
     width: 1.1rem;
     height: 1.1rem;
-    border-radius: 4px;
   }
 
   .usual-days li {
@@ -558,6 +574,21 @@ html:not([data-layout="material"], [data-layout="apple"]) {
     gap: 4px;
   }
 
+  .day-details {
+    margin-top: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: var(--sky);
+  }
+
+  .day-details h4 {
+    margin: 0 0 0.15rem;
+    font: 600 1.05rem/1.4 var(--heading);
+  }
+
+  .week-days .day[aria-pressed="true"] {
+    box-shadow: 0 0 0 2px #fff, 0 0 0 5px var(--orange);
+  }
+
   .week-days .day {
     display: flex;
     flex-direction: column;
@@ -565,7 +596,6 @@ html:not([data-layout="material"], [data-layout="apple"]) {
     min-height: 6rem;
     padding: 0.5rem 0 0.4rem;
     text-align: center;
-    border-radius: 8px;
   }
 
   .week-days .day:not(.is-night, .is-pickup, .is-off, .is-past) {
@@ -731,6 +761,10 @@ html[data-layout="standard"] {
     outline: 0;
   }
 
+  .calendar-days .day[aria-pressed="true"] {
+    background: var(--sky);
+  }
+
   .calendar-month {
     height: 1rem;
     font-size: 0.75rem;
@@ -747,7 +781,6 @@ html[data-layout="standard"] {
     font: inherit;
     color: var(--ink);
     border: 2px solid transparent;
-    border-radius: 50%;
   }
 
   .is-past .day-number {
@@ -786,13 +819,11 @@ html[data-layout="standard"] {
   .swatch {
     width: 0.95rem;
     height: 0.95rem;
-    border-radius: 50%;
   }
 
   .swatch.is-off {
     height: 2px;
     background: var(--red);
-    border-radius: 0;
   }
 
   .swatch.is-today {
@@ -807,10 +838,6 @@ html[data-layout="standard"] {
   .tools .part,
   .sources {
     border-top: 1px solid var(--line);
-  }
-
-  .tools :is(input, select) {
-    border-width: 1px;
   }
 }
 
@@ -945,7 +972,6 @@ html[data-layout="standard"] {
   .step-text {
     display: grid;
     padding: 0.65rem 1rem;
-    border-radius: 12px;
   }
 
   .step-text strong {
@@ -1015,7 +1041,6 @@ html[data-layout="standard"] {
     min-width: 0;
     padding: 1rem;
     background: var(--sky);
-    border-radius: 16px;
   }
 
   .tile h3 {
@@ -1079,7 +1104,6 @@ html[data-layout="standard"] {
     text-align: center;
     background: #fff;
     border: 1px solid #757575;
-    border-radius: 12px;
   }
 
   .page-month {
@@ -1109,7 +1133,6 @@ html[data-layout="standard"] {
     width: min(100%, 19rem);
     margin: 1.5rem auto 0;
     border-width: 2px;
-    border-radius: 16px;
     box-shadow: 0 6px 0 -2px #fff, 0 6px 0 0 #757575, 0 12px 0 -2px #fff, 0 12px 0 0 #757575;
   }
 
@@ -1161,7 +1184,6 @@ html[data-layout="standard"] {
     overflow: hidden;
     border-spacing: 0;
     border: 1px solid var(--line);
-    border-radius: 12px;
   }
 
   th {
