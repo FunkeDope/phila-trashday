@@ -569,9 +569,9 @@ html:not([data-layout="material"], [data-layout="apple"]) {
 
   .usual-days li {
     display: grid;
-    grid-template-columns: 0.95rem 6rem 1fr;
+    grid-template-columns: 0.95rem 1fr;
     gap: 0.6rem;
-    align-items: center;
+    align-items: baseline;
     padding: 0.2rem 0;
   }
 

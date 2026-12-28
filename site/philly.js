@@ -77,11 +77,11 @@ const isTrashOnly = (p) => isOn(p) && !p.kinds.includes('recycling');
 
 // usual says whether the address gets two pickups a week, and what each takes.
 function usual({ normal, twice }) {
-  const day = ({ name }, what, look) => h('li', {}, h('span', { class: `swatch is-pickup ${look}` }), h('strong', {}, name), h('span', {}, what));
+  const day = ({ name, night }, what, look) => h('li', {}, h('span', { class: `swatch is-pickup ${look}` }), h('span', {}, h('strong', {}, `${name} pickup: `), what, h('br'), `Put out ${night} night`));
   return section('usual', `Twice-a-week pickup: ${twice.isEligible ? 'Yes' : 'No'}`,
     h('ul', { class: 'usual-days' },
-      day(normal.first, 'Trash + recycling', ''),
-      normal.second && day(normal.second, 'Trash only', 'is-trash-only')),
+      day(normal.first, 'trash + recycling', ''),
+      normal.second && day(normal.second, 'trash only', 'is-trash-only')),
     sourceLink(normal.record, 'Source'));
 }
 
@@ -311,8 +311,8 @@ function tiles(model) {
     holiday && h('div', { class: 'tile tile-holiday' }, icon('holiday'), h('h3', {}, 'Next holiday'),
       h('p', { class: 'tile-day' }, holiday.name), h('p', {}, holiday.short)),
     h('div', { class: 'tile tile-usual' }, h('h3', {}, `Twice-a-week pickup: ${model.twice.isEligible ? 'Yes' : 'No'}`),
-      h('p', { class: 'tile-day' }, model.normal.first.name), h('p', {}, 'Trash + recycling'),
-      model.normal.second && [h('p', { class: 'tile-day' }, model.normal.second.name), h('p', {}, 'Trash only')]));
+      h('p', { class: 'tile-day' }, `${model.normal.first.name} pickup`), h('p', {}, 'Trash + recycling'), h('p', {}, `Put out ${model.normal.first.night} night`),
+      model.normal.second && [h('p', { class: 'tile-day' }, `${model.normal.second.name} pickup`), h('p', {}, 'Trash only'), h('p', {}, `Put out ${model.normal.second.night} night`)]));
 }
 
 // Tear-off: a page from a wall calendar for each night to act.

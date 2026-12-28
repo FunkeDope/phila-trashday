@@ -52,7 +52,7 @@ function twiceWeekly({ twice, normal }) {
   return twice.isEligible && h(
     'p',
     { class: 'twice' },
-    h('strong', {}, 'Twice a week: '),
+    h('strong', {}, 'Twice-a-week pickup: '),
     `${normal.first.name}, plus ${normal.second.name} (trash only)`,
     cite(normal.record),
   );
