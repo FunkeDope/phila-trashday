@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { SOURCES } from '../site/explain.js';
-import { buildModel, weekOf } from '../site/model.js';
+import { addMonths, buildModel, daysFrom, monthFrom, weekOf } from '../site/model.js';
 
 const primary = (scheduled_date, rest = {}) => ({
   date: scheduled_date, scheduled_date, moved: false, slot: 'primary', kinds: ['trash', 'recycling'], ...rest,
@@ -76,6 +76,33 @@ test('nothing ahead, and closures that couldn’t be read', () => {
   assert.equal(m.next, null);
   assert.equal(m.goesOut, null);
   assert.deepEqual([m.closures.isKnown, m.closures.text], [false, 'Closure status unknown.']);
+});
+
+test('each day says what happens on it', () => {
+  const marks = daysFrom(build(), '2026-12-27', 14).map((d) => [
+    d.day, d.away, d.pickup?.state ?? '', d.goesOut?.date ?? '', d.holiday,
+  ]).filter(([, , ...what]) => what.some(Boolean));
+  assert.deepEqual(marks, [
+    [29, 2, 'canceled', '', ''],
+    [1, 5, '', '2027-01-02', "New Year's Day"],
+    [2, 6, 'moved', '', ''],
+    [4, 8, '', '2027-01-05', ''],
+    [5, 9, 'regular', '', ''],
+    [7, 11, '', '2027-01-08', ''],
+    [8, 12, 'regular', '', ''],
+  ]);
+});
+
+test('a month has only the weeks that aren’t over', () => {
+  const december = monthFrom(build(), '2026-12');
+  assert.equal(december.name, 'December 2026');
+  assert.deepEqual(december.weeks.map((week) => week.map((d) => d.day)), [[27, 28, 29, 30, 31, 1, 2]]);
+  assert.deepEqual(december.weeks[0].map((d) => d.isOutside), [false, false, false, false, false, true, true]);
+  const january = monthFrom(build(), '2027-01');
+  assert.deepEqual([january.weeks.length, january.weeks[0][0].date, january.weeks.at(-1)[0].date], [6, '2026-12-27', '2027-01-31']);
+  // February 2026 starts on a Sunday and fills four weeks exactly.
+  assert.equal(monthFrom(build({}, closures(), '2026-02-01'), '2026-02').weeks.length, 4);
+  assert.deepEqual([addMonths('2026-12', 1), addMonths('2027-01', -1), addMonths('2026-01', 14)], ['2027-01', '2026-12', '2027-03']);
 });
 
 test('weeks start on Sunday', () => {

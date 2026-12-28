@@ -42,10 +42,6 @@ p {
 
 /* Parts around the search that only some layouts show. */
 
-.jump,
-.crumbs,
-.page-title,
-.page-sub,
 .feedback,
 .city-links {
   display: none;

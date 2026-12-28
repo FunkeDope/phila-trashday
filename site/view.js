@@ -1,21 +1,18 @@
-// Shows an address's trash day in one of three layouts. Each shows the day,
-// the bins and when to put them out; the rest is behind "More". Each follows
-// a published design system, which its stylesheet in looks/ names.
+// Shows an address's trash day in the layout chosen. philly.js has the City's
+// ones; Material You and Apple are here, and keep the rest behind "More". Each
+// follows a published design system, which its stylesheet in looks/ names.
 
 import { h, sourceLink, svg } from './dom.js';
+import {
+  alertSource, calendarParts, cite, detail, isOff, kindsText, savedParts, sources, title, weekday,
+} from './parts.js';
+import { PHILLY } from './philly.js';
 
 export const LAYOUTS = [
-  { id: 'blue', name: 'Philly' },
+  ...PHILLY.map(({ id, name }) => ({ id, name, isPhilly: true })),
   { id: 'material', name: 'Material You' },
   { id: 'apple', name: 'Apple' },
 ];
-
-const upperFirst = (text) => text.charAt(0).toUpperCase() + text.slice(1);
-const weekday = (d) => d.long.split(',')[0];
-// keep holds words on one line, like 7 AM.
-const keep = (text) => text.replaceAll(' ', '\u00a0');
-const isOff = (p) => p.state === 'canceled' || p.state === 'suspended';
-const kindsText = (kinds) => (kinds.length === 2 ? 'Trash + recycling' : upperFirst(kinds[0] ?? ''));
 
 function bin(kind) {
   return svg(
@@ -28,15 +25,6 @@ function bin(kind) {
 }
 
 const bins = (kinds) => h('span', { class: 'bins' }, kinds.map(bin));
-
-// cite links a line to the City pages it comes from.
-function cite(...sources) {
-  const links = sources.filter((source) => source?.url).map((source, i) => [i > 0 && ', ', sourceLink(source)]);
-  return links.length > 0 && h('span', { class: 'cite' }, links.length > 1 ? ' Sources: ' : ' Source: ', links);
-}
-
-// An alert's own page, as a source.
-const alertSource = (alert) => alert.url && { title: alert.title || 'City alert', url: alert.url };
 
 // notes are the short lines for anything different, shown in every layout.
 // Each says where it comes from.
@@ -80,43 +68,9 @@ function basis({ normal, goesOut }) {
   );
 }
 
-// title says what to do and when, always with the day named: "Put trash out
-// tonight (Monday)". Past tomorrow it's the day, then the date. On the day
-// itself it says to hurry until midnight: the truck comes at any hour, so it
-// never says it's too late. The City's set-out hours aren't shown, since they
-// don't say when that is.
-export function title({ next, goesOut }) {
-  const put = `Put ${next.kinds.join(' and ')} out`;
-  if (next.away === 0) {
-    return `Hurry! ${put} today (${weekday(next)})`;
-  }
-  if (goesOut.isTonight) {
-    return `${put} tonight (${weekday(goesOut)})`;
-  }
-  return goesOut.away === 1
-    ? `${put} tomorrow night (${weekday(goesOut)})`
-    : `${put} ${weekday(goesOut)} night (${keep(goesOut.short.split(', ')[1])})`;
-}
-
-// detail is the short line under it: the day the City collects, which is only
-// ever called the trash day.
-export const detail = ({ next }) => (next.away === 0 ? 'Pickup can come any time today' : `Trash day: ${keep(next.short)}`);
-
 const detailLine = (model) => h('p', { class: 'lede' }, detail(model));
 
-// The three layouts. Each returns the main answer.
-
-function blue(model) {
-  return h(
-    'div',
-    { class: 'l-blue' },
-    h('h2', {}, title(model)),
-    detailLine(model),
-    twiceWeekly(model),
-    !notes(model) && h('p', { class: 'on-schedule' }, 'On schedule', cite(model.closures.source)),
-    h('p', { class: 'cta' }, h('a', { class: 'button cal-link', href: model.calendar.webcal }, 'Add to calendar')),
-  );
-}
+// Each returns the main answer.
 
 function material(model) {
   return h(
@@ -145,42 +99,16 @@ function apple(model, notices) {
   );
 }
 
-const DRAW = { blue, material, apple };
+const DRAW = { material, apple };
 
 // More: everything else, kept short.
 
 function more(model, actions) {
-  const { next, missed, pickups, normal, calendar, savedAs, saved } = model;
+  const { next, missed, pickups, normal } = model;
   const upcoming = pickups.filter((p) => p !== next && !missed.includes(p)).slice(0, 4);
 
-  const url = h('input', { type: 'text', readonly: true, value: calendar.url, 'aria-label': 'Calendar link' });
-  const add = h('a', { class: 'button cal-link', href: calendar.webcal }, 'Add to calendar');
-  const status = h('p', { class: 'status', role: 'status' });
-  const alarm = h('select', {
-    'aria-label': 'Reminder',
-    onchange: () => {
-      const links = actions.setAlarm(alarm.value);
-      url.value = links.url;
-      // The layout may link to the calendar too.
-      document.querySelectorAll('a.cal-link').forEach((a) => {
-        a.href = links.webcal;
-      });
-    },
-  }, calendar.alarms.map((a) => h('option', { value: a.value, selected: a.value === calendar.alarm }, a.value === 'off' ? 'No reminder' : `Reminder ${a.label}`)));
-  const copy = h('button', {
-    type: 'button',
-    class: 'link',
-    onclick: async () => {
-      status.textContent = await actions.copy(url) ? 'Copied.' : 'Select the link and copy it.';
-    },
-  }, 'Copy link');
-
-  const attempt = (kept) => {
-    status.textContent = kept ? '' : 'This browser doesn’t allow saving.';
-  };
-  const label = h('input', { type: 'text', maxlength: 40, placeholder: 'Name, like Home', 'aria-label': 'Name' });
-  const others = saved.filter((a) => !a.isCurrent).map((a) => (
-    h('button', { type: 'button', class: 'link', onclick: () => actions.show(a.id) }, a.label ? `${a.label}: ${a.address}` : a.address)));
+  const { url, add, alarm, copy, status: copied } = calendarParts(model, actions);
+  const { others, form, status } = savedParts(model, actions);
 
   const usually = normal.second ? `${normal.first.name}, ${normal.second.name} (trash only)` : normal.first.name;
 
@@ -198,46 +126,24 @@ function more(model, actions) {
       h('h2', {}, 'Calendar'),
       h('div', { class: 'row' }, alarm, add),
       h('div', { class: 'row' }, url, copy),
+      copied,
 
       h('h2', {}, 'Saved'),
       others,
-      savedAs
-        ? h('div', { class: 'row' },
-          h('span', {}, `Saved as ${savedAs.label || 'an address'}.`),
-          !savedAs.isDefault && h('button', { type: 'button', class: 'link', onclick: () => attempt(actions.makeDefault()) }, 'Open first'),
-          h('button', { type: 'button', class: 'link', onclick: () => attempt(actions.remove()) }, 'Remove'))
-        : h('form', {
-          class: 'row',
-          onsubmit: (e) => {
-            e.preventDefault();
-            attempt(actions.save(label.value.trim()));
-          },
-        }, label, h('button', { type: 'submit', class: 'button' }, 'Save')),
+      form,
       status,
       sources(model)),
   );
 }
 
-function sources({ normal, twice, goesOut, closures, holidayNote, sources: list }) {
-  const find = (title) => list.find((s) => s.title === title);
-  const line = (text, ...links) => h('li', {}, text, ' ', links.filter(Boolean).map((l, i) => [i > 0 && ', ', l]));
-  return h(
-    'details',
-    { class: 'sources' },
-    h('summary', {}, 'Sources'),
-    h('ul', {},
-      line('Trash days:', sourceLink(normal.record, 'City record')),
-      line(`Holidays: no collection, and the rest of the week runs a day late. ${holidayNote}`, sourceLink(find('City holidays and closures'), 'City page')),
-      twice.isEligible && line(`Twice a week: ${twice.holidayRule}`, ...[...new Set(twice.areas.map((a) => a.source))].map((s) => sourceLink(s))),
-      goesOut && line('Put out: the night before', sourceLink(goesOut.source, 'City rules')),
-      line(closures.text, sourceLink(closures.source, 'City alerts')),
-      line('Check any address:', sourceLink(normal.lookup, 'City lookup'))),
-  );
-}
-
 // render replaces what's in root with the schedule, in the named layout.
 export function render(root, model, actions, layout) {
-  const draw = DRAW[layout] ?? blue;
+  const philly = PHILLY.find((p) => p.id === layout) ?? (DRAW[layout] ? null : PHILLY[0]);
+  if (philly) {
+    root.replaceChildren(philly.draw(model, actions));
+    return;
+  }
+  const draw = DRAW[layout];
   // replaceChildren writes anything that isn't an element as text, so a part
   // that's left out (false, with nothing different to note) is dropped here.
   const notices = notes(model);

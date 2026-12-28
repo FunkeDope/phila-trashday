@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-layout="blue">
+<html lang="en" data-layout="philly-week">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,7 +10,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <script src="layout.js"></script>
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="looks/blue.css">
+  <link rel="stylesheet" href="looks/philly.css">
   <link rel="stylesheet" href="looks/material.css">
   <link rel="stylesheet" href="looks/apple.css">
   <script type="module" src="app.js"></script>
@@ -19,20 +19,11 @@
   <header class="site-header">
     <div class="site-head">
       <h1 class="site-name"><a href="./">Philly <span>trash day</span></a></h1>
-      <label class="jump" for="address" title="Search">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
-      </label>
-      <p class="crumbs">
-        <a href="./" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 12h3v8h5v-6h4v6h5v-8h3z"/></svg></a>
-        <span>Find your trash day</span>
-      </p>
-      <h2 class="page-title">Trash &amp; recycling</h2>
-      <p class="page-sub">Find your trash and recycling day</p>
       <details class="menu" id="menu">
-        <summary aria-label="Layout" title="Layout">
+        <summary aria-label="Design" title="Design">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>
         </summary>
-        <nav class="layouts" id="layouts" aria-label="Layout"></nav>
+        <nav class="layouts" id="layouts" aria-label="Design"></nav>
       </details>
       <form class="search" id="search-form" role="search" autocomplete="off" novalidate>
         <label class="visually-hidden" for="address">Your address</label>
@@ -77,5 +68,6 @@
       <p>An AI slop project that uses the City of Philadelphia’s data. It isn’t run by the City, because they can’t do anything useful at all. Combines the City’s address records, holiday schedule and Emergency Management alerts for real-time updates and delays.</p>
     </details>
   </footer>
+  <nav class="flip" id="flip" aria-label="Philly designs" hidden></nav>
 </body>
 </html>

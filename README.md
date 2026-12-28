@@ -42,19 +42,30 @@ The city's holidays are computed for every year: the federal holidays, plus Good
 
 These match the City's notices for Thanksgiving and Christmas 2026 and the week of July 4, 2026.
 
-## Layouts
+## Designs
 
-The page has three layouts, switched from the menu in the header and remembered in the browser. Each says what to do, like "Put trash and recycling out tonight (Monday)", then the trash day, in as few words as it can. It always names the day, and the day the City collects is only ever called the trash day. On trash day it says to hurry all day, since the truck can come at any hour. Anything different goes underneath. The rest is under More. `site/view.js` draws them, and each has a stylesheet in `site/looks/`.
+The page has twelve designs, switched from the menu in the header and remembered in the browser: ten Philly ones, Material You and Apple. Each says what to do, like "Put trash and recycling out tonight (Monday)", in as few words as it can. It always names the day, and the day the City collects is only ever called the trash day. On trash day it says to hurry all day, since the truck can come at any hour. Anything different is noted by the answer.
 
-Each follows a published design system, with that system's own sizes, colors and components.
+The Philly designs are ten tries at the same page, until one is picked. The bar at the bottom goes through them. `site/philly.js` draws them, and `site/looks/philly.css` styles them. In all of them yellow means put it out, blue means trash day and red means there isn't one.
 
-| Layout | Design system | What it is |
-| --- | --- | --- |
-| Philly | The City of Philadelphia's Digital Standards and phila.gov theme | The parts of phila.gov's trash day page: an orange menu square and the bell on a dark blue header, a breadcrumb, a blue-ruled title, a bordered search field, grey status boxes, a light-blue box, a blue footer of links over a black bar |
-| Material You | Google's Material Design 3 | A rounded search bar, a tonal card with a filled button; in Philly blue, or the phone's own color where the browser shares it (Firefox on Android) |
-| Apple | Apple's Human Interface Guidelines for iOS | A large title, inset grouped lists, the system blue; light and dark |
+| Design | What it shows |
+| --- | --- |
+| Week | This week and the next two as rows of days |
+| Month | Two months at a time, to page through; tap a day for what happens on it |
+| Signal | A full screen of color: blue for later, yellow for tonight, orange for trash day |
+| Curb | A block of rowhouses, with the bins that go out at the curb |
+| Timeline | Each night to put it out, trash day and holiday, in order |
+| Tiles | The next trash day, recycling day and holiday, the next 7 days and the usual days |
+| Split | Trash on one side and recycling on the other, each with its next nights |
+| Tear-off | A wall calendar page for the next night, and one for each after it |
+| Schedule | A table of put-out nights and trash days |
+| Tabs | Next, Week, Month and Remind me |
 
-Philly looks like phila.gov's trash day page on purpose, with the bell from the City's logo beside the name. It leaves out the City's seal, navigation and "official website" wording, and About says the site isn't run by the City.
+They use the City of Philadelphia's published colors, type and icons, and the bell from the City's logo. They leave out the City's seal, navigation and "official website" wording, and About says the site isn't run by the City.
+
+Material You follows Google's Material Design 3, in Philly blue or the phone's own color where the browser shares it (Firefox on Android). Apple follows Apple's Human Interface Guidelines for iOS, light and dark. `site/view.js` draws both, with the rest under More. What every design shares is in `site/parts.js`.
+
+The icons in `site/icons.js` are Font Awesome Free's (CC BY 4.0), as in the City's component library.
 
 The fonts in `site/fonts/` are Montserrat and Open Sans (OFL) for Philly, and Roboto (Apache 2.0) for Material You.
 

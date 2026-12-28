@@ -14,6 +14,7 @@ const format = (options) => {
 };
 const longDate = format({ weekday: 'long', month: 'long', day: 'numeric' });
 const shortDate = format({ weekday: 'short', month: 'short', day: 'numeric' });
+const monthName = format({ month: 'long', year: 'numeric' });
 
 const NO_SECOND_IN_HOLIDAY_WEEK = 'No second trash day in holiday weeks.';
 
@@ -122,6 +123,49 @@ export function buildModel({ data, closures, now, today }) {
 export function weekOf(date) {
   const sunday = addDays(date, -new Date(at(date)).getUTCDay());
   return Array.from({ length: 7 }, (_, i) => addDays(sunday, i));
+}
+
+// daysFrom returns count days from start, each with the pickup on it, the one
+// that goes out that night, and the holiday, if there are any.
+export function daysFrom(model, start, count) {
+  const pickups = new Map();
+  for (const p of model.pickups) {
+    // A moved pickup can land on the day a second one was canceled.
+    if (!pickups.has(p.date) || p.state !== 'canceled') {
+      pickups.set(p.date, p);
+    }
+  }
+  const nights = new Map(model.pickups.filter((p) => p.goesOut).map((p) => [p.goesOut.date, p]));
+  const holidays = new Map(model.holidays.map((holiday) => [holiday.date, holiday.name]));
+  return Array.from({ length: count }, (_, i) => {
+    const date = addDays(start, i);
+    return {
+      ...describe(date, model.today),
+      day: Number(date.slice(8)),
+      pickup: pickups.get(date) ?? null,
+      goesOut: nights.get(date) ?? null,
+      holiday: holidays.get(date) ?? '',
+    };
+  });
+}
+
+// monthFrom returns the weeks of a month, given as YYYY-MM, that aren't over.
+// Days of the months either side are marked, to be left blank.
+export function monthFrom(model, month) {
+  const [start] = weekOf(`${month}-01`);
+  const last = new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5)), 0)).toISOString().slice(0, 10);
+  const weeks = Math.ceil(((at(last) - at(start)) / DAY_MS + 1) / 7);
+  const days = Array.from({ length: weeks }, (_, i) => daysFrom(model, addDays(start, i * 7), 7));
+  return {
+    name: monthName(`${month}-01`),
+    weeks: days.filter((week) => week[6].away >= 0).map((week) => (
+      week.map((d) => ({ ...d, isOutside: !d.date.startsWith(month) })))),
+  };
+}
+
+// addMonths moves a month, given as YYYY-MM.
+export function addMonths(month, n) {
+  return new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5)) - 1 + n, 1)).toISOString().slice(0, 7);
 }
 
 export { addDays, shortDate, longDate };

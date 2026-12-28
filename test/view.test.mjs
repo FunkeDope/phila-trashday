@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { buildModel } from '../site/model.js';
-import { detail, title } from '../site/view.js';
+import { detail, title } from '../site/parts.js';
 
 // The page's answer on a day, for one Wednesday trash day.
 const answer = (today, { time = '17:00', kinds = ['trash', 'recycling'] } = {}) => {

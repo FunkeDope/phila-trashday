@@ -12,6 +12,7 @@ import { displayAddress, normalizeAddress } from './address.js';
 import { lookup, lookupSimilar } from './ais.js';
 import { h, sourceLink } from './dom.js';
 import { SOURCES } from './explain.js';
+import { icon } from './icons.js';
 import { applyClosures, shareLive, showsSame } from './live.js';
 import { buildModel } from './model.js';
 import { sameLookup, Store } from './saved.js';
@@ -583,21 +584,24 @@ function layout() {
 
 function wireLayouts() {
   const menu = $('menu');
+  const choose = (id) => {
+    store.layout = id;
+    LAYOUTS.forEach((l, i) => buttons[i].setAttribute('aria-pressed', String(l.id === id)));
+    document.documentElement.dataset.layout = id;
+    menu.open = false;
+    flip(id, choose);
+    if (state.data) {
+      render();
+    }
+  };
   const buttons = LAYOUTS.map(({ id, name }) => h('button', {
     type: 'button',
     'aria-pressed': String(id === layout()),
-    onclick: () => {
-      store.layout = id;
-      buttons.forEach((b, j) => b.setAttribute('aria-pressed', String(LAYOUTS[j].id === id)));
-      document.documentElement.dataset.layout = id;
-      menu.open = false;
-      if (state.data) {
-        render();
-      }
-    },
+    onclick: () => choose(id),
   }, name));
-  $('layouts').replaceChildren(h('span', {}, 'Layout'), ...buttons);
+  $('layouts').replaceChildren(h('span', {}, 'Design'), ...buttons);
   document.documentElement.dataset.layout = layout();
+  flip(layout(), choose);
 
   // The menu closes on a click outside it, and on Escape.
   document.addEventListener('click', (e) => {
@@ -611,6 +615,30 @@ function wireLayouts() {
       menu.querySelector('summary').focus();
     }
   });
+}
+
+// flip draws the bar for going through the Philly designs one by one, while
+// one is being picked.
+function flip(id, choose) {
+  const designs = LAYOUTS.filter((l) => l.isPhilly);
+  const i = designs.findIndex((l) => l.id === id);
+  $('flip').hidden = i < 0;
+  if (i < 0) {
+    return;
+  }
+  const step = (n, label, glyph) => h('button', {
+    type: 'button',
+    'aria-label': label,
+    onclick: () => {
+      choose(designs[(i + n + designs.length) % designs.length].id);
+      window.scrollTo(0, 0);
+      $('flip').querySelector(n < 0 ? 'button' : 'button:last-child').focus({ preventScroll: true });
+    },
+  }, icon(glyph));
+  $('flip').replaceChildren(
+    step(-1, 'Previous design', 'left'),
+    h('span', { 'aria-live': 'polite' }, h('strong', {}, designs[i].name), ` ${i + 1} of ${designs.length}`),
+    step(1, 'Next design', 'right'));
 }
 
 // The links to the City's own pages, which a layout may show.
