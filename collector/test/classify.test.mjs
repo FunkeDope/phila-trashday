@@ -200,6 +200,13 @@ for (const [message, want] of [
   // It isn't clear for which of them the day is.
   ['On Wednesday, buses are suspended and trash collection is suspended.', ['possible 2026-01-28 2026-02-01']],
   ['Trash is suspended Friday, and pools are closed until further notice.', ['suspended 2026-01-30 2026-01-30']],
+  // Other ways to say it.
+  ['Trash collection will not occur Wednesday.', ['suspended 2026-01-28 2026-01-28']],
+  ['There won’t be trash collection Wednesday.', ['suspended 2026-01-28 2026-01-28']],
+  ['There will not be any trash or recycling pickup Wednesday.', ['suspended 2026-01-28 2026-01-28']],
+  ['There won’t be trash collection delays Wednesday.', []],
+  ['Trash collection is suspended for the next two days.', ['suspended 2026-01-27 2026-01-28']],
+  ['Trash collection is suspended for 3 days starting Wednesday.', ['suspended 2026-01-28 2026-01-30']],
   // Something else after it has days of its own.
   ['Trash is suspended today and schools are closed Wednesday.', ['suspended 2026-01-27 2026-01-27']],
   ['Trash is suspended today, and all City buildings are closed until Friday.', ['suspended 2026-01-27 2026-01-27']],

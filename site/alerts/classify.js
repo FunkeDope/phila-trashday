@@ -15,8 +15,8 @@ import { DATE_WORDS, datesIn, daysFrom } from './dates.js';
 const SERVICE = /\b(?:trash|recycl(?:ing|ables?)|garbage|refuse|sanitation collections?)\b/gi;
 const STOPPED = new RegExp([
   String.raw`\b(?:suspend(?:ed|ing|s)?|suspension|cancel(?:l?ed|l?ing|s)?|called off|halted|paused|on hold)\b`,
-  String.raw`\b(?:will not|won['’]t) (?:(?:be )?(?:collect|pick)\w*|take place)`,
-  String.raw`\bno (?:(?:trash|recycling|garbage|refuse|curbside|yard waste|and|or),? )+(?:pick[- ]?ups?|collections?)\b(?=[^\w\s]|$| (?:on|for|from|this|next|until|due|because|will|${DATE_WORDS})\b)`,
+  String.raw`\b(?:will not|won['’]t) (?:(?:be )?(?:collect|pick)\w*|take place|occur|happen)`,
+  String.raw`\b(?:no|(?:will not|won['’]t) be(?: any| a)?) (?:(?:trash|recycling|garbage|refuse|curbside|yard waste|and|or),? )+(?:pick[- ]?ups?|collections?)\b(?=[^\w\s]|$| (?:on|for|from|this|next|until|due|because|will|${DATE_WORDS})\b)`,
   String.raw`\bno (?:pick[- ]?ups?|collections?) of (?:trash|recycling|garbage|refuse)\b`,
 ].join('|'), 'i');
 const DELAYED = /\b(?:delay(?:ed|s)?|behind schedule|days? behind|postponed?)\b/i;
@@ -33,6 +33,9 @@ const PAST = /\b(?:was|were|had been|(?<!\b(?:is|are) )being)\b/i;
 const OPEN_ENDED = /\buntil further notice\b/i;
 // "Trash is suspended Friday, and pools are closed until further notice".
 const OTHERS_OPEN_ENDED = /\b(?:is|are|will)\b.*\buntil further notice\b/i;
+// "For the next two days".
+const NUMBERS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven'];
+const DAY_COUNT = new RegExp(String.raw`\bfor (?:the )?(?:next )?(${NUMBERS.join('|')}|[1-7]) days\b`, 'i');
 const REST_OF_WEEK = /\b(?:rest|remainder|end) of (?:the|this) week\b/i;
 
 const RESUMED = /\b(?:resum(?:e|es|ed|ing)|back (?:to normal|on (?:schedule|track)))\b/i;
@@ -214,6 +217,10 @@ function stoppedDates(clause, end, sent, isPast) {
   const [restart] = datesIn(after, sent);
   if (restart) {
     return [...dates, ...daysFrom(from, addDays(restart, -1))];
+  }
+  const count = DAY_COUNT.exec(when)?.[1].toLowerCase();
+  if (count && dates.length <= 1) {
+    return daysFrom(from, addDays(from, (Number(count) || NUMBERS.indexOf(count) + 1) - 1));
   }
   if (REST_OF_WEEK.test(when) || (dates.length === 0 && /\bthis week\b/i.test(text + when))) {
     return daysFrom(from, endOfWeek(from));
