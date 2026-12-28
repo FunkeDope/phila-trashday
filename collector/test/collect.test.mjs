@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { collect, readPublished } from '../index.mjs';
-import { fetchAlerts, toText } from '../oem.mjs';
+import { fetchAlerts, toText } from '../../site/alerts/oem.js';
 
 const now = Date.parse('2026-07-17T09:37:00Z');
 const answer = (body, status = 200) => async () => new Response(typeof body === 'string' ? body : JSON.stringify(body), { status });

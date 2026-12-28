@@ -1,10 +1,11 @@
 // Finds an address's schedule and hands it to view.js. The city's
-// records give an address's pickup days; the schedule for those days, and any
-// closures, are files on this site.
+// records give an address's pickup days, and the schedule for those days is a
+// file on this site. Closures are checked live (live.js).
 
 import { displayAddress, normalizeAddress } from './address.js';
 import { lookup, lookupSimilar } from './ais.js';
 import { h } from './dom.js';
+import { applyClosures, readLive } from './live.js';
 import { buildModel } from './model.js';
 import { Store } from './saved.js';
 import { today } from './status.js';
@@ -210,6 +211,16 @@ async function getJSON(path) {
   return res.json();
 }
 
+// readClosures checks the City's alerts now, or falls back to the copy
+// published with the site.
+async function readClosures() {
+  try {
+    return await readLive(Date.now());
+  } catch {
+    return getJSON('data/closures.json');
+  }
+}
+
 // showProperty shows the schedule for a property's days. warning is set when
 // they're from an older lookup.
 async function showProperty(property, warning) {
@@ -218,7 +229,7 @@ async function showProperty(property, warning) {
     showError(`The City lists no collection day for ${displayAddress(address)}.`);
     return;
   }
-  const [schedule, closures] = await Promise.allSettled([getJSON(`schedules/${days}.json`), getJSON('data/closures.json')]);
+  const [schedule, closures] = await Promise.allSettled([getJSON(`schedules/${days}.json`), readClosures()]);
   if (schedule.status === 'rejected') {
     showError('The schedule didn\'t load. Check your connection and try again.');
     return;
@@ -227,8 +238,9 @@ async function showProperty(property, warning) {
     store.remember({ address, days, centerCity }, Date.now());
   }
   store.current = address;
-  state.data = { ...schedule.value, address, days, centerCity, warning };
   state.closures = closures.status === 'fulfilled' ? closures.value : null;
+  const data = state.closures ? applyClosures(schedule.value, state.closures.closures) : schedule.value;
+  state.data = { ...data, address, days, centerCity, warning };
   render();
 }
 

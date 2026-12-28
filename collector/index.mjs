@@ -10,8 +10,8 @@ import { writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 
-import { classify } from './classify.mjs';
-import { fetchAlerts } from './oem.mjs';
+import { classify } from '../site/alerts/classify.js';
+import { fetchAlerts } from '../site/alerts/oem.js';
 
 const SCHEMA_VERSION = 1;
 

@@ -3,7 +3,7 @@
 // A new pickup date is never worked out here. The city has skipped pickups
 // outright, so moving them by the number of closed days would be a guess.
 
-import { addDays, datesIn, endOfWeek, local } from './dates.mjs';
+import { addDays, datesIn, endOfWeek, local } from './dates.js';
 
 const SERVICE = /\b(trash|recycl(?:ing|ables?)|garbage|refuse|sanitation collections?)\b/i;
 const STOPPED = /\b(suspend(?:ed|ing|s)?|suspension|cancel(?:l?ed|l?ing|s)?|will not (?:be )?(?:collect|pick)\w*|no (?:trash|recycling|garbage|refuse|curbside)\b[^.]{0,40}(?:pick-?ups?|collections?))\b/i;

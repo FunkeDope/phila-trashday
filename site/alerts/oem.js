@@ -1,19 +1,26 @@
 // Reads the Philadelphia Office of Emergency Management's alerts from its
 // public Everbridge (Nixle) feed.
 
+// The page reads it here. The build's collector (collector/) reads it too, for
+// the copy published with the site and the calendars.
+
 export const OEM_URL =
   'https://member.everbridge.net/nixle/eventSubscription/453003085612339/60423/page?pageNo=1&pageSize=100';
+
+// RELAY_URL is the same feed through a Cloudflare Worker (trash-relay, in the
+// owner's skiddie.life repository), because the feed has no CORS header and a
+// browser can't read it from another site.
+export const RELAY_URL = 'https://trash-relay.kyle5077.workers.dev/alerts';
 
 const TIMEOUT_MS = 20_000;
 
 // fetchAlerts returns the newest alerts. Anything but a well-formed,
 // non-empty list is an error: an empty answer means the feed broke, not that
 // there are no closures.
-export async function fetchAlerts(url = OEM_URL, fetchFn = fetch) {
-  const res = await fetchFn(url, {
-    headers: { accept: 'application/json', 'user-agent': 'phila-trashday-collector/1.0' },
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  });
+export async function fetchAlerts(url = OEM_URL, fetchFn = fetch, timeout = TIMEOUT_MS) {
+  // A browser sets its own user agent; Node takes this one.
+  const headers = typeof window === 'undefined' ? { accept: 'application/json', 'user-agent': 'phila-trashday-collector/1.0' } : { accept: 'application/json' };
+  const res = await fetchFn(url, { headers, signal: AbortSignal.timeout(timeout) });
   if (!res.ok) {
     throw new Error(`OEM feed answered ${res.status}`);
   }

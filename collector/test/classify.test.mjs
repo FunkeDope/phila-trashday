@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { classify } from '../classify.mjs';
-import { normalize } from '../oem.mjs';
+import { classify } from '../../site/alerts/classify.js';
+import { normalize } from '../../site/alerts/oem.js';
 
 // Real alerts from the feed, July 2025 to November 2026, with their HTML
 // reduced to plain paragraphs.

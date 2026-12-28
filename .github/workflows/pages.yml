@@ -6,9 +6,6 @@ name: Pages
 on:
   push:
     branches: [main]
-  schedule:
-    # Every 15 minutes, away from the hour, when GitHub's schedules run late.
-    - cron: "7,22,37,52 * * * *"
   workflow_dispatch: {}
 
 permissions:

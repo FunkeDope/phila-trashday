@@ -8,8 +8,8 @@ This is a fork of [zackwag/phila-trashday](https://github.com/zackwag/phila-tras
 
 A schedule depends only on an address's pickup days, the holidays and any closures, so every schedule is generated ahead of time.
 
-1. Every 15 minutes, a GitHub Actions workflow reads the alerts of the Philadelphia Office of Emergency Management (OEM) and works out which days have closures (`collector/`).
-2. It generates a schedule and calendars for every combination of pickup days (`cmd/generate`), and deploys them with the page (`site/`).
+1. When the code changes, a GitHub Actions workflow generates a schedule and calendars for every combination of pickup days (`cmd/generate`), and deploys them with the page (`site/`). It also saves a copy of the closures in the alerts of the Philadelphia Office of Emergency Management (OEM) at that moment (`collector/`).
+2. Each time the page opens, it reads OEM's alerts through a Cloudflare Worker, `trash-relay` (in the owner's skiddie.life repository), and works out the closures itself (`site/alerts/`, `site/live.js`). The feed has no CORS header, so a browser can't read it directly. If the relay doesn't answer, the page uses the saved copy and says how old it is.
 3. The page looks an address up in the city's [AIS API](https://api.phila.gov/ais/v1/) to get its pickup days, and loads the files for them.
 
 Addresses are suggested as you type from the city's property records on [Carto](https://phl.carto.com), and from AIS for the ones they don't have. The house number goes from the browser to Carto, and the address to AIS. Saved addresses stay in the browser's local storage.
@@ -60,7 +60,7 @@ Set-out hours follow the City's rules: from 5 PM to 7 AM from October to March, 
 | `calendars/{days}/{reminder}.ics` | The same as a calendar, with a reminder the night before at `1800`, `1900`, `2000`, `2100` or `2200`, or `off` |
 | `data/closures.json` | The closures, the alert behind each one, and when alerts were last read |
 
-A pickup's ID is its usual date plus its slot, like `2026-11-11-primary`, so a calendar shows a moved pickup as moved. Calendar apps refresh on their own schedule, so check the page for a same-day closure.
+A pickup's ID is its usual date plus its slot, like `2026-11-11-primary`, so a calendar shows a moved pickup as moved. Calendars get holiday changes, but closures only as of the last deploy, so check the page for a closure.
 
 ## Hosting your own
 

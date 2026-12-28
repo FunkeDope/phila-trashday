@@ -2,7 +2,7 @@
 
 ## Project overview
 
-phila-trashday tells Philadelphia residents when to put out trash and recycling. It's a static site on GitHub Pages, rebuilt every 15 minutes: a Node collector turns the city's emergency alerts into `closures.json`, a Go generator writes a schedule and calendars for every combination of pickup days, and the page looks up an address's days in the city's AIS API and loads the matching files. Neither side has dependencies, and the page has no build step.
+phila-trashday tells Philadelphia residents when to put out trash and recycling. It's a static site on GitHub Pages, built when the code changes: a Go generator writes a schedule and calendars for every combination of pickup days, and the page looks up an address's days in the city's AIS API and loads the matching file. The page reads the city's emergency alerts itself, through the Cloudflare Worker `trash-relay`, and marks closures with `site/alerts/` (shared with the build's collector, which saves a fallback copy in `closures.json`). Neither side has dependencies, and the page has no build step.
 
 ## Build / Run
 
@@ -28,7 +28,7 @@ npm test
 
 ## Repository structure
 
-- `collector/`: reads OEM's alerts (`oem.mjs`), works out closures (`classify.mjs`, `dates.mjs`), and writes `closures.json` (`index.mjs`).
+- `site/alerts/`: reads OEM's alerts (`oem.js`) and works out closures (`classify.js`, `dates.js`). The page uses it through `site/live.js`; `collector/index.mjs` uses it at build to write the fallback `closures.json`.
 - `cmd/generate/`: writes the site.
 - `internal/schedule/`: the pickup, holiday and closure rules. Pure functions, no I/O.
 - `internal/ical/`: the iCalendar writer.
@@ -41,7 +41,7 @@ npm test
 - Never infer a new date for a suspended pickup. Fill `moves` only with dates the City states.
 - A feed that fails or comes back empty is a failure, never "no closures".
 - The schedule rules live only in Go. Don't repeat them in JavaScript.
-- Dates in Go are `time.Time` at midnight UTC, made with `schedule.Day`. Dates in the collector are `YYYY-MM-DD` strings.
+- Dates in Go are `time.Time` at midnight UTC, made with `schedule.Day`. Dates in `site/alerts/` are `YYYY-MM-DD` strings.
 - A pickup's ID is its usual date plus its slot. Never derive it from the moved date: calendars match events by UID.
 - Don't fetch anything from phila.gov that blocks scripts (`www.phila.gov`, `api.phila.gov/phila/trashday`), and don't work around the block.
 - The page builds the DOM with `textContent`, never `innerHTML`, and drops links that aren't `http` or `https`. Alerts and addresses are written elsewhere.
