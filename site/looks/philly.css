@@ -5,8 +5,9 @@
    head. The bell is from the City's logo; the seal and "official website"
    wording are left out. Fonts (OFL) are in fonts/.
 
-   The default is plain. In the others yellow means put it out, blue means
-   trash day and red means there isn't one. */
+   Blue is a trash day with recycling, and red is a day without one. A
+   trash-only day is orange in the default. The others use yellow for the
+   nights to put it out, which orange is too close to, so there it's black. */
 
 @font-face {
   font-family: Montserrat;
@@ -55,6 +56,7 @@ html:not([data-layout="material"], [data-layout="apple"]) {
   --red: #cc3000;
   --pink: #fde3dc;
   --green: #28850f;
+  --trash-only: #3a3a3a;
   --ink: #111;
   --soft: #444;
   --line: #cfcfcf;
@@ -485,6 +487,15 @@ html:not([data-layout="material"], [data-layout="apple"]) {
     background: var(--navy);
   }
 
+  /* The two kinds of trash day have to be told apart at a glance. */
+  .is-pickup:is(.day, .swatch):not(.is-trash-only) {
+    background: var(--blue);
+  }
+
+  .is-trash-only {
+    background: var(--trash-only);
+  }
+
   .is-pickup.is-night {
     box-shadow: inset 0 -0.6rem var(--yellow);
   }
@@ -516,6 +527,20 @@ html:not([data-layout="material"], [data-layout="apple"]) {
     width: 1.1rem;
     height: 1.1rem;
     border-radius: 4px;
+  }
+
+  .usual-days li {
+    display: grid;
+    grid-template-columns: 0.95rem 6rem 1fr;
+    gap: 0.6rem;
+    align-items: center;
+    padding: 0.2rem 0;
+  }
+
+  .usual > a {
+    display: inline-block;
+    margin-top: 0.35rem;
+    font-size: 0.9rem;
   }
 
   .week-days {
@@ -620,6 +645,8 @@ html[data-layout="standard"] {
 }
 
 .philly.standard {
+  --trash-only: #f99300;
+
   .wrap {
     max-width: 40rem;
     padding: 0 var(--pad);
@@ -651,9 +678,18 @@ html[data-layout="standard"] {
 
   .standard-list li {
     display: grid;
-    grid-template-columns: 7rem 1fr;
+    grid-template-columns: 6.6rem 0.95rem 1fr;
+    gap: 0.6rem;
     padding: 0.6rem 0;
     border-top: 1px solid var(--line);
+  }
+
+  .standard-list .swatch {
+    margin-top: 0.3rem;
+  }
+
+  .standard-list .swatch.is-off {
+    margin-top: 0.7rem;
   }
 
   .standard-list li:last-child {
@@ -712,7 +748,12 @@ html[data-layout="standard"] {
   .is-pickup .day-number {
     font-weight: 700;
     color: #fff;
-    background: var(--navy);
+    background: var(--blue);
+  }
+
+  .is-trash-only .day-number {
+    color: #111;
+    background: var(--trash-only);
   }
 
   .is-off .day-number {
@@ -902,7 +943,7 @@ html[data-layout="standard"] {
     font: 700 1.1rem/1.3 var(--heading);
   }
 
-  .step:is(.is-night, .is-pickup, .is-off) {
+  .step:is(.is-night, .is-pickup, .is-off, .is-trash-only) {
     color: inherit;
     background-color: transparent;
     box-shadow: none;
@@ -919,12 +960,21 @@ html[data-layout="standard"] {
 
   .is-pickup .step-dot {
     color: #fff;
-    background: var(--navy);
-    border-color: var(--navy);
+    background: var(--blue);
+    border-color: var(--blue);
   }
 
   .is-pickup .step-text {
     background: var(--sky);
+  }
+
+  .is-trash-only .step-dot {
+    background: var(--trash-only);
+    border-color: var(--trash-only);
+  }
+
+  .is-trash-only .step-text {
+    background: #e6e6e6;
   }
 
   .is-off .step-dot {
@@ -994,7 +1044,7 @@ html[data-layout="standard"] {
 
   .tile-recycling {
     color: #fff;
-    background: var(--navy);
+    background: var(--blue);
   }
 
   .tile-week {

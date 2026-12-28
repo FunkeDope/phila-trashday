@@ -69,6 +69,19 @@ function saved(model, actions) {
   return section('saved', 'Saved addresses', others.length > 0 && h('div', { class: 'saved-others' }, others), form, status);
 }
 
+// isTrashOnly is a second pickup of the week, which doesn't take recycling.
+const isTrashOnly = (p) => isOn(p) && !p.kinds.includes('recycling');
+
+// usual says whether the address gets two pickups a week, and what each takes.
+function usual({ normal, twice }) {
+  const day = ({ name }, what, look) => h('li', {}, h('span', { class: `swatch is-pickup ${look}` }), h('strong', {}, name), h('span', {}, what));
+  return section('usual', `Twice-a-week pickup: ${twice.isEligible ? 'Yes' : 'No'}`,
+    h('ul', { class: 'usual-days' },
+      day(normal.first, 'Trash + recycling', ''),
+      normal.second && day(normal.second, 'Trash only', 'is-trash-only')),
+    sourceLink(normal.record, 'Source'));
+}
+
 // tools are the same at the foot of every design.
 const tools = (model, actions) => h('div', { class: 'tools wrap' }, remind(model, actions), saved(model, actions), sources(model));
 
@@ -92,6 +105,7 @@ function dayClass(d) {
     d.away === 0 && 'is-today',
     d.away < 0 && 'is-past',
     isOn(d.pickup) && 'is-pickup',
+    isTrashOnly(d.pickup) && 'is-trash-only',
     d.pickup && isOff(d.pickup) && 'is-off',
     d.goesOut && 'is-night',
     d.holiday && 'is-holiday',
@@ -110,9 +124,13 @@ const after = (model, count) => model.pickups.filter((p) => p.date > model.next.
 // The designs.
 
 // Default: the answer, the next trash days and a calendar.
-const KEY = [['is-pickup', 'Trash day'], ['is-off', 'No trash day'], ['is-today', 'Today']];
-
 function calendar(model) {
+  const key = [
+    ['is-pickup', 'Trash + recycling'],
+    model.twice.isEligible && ['is-pickup is-trash-only', 'Trash only'],
+    ['is-off', 'No trash day'],
+    ['is-today', 'Today'],
+  ].filter(Boolean);
   const [sunday] = weekOf(model.today);
   const days = daysFrom(model, sunday, 35);
   return section('calendar', 'Calendar',
@@ -122,16 +140,18 @@ function calendar(model) {
         // The month is named where one starts.
         h('span', { class: 'calendar-month' }, (i === 0 || d.day === 1) && monthDay(d).slice(0, 3)),
         h('span', { class: 'day-number' }, d.day))))),
-    h('ul', { class: 'key' }, KEY.map(([name, text]) => h('li', {}, h('span', { class: `swatch ${name}` }), text))));
+    h('ul', { class: 'key' }, key.map(([name, text]) => h('li', {}, h('span', { class: `swatch ${name}` }), text))));
 }
 
 const standard = (model) => h('div', { class: 'wrap' },
   headline(model),
   h('p', { class: 'standard-detail' }, detail(model)),
   alerts(model),
+  usual(model),
   // The alerts already say what changed about the next one.
   section('coming', 'Next trash days', h('ol', { class: 'standard-list' }, [model.next, ...after(model, 5)].map((p) => (
     h('li', {}, h('strong', {}, p.short),
+      h('span', { class: `swatch ${isOff(p) ? 'is-off' : 'is-pickup'}${isTrashOnly(p) ? ' is-trash-only' : ''}` }),
       h('span', {}, isOff(p) ? change(p) : [
         kindsText(p.kinds), p !== model.next && change(p) && h('span', { class: 'standard-change' }, change(p)),
       ])))))),
@@ -210,7 +230,7 @@ function timeline(model) {
     d.holiday && { d, kind: 'holiday', glyph: 'holiday', title: d.holiday, text: 'City holiday' },
     d.pickup && (isOff(d.pickup)
       ? { d, kind: 'off', glyph: 'none', title: 'No trash day', text: d.pickup.alert?.text ?? d.pickup.holiday }
-      : { d, kind: 'pickup', glyph: 'check', title: 'Trash day', text: change(d.pickup) || kindsText(d.pickup.kinds) }),
+      : { d, kind: isTrashOnly(d.pickup) ? 'pickup is-trash-only' : 'pickup', glyph: 'check', title: 'Trash day', text: change(d.pickup) || kindsText(d.pickup.kinds) }),
     d.goesOut && { d, kind: 'night', glyph: 'moon', title: `Put ${d.goesOut.kinds.join(' + ')} out`, text: d.away === 0 ? 'Tonight' : 'At night' },
   ].filter(Boolean)).slice(0, 10);
   return [
@@ -244,7 +264,7 @@ function tiles(model) {
           h('span', { class: 'day-name' }, dayName(d)), h('span', { class: 'day-number' }, d.day), dayMarks(d)))))),
     holiday && h('div', { class: 'tile tile-holiday' }, icon('holiday'), h('h3', {}, 'Next holiday'),
       h('p', { class: 'tile-day' }, holiday.name), h('p', {}, holiday.short)),
-    h('div', { class: 'tile tile-usual' }, h('h3', {}, 'Usual days'),
+    h('div', { class: 'tile tile-usual' }, h('h3', {}, `Twice-a-week pickup: ${model.twice.isEligible ? 'Yes' : 'No'}`),
       h('p', { class: 'tile-day' }, model.normal.first.name), h('p', {}, 'Trash + recycling'),
       model.normal.second && [h('p', { class: 'tile-day' }, model.normal.second.name), h('p', {}, 'Trash only')]));
 }
@@ -292,5 +312,7 @@ export const PHILLY = [
     model.next
       ? draw(model)
       : h('div', { class: 'wrap' }, h('h2', { class: 'say' }, 'No trash day scheduled'), alerts(model)),
+    // The default and Tiles say it higher up.
+    !['standard', 'tiles'].includes(id) && h('div', { class: 'wrap' }, usual(model)),
     tools(model, actions)),
 }));

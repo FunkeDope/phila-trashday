@@ -8,7 +8,7 @@ export const weekday = (d) => d.long.split(',')[0];
 // keep holds words on one line, like 7 AM.
 export const keep = (text) => text.replaceAll(' ', '\u00a0');
 export const isOff = (p) => p.state === 'canceled' || p.state === 'suspended';
-export const kindsText = (kinds) => (kinds.length === 2 ? 'Trash + recycling' : upperFirst(kinds[0] ?? ''));
+export const kindsText = (kinds) => (kinds.length === 2 ? 'Trash + recycling' : upperFirst(`${kinds[0] ?? ''} only`));
 
 
 // cite links a line to the City pages it comes from.

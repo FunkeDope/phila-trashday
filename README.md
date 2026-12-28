@@ -50,7 +50,7 @@ The page has eight designs, switched from the menu in the header and remembered 
 
 | Design | What it shows |
 | --- | --- |
-| Default | The answer, the next trash days and a five-week calendar, kept plain |
+| Default | The answer, whether the address gets two pickups a week, the next trash days and a five-week calendar, kept plain |
 | Curb | A block of rowhouses, with the bins that go out at the curb |
 | Timeline | Each night to put it out, trash day and holiday, in order |
 | Tiles | The next trash day, recycling day and holiday, the next 7 days and the usual days |
