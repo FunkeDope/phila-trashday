@@ -1,28 +1,26 @@
-// Finds an address's schedule and shows it with the reason and source for each
-// date. The city's records give an address's pickup days; the schedule for
-// those days, and any closures, are files on this site.
+// Finds an address's schedule and hands it to the chosen design. The city's
+// records give an address's pickup days; the schedule for those days, and any
+// closures, are files on this site.
 
 import { displayAddress, normalizeAddress } from './address.js';
 import { lookup, lookupSimilar } from './ais.js';
-import { explain, recordSource, setOut, SOURCES } from './explain.js';
+import { DESIGNS } from './designs/index.js';
+import { h } from './dom.js';
+import { buildModel } from './model.js';
 import { Store } from './saved.js';
-import { checkedNote, closureNotice, today } from './status.js';
+import { today } from './status.js';
 import { Suggester } from './suggest.js';
 
 const DEFAULT_ALARM = '20:00';
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-// How far ahead the list goes before "Show the full year".
-const UPCOMING_DAYS = 42;
+const ALARMS = [
+  ['18:00', '6 PM'], ['19:00', '7 PM'], ['20:00', '8 PM'], ['21:00', '9 PM'], ['22:00', '10 PM'], ['off', 'No reminder'],
+].map(([value, label]) => ({ value, label }));
 
 // How many addresses to offer when one could mean several.
 const MAX_CHOICES = 10;
 
 // How long to wait for more typing before asking the city's lookup.
 const LOOKUP_PAUSE_MS = 500;
-
-// How long "Remove" waits for its confirming second click.
-const CONFIRM_MS = 4000;
 
 const $ = (id) => document.getElementById(id);
 
@@ -45,11 +43,9 @@ const state = {
   data: null,
   // closures is closures.json, or null if it couldn't be read.
   closures: null,
-  showAll: false,
+  // design is the module of the design being used.
+  design: null,
 };
-
-// IS_APPLE picks the copy shortcut to suggest if copying fails.
-const IS_APPLE = /Mac|iPhone|iPad/.test(navigator.platform);
 
 // copyField copies a text field's value and reports whether it worked. The
 // Clipboard API only exists on HTTPS pages, and on the network this page is
@@ -80,323 +76,88 @@ async function copyField(field) {
   return copied;
 }
 
-// Dates. Schedules have calendar dates as YYYY-MM-DD; they're read as local
-// midnight, like today's.
+// What designs show and do
 
-function parseDate(s) {
-  const [y, m, d] = s.split('-').map(Number);
-  return new Date(y, m - 1, d);
+function calendarLinks() {
+  const alarm = ALARMS.some((a) => a.value === store.alarm) ? store.alarm : DEFAULT_ALARM;
+  const url = siteURL(`calendars/${state.data.days}/${alarm.replace(':', '')}.ics`).toString();
+  return { alarm, url, webcal: url.replace(/^https?:/, 'webcal:'), json: siteURL(`schedules/${state.data.days}.json`).toString() };
 }
 
-function daysFrom(from, to) {
-  return Math.round((to - from) / DAY_MS);
-}
-
-function addDays(date, n) {
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + n);
-}
-
-const fmt = (options) => new Intl.DateTimeFormat('en-US', options);
-const longDate = fmt({ weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
-const monthDay = fmt({ month: 'short', day: 'numeric' });
-const shortDate = fmt({ weekday: 'short', month: 'short', day: 'numeric' });
-
-// binsPhrase names what's collected, like "Trash and recycling".
-function binsPhrase(kinds) {
-  return kinds.includes('recycling') ? 'Trash and recycling' : 'Trash only';
-}
-
-// Elements
-
-// link makes a link to a source.
-function link({ title, url }) {
-  const a = document.createElement('a');
-  a.href = url;
-  a.rel = 'noopener noreferrer';
-  a.textContent = title;
-  return a;
-}
-
-// cite returns what to append to say where something comes from.
-function cite(...sources) {
-  const parts = [sources.length > 1 ? ' Sources: ' : ' Source: '];
-  sources.forEach((source, i) => parts.push(...(i > 0 ? [', '] : []), link(source)));
-  return [...parts, '.'];
-}
-
-function bold(text) {
-  const b = document.createElement('b');
-  b.textContent = text;
-  return b;
-}
-
-function row(...cells) {
-  const tr = document.createElement('tr');
-  tr.append(...cells);
-  return tr;
-}
-
-function cell(...content) {
-  const td = document.createElement('td');
-  td.append(...content);
-  return td;
-}
-
-function headerCell(text) {
-  const th = document.createElement('th');
-  th.scope = 'row';
-  th.textContent = text;
-  return th;
-}
-
-// The schedule
-
-// why returns the reason for a pickup, with its source.
-function why(item, holidays) {
-  const { text, source } = explain(item, holidays);
-  return source ? [text, ...cite(source)] : [text];
-}
-
-// noticeParts returns what to say about a pickup's closure, with the alert
-// it comes from.
-function noticeParts(notice) {
-  if (!notice.title) {
-    return [notice.text];
-  }
-  const alert = notice.url ? link({ title: notice.title, url: notice.url }) : notice.title;
-  return [`${notice.text} City alert: `, alert];
-}
-
-function renderNext(data) {
-  const now = today();
-  const upcoming = data.collections.filter((c) => parseDate(c.date) >= now);
-  // A suspended pickup isn't the next one, but it's the first thing to know.
-  const next = upcoming.find((c) => c.status !== 'suspended');
-  const affected = upcoming
-    .slice(0, next ? upcoming.indexOf(next) + 1 : undefined)
-    .filter((c) => closureNotice(c, state.closures));
-
-  $('closure').hidden = affected.length === 0;
-  $('closure').replaceChildren(...affected.map((c) => {
-    const p = document.createElement('p');
-    p.append(bold(`${shortDate.format(parseDate(c.date))}: `), ...noticeParts(closureNotice(c, state.closures)));
-    return p;
-  }));
-
-  const checked = checkedNote(state.closures, Date.now());
-  const none = checked.known && affected.length === 0 ? 'None affecting this pickup. ' : '';
-  $('checked').replaceChildren(none, checked.text, ...cite(SOURCES.alerts));
-
-  $('set-out-row').hidden = !next;
-  if (!next) {
-    $('next').textContent = 'None found.';
-    $('why').textContent = '';
-    return;
-  }
-  const date = parseDate(next.date);
-  const days = daysFrom(now, date);
-  const relative = ['today', 'tomorrow'][days] ?? `in ${days} days`;
-  $('next').replaceChildren(bold(longDate.format(date)), ` (${relative})`, document.createElement('br'), binsPhrase(next.kinds));
-  const reason = explain(next, data.holidays);
-  const source = reason.isRegular ? recordSource(data.address) : reason.source;
-  $('why').replaceChildren(reason.text, ...(source ? cite(source) : []));
-  // Without this, a second pickup that's due first would seem forgotten.
-  for (const s of data.skipped.filter((d) => parseDate(d.date) >= now && d.date < next.date)) {
-    const p = document.createElement('p');
-    p.append(bold(`No pickup ${shortDate.format(parseDate(s.date))}. `), ...why({ ...s, skipped: true }, data.holidays));
-    $('why').append(p);
-  }
-
-  const { evening, from, until } = setOut(next.date, data.centerCity);
-  const night = days === 1 ? 'Tonight' : shortDate.format(parseDate(evening));
-  const area = data.centerCity ? ' These are Center City’s hours (Vine to Bainbridge St, river to river).' : '';
-  $('set-out').replaceChildren(
-    bold(`${night}, ${from}`), ` to ${shortDate.format(date)}, ${until}.${area}`, ...cite(SOURCES.rules),
-  );
-}
-
-// renderNormal shows the days without holidays or closures, and whether the
-// address has two of them.
-function renderNormal(data) {
-  const record = recordSource(data.address);
-  const second = data.secondary_day;
-  const rows = [row(headerCell(data.primary_day), cell('Trash and recycling'))];
-  if (second) {
-    rows.push(row(headerCell(second), cell('Trash only. Recycling is collected once a week.')));
-  }
-  rows.push(row(headerCell('Twice a week'), second
-    ? cell(bold('Yes.'), ` The City’s record for this address lists ${second} as a second trash day.`, ...cite(record))
-    : cell(bold('No.'), ' The City’s record for this address lists no second trash day.', ...cite(record))));
-  rows.push(row(headerCell('Who gets two'), cell(
-    'Areas the City chose for high population density, many multi-family homes and limited room to store trash. '
-    + 'South Philadelphia and Center City: Callowhill St to Pattison Ave, 30th St to Delaware Ave. '
-    + 'North Philadelphia: Vine St to Hunting Park Ave west of Broad St, and Vine St to Glenwood Ave east of it. '
-    + 'There’s no second pickup in a week with a City holiday.',
-    ...cite(SOURCES.twiceSouth, SOURCES.twice),
-  )));
-  rows.push(row(headerCell('Check it'), cell(link(SOURCES.lookup), ' or the ', link(record), '.')));
-  $('normal').replaceChildren(...rows);
-}
-
-function upcomingRow(item, holidays) {
-  const date = shortDate.format(parseDate(item.date));
-  const collected = item.skipped ? 'No pickup' : binsPhrase(item.kinds);
-  const reason = cell(...why(item, holidays));
-  const notice = item.skipped ? null : closureNotice(item, state.closures);
-  if (notice) {
-    reason.append(' ', ...noticeParts(notice));
-  }
-  const tr = row(cell(date), cell(collected), reason);
-  tr.classList.toggle('is-off', Boolean(item.skipped) || item.status === 'suspended');
-  tr.classList.toggle('is-changed', Boolean(item.skipped || item.moved || item.status));
-  return tr;
-}
-
-function renderUpcoming(data) {
-  const now = today();
-  const items = [
-    ...data.collections,
-    ...data.skipped.map((s) => ({ ...s, skipped: true })),
-  ].filter((item) => parseDate(item.date) >= now).sort((a, b) => a.date.localeCompare(b.date));
-  const cutoff = addDays(now, UPCOMING_DAYS);
-  const shown = state.showAll ? items : items.filter((item) => parseDate(item.date) <= cutoff);
-  $('upcoming').replaceChildren(...shown.map((item) => upcomingRow(item, data.holidays)));
-  $('more').hidden = shown.length === items.length;
-}
-
-function renderHolidays(data) {
-  const now = today();
-  const upcoming = data.holidays.filter((h) => parseDate(h.date) >= now);
-  $('holidays-block').hidden = upcoming.length === 0;
-  $('holidays').replaceChildren(...upcoming.map((h) => (
-    row(cell(shortDate.format(parseDate(h.date))), cell(h.name || 'Holiday')))));
-}
-
-function renderSources(data) {
-  const sources = [recordSource(data.address), ...Object.values(SOURCES)];
-  $('sources').replaceChildren(...sources.map((source) => {
-    const li = document.createElement('li');
-    li.append(link(source));
-    if (source.quote) {
-      const q = document.createElement('q');
-      q.textContent = source.quote;
-      li.append(q);
-    }
-    if (source.note) {
-      const note = document.createElement('div');
-      note.className = 'muted';
-      note.textContent = source.note;
-      li.append(note);
-    }
-    return li;
+function savedAddresses() {
+  return store.saved.map((a) => ({
+    id: a.address, label: a.label, address: displayAddress(a.address), isDefault: a.default, isCurrent: a.address === state.data?.address,
   }));
 }
 
-// The calendar feed
-
-function renderFeed(data) {
-  const remembered = store.alarm;
-  const picker = $('alarm');
-  picker.value = [...picker.options].some((o) => o.value === remembered) ? remembered : DEFAULT_ALARM;
-  const link = siteURL(`calendars/${data.days}/${picker.value.replace(':', '')}.ics`).toString();
-  $('feed-url').value = link;
-  $('subscribe').href = link.replace(/^https?:/, 'webcal:');
-  $('json-link').href = siteURL(`schedules/${data.days}.json`).toString();
+function currentModel() {
+  const now = Date.now();
+  const model = buildModel({ data: state.data, closures: state.closures, now, today: isoDate(today(now)) });
+  const saved = savedAddresses();
+  return { ...model, calendar: { alarms: ALARMS, ...calendarLinks() }, saved, savedAs: saved.find((a) => a.isCurrent) ?? null };
 }
 
-// Saved addresses
-
-let removeTimer = 0;
-
-function resetRemove() {
-  clearTimeout(removeTimer);
-  removeTimer = 0;
-  $('remove-saved').textContent = 'Remove';
+function isoDate(date) {
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-function renderSave(data) {
-  const saved = store.saved.find((a) => a.address === data.address);
-  resetRemove();
-  $('save-error').hidden = true;
-  $('save-new').hidden = Boolean(saved);
-  $('save-existing').hidden = !saved;
-  $('save-status').hidden = !saved;
-  if (!saved) {
-    return;
+// change redraws after a change to the saved addresses, and returns whether
+// the browser kept it.
+function change(kept) {
+  if (kept) {
+    render();
   }
-  const name = saved.label || displayAddress(saved.address);
-  $('save-status').textContent = saved.default ? `Saved as ${name}. This is the default address.` : `Saved as ${name}.`;
-  $('make-default').hidden = saved.default;
+  return kept;
 }
 
-function addressItem(text, onClick) {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'link';
-  button.textContent = text;
-  button.addEventListener('click', onClick);
-  const li = document.createElement('li');
-  li.append(button);
-  return li;
-}
-
-function renderSaved() {
-  const { saved } = store;
-  $('saved').hidden = saved.length === 0;
-  $('saved-list').replaceChildren(...saved.map((a) => {
-    const address = displayAddress(a.address);
-    const li = addressItem(a.label ? `${a.label} (${address})` : address, () => showAddress(a.address));
-    if (a.address === state.data?.address) {
-      li.firstChild.setAttribute('aria-current', 'true');
-    }
-    return li;
-  }));
-}
-
-// changeSaved shows the result of a change to the saved addresses.
-function changeSaved(kept) {
-  renderSave(state.data);
-  renderSaved();
-  $('save-error').hidden = kept;
-  $('save-error').textContent = kept ? '' : 'This browser didn\'t save that. Check that it allows site data.';
-}
+const actions = {
+  // setAlarm changes the reminder and returns the new calendar links.
+  setAlarm(value) {
+    store.alarm = value;
+    return calendarLinks();
+  },
+  copy: copyField,
+  save: (label) => change(store.add(state.data.address, label)),
+  makeDefault: () => change(store.makeDefault(state.data.address)),
+  remove: () => change(store.remove(state.data.address)),
+  show: (id) => showAddress(id),
+};
 
 // Views
 
 function render() {
-  const { data } = state;
-  const address = displayAddress(data.address);
-  clearResult('');
-  $('address').value = address;
-  $('place-address').textContent = address;
+  if (!state.data) {
+    clear('');
+    $('intro').hidden = false;
+    const saved = savedAddresses();
+    $('intro-saved').hidden = saved.length === 0;
+    $('intro-saved').replaceChildren(...saved.map((a) => (
+      h('button', { type: 'button', onclick: () => actions.show(a.id) }, a.label ? `${a.label}: ${a.address}` : a.address))));
+    return;
+  }
+  clear('');
+  const model = currentModel();
+  $('address').value = model.address;
   $('result').hidden = false;
-  $('warnings').hidden = !data.warning;
-  $('warnings').textContent = data.warning;
-  renderNext(data);
-  renderNormal(data);
-  renderUpcoming(data);
-  renderHolidays(data);
-  renderFeed(data);
-  renderSave(data);
-  renderSources(data);
-  renderSaved();
-  document.title = `${address}: Philadelphia trash schedule`;
+  state.design.render($('result'), model, actions);
+  document.title = `${model.address}: Philadelphia trash day`;
 }
 
-// clearResult hides the last result and shows a message in its place, if
-// there is one.
-function clearResult(message) {
+// clear hides everything below the search and shows a message, if there is
+// one.
+function clear(message) {
+  $('intro').hidden = true;
   $('result').hidden = true;
   $('choices').hidden = true;
   $('search-error').hidden = !message;
   $('search-error').textContent = message;
-  document.title = 'Philadelphia trash schedule';
+  document.title = 'Philadelphia trash day';
 }
 
 function showError(message) {
   state.data = null;
-  clearResult(message);
-  renderSaved();
+  clear(message);
 }
 
 // showChoices asks which of several addresses was meant.
@@ -405,7 +166,7 @@ function showChoices(properties) {
   $('choices').hidden = false;
   $('choices-more').hidden = properties.length <= MAX_CHOICES;
   $('choices-list').replaceChildren(...properties.slice(0, MAX_CHOICES).map((p) => (
-    addressItem(displayAddress(p.address), () => showProperty(p, '')))));
+    h('li', {}, h('button', { type: 'button', onclick: () => showProperty(p, '') }, displayAddress(p.address))))));
 }
 
 async function showAddress(address) {
@@ -421,18 +182,18 @@ async function showAddress(address) {
     } catch {
       const last = store.recall(address);
       if (!last) {
-        showError('The city\'s address records didn\'t answer. Try again in a few minutes.');
+        showError('The City’s address records didn’t answer. Try again in a few minutes.');
         return;
       }
-      const when = monthDay.format(new Date(last.at));
-      await showProperty(last, `The city's address records didn't answer, so these pickup days are from ${when}.`);
+      const when = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' }).format(last.at);
+      await showProperty(last, `The City’s address records didn’t answer, so these pickup days are from ${when}.`);
       return;
     }
     if (similar.length > 0) {
       // It isn't quite what was typed, so it's offered rather than shown.
       showChoices(similar);
     } else if (properties.length === 0) {
-      showError(`The city has no property at ${displayAddress(address)}. Write it like 1830 Fitzwater St.`);
+      showError(`The City has no property at ${displayAddress(address)}. Write it like 1830 Fitzwater St.`);
     } else if (properties.length > 1) {
       showChoices(properties);
     } else {
@@ -456,7 +217,7 @@ async function getJSON(path) {
 async function showProperty(property, warning) {
   const { address, days, centerCity } = property;
   if (!days) {
-    showError(`The city lists no collection day for ${displayAddress(address)}.`);
+    showError(`The City lists no collection day for ${displayAddress(address)}.`);
     return;
   }
   const [schedule, closures] = await Promise.allSettled([getJSON(`schedules/${days}.json`), getJSON('data/closures.json')]);
@@ -470,7 +231,6 @@ async function showProperty(property, warning) {
   store.current = address;
   state.data = { ...schedule.value, address, days, centerCity, warning };
   state.closures = closures.status === 'fulfilled' ? closures.value : null;
-  state.showAll = false;
   render();
 }
 
@@ -630,53 +390,80 @@ function wireSearch() {
   });
 }
 
-function wireDetails() {
-  $('more').addEventListener('click', () => {
-    state.showAll = true;
-    renderUpcoming(state.data);
-  });
+// The menu and designs
 
-  $('alarm').addEventListener('change', () => {
-    store.alarm = $('alarm').value;
-    renderFeed(state.data);
+// loadStyles swaps in a design's styles, and waits for them so nothing is
+// shown half styled.
+function loadStyles(id) {
+  return new Promise((resolve, reject) => {
+    const link = h('link', { rel: 'stylesheet', href: siteURL(`designs/${id}/style.css`), 'data-design-styles': id });
+    link.addEventListener('load', () => resolve(link));
+    link.addEventListener('error', () => reject(new Error(`no styles for ${id}`)));
+    document.head.append(link);
   });
+}
 
-  $('copy').addEventListener('click', async () => {
-    const button = $('copy');
-    const copied = await copyField($('feed-url'));
-    button.textContent = copied ? 'Copied' : `Press ${IS_APPLE ? '⌘C' : 'Ctrl+C'} to copy`;
-    setTimeout(() => {
-      button.textContent = 'Copy link';
-    }, 2000);
-  });
-
-  $('save-new').addEventListener('submit', (e) => {
-    e.preventDefault();
-    changeSaved(store.add(state.data.address, $('save-label').value));
-    $('save-label').value = '';
-  });
-  $('make-default').addEventListener('click', () => {
-    changeSaved(store.makeDefault(state.data.address));
-  });
-  // Removing takes a second click.
-  $('remove-saved').addEventListener('click', () => {
-    if (!removeTimer) {
-      $('remove-saved').textContent = 'Click again to remove';
-      removeTimer = setTimeout(resetRemove, CONFIRM_MS);
-      return;
+async function useDesign(id) {
+  const [design, styles] = await Promise.all([import(`./designs/${id}/design.js`), loadStyles(id)]);
+  for (const old of document.querySelectorAll('link[data-design-styles]')) {
+    if (old !== styles) {
+      old.remove();
     }
-    changeSaved(store.remove(state.data.address));
+  }
+  state.design = design;
+  $('result').replaceChildren();
+  document.documentElement.dataset.design = id;
+}
+
+function wireMenu() {
+  const button = $('menu-button');
+  const panel = $('menu');
+  const toggle = (open) => {
+    panel.hidden = !open;
+    button.setAttribute('aria-expanded', String(open));
+  };
+  button.addEventListener('click', () => toggle(panel.hidden));
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.menu')) {
+      toggle(false);
+    }
   });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !panel.hidden) {
+      toggle(false);
+      button.focus();
+    }
+  });
+  $('designs').replaceChildren(...DESIGNS.map(({ id, name, about }) => h(
+    'label',
+    {},
+    h('input', {
+      type: 'radio', name: 'design', value: id, checked: id === chosenDesign(),
+      onchange: async () => {
+        store.design = id;
+        await useDesign(id);
+        if (state.data || !$('intro').hidden) {
+          render();
+        }
+      },
+    }),
+    h('span', {}, name, h('small', {}, about)),
+  )));
+}
+
+function chosenDesign() {
+  return DESIGNS.some((d) => d.id === store.design) ? store.design : DESIGNS[0].id;
 }
 
 async function start() {
   wireSearch();
-  wireDetails();
+  wireMenu();
+  await useDesign(chosenDesign());
   const address = store.current || store.saved.find((a) => a.default)?.address;
   if (address) {
     await showAddress(address);
   } else {
-    renderSaved();
+    render();
     $('address').focus();
   }
 }

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 210">
+  <style>
+    .cell { fill: #fff; stroke: #d3ddd8; }
+    .bar { fill: #c5d1cb; }
+    .can { fill: #414b47; }
+    .tub { fill: #1769c2; }
+    .mark { fill: none; stroke: #fff; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+    .out { fill: #ffc928; }
+    .on { fill: #e3f2ec; stroke: #00694f; stroke-width: 3; }
+    .onbar { fill: #00694f; }
+    @media (prefers-color-scheme: dark) {
+      .cell { fill: #17201c; stroke: #33413b; }
+      .bar { fill: #43534c; }
+      .can { fill: #b9c4bf; }
+      .tub { fill: #5aa7f5; }
+      .mark { stroke: #17201c; }
+      .on { fill: #17342a; stroke: #5fd0aa; }
+      .onbar { fill: #5fd0aa; }
+    }
+  </style>
+  <defs>
+    <g id="can">
+      <path class="can" d="M9 3.6V2.5c0-.6.4-1 1-1h4c.6 0 1 .4 1 1v1.1h5.2c.7 0 1.3.6 1.3 1.3v1.4H2.5V4.9c0-.7.6-1.3 1.3-1.3zM4.3 8.3h15.4l-1.2 14.3a2 2 0 0 1-2 1.9h-9a2 2 0 0 1-2-1.9z"/>
+      <path class="mark" d="M9 11.5l.5 9.5M15 11.5l-.5 9.5"/>
+    </g>
+    <g id="tub">
+      <path class="tub" d="M2 7h20c.6 0 1 .4 1 1v2.2H1V8c0-.6.4-1 1-1zM2.7 11.7h18.6l-1.7 11a2.1 2.1 0 0 1-2.1 1.8h-11a2.1 2.1 0 0 1-2.1-1.8z"/>
+      <path class="mark" d="M10.2 15.8L12 13.7l1.8 2.1M15.3 18l1 2.6-2.7.7M10.4 21.3l-2.7-.7 1-2.6"/>
+    </g>
+  </defs>
+  <g>
+    <rect class="cell" x=".5" y=".5" width="559" height="209" rx="10"/>
+    <path class="cell" d="M80 1v208M160 1v208M240 1v208M320 1v208M400 1v208M480 1v208"/>
+  </g>
+  <rect class="on" x="321.5" y="1.5" width="77" height="207"/>
+  <g class="bar">
+    <rect x="28" y="18" width="24" height="6" rx="3"/><rect x="108" y="18" width="24" height="6" rx="3"/><rect x="188" y="18" width="24" height="6" rx="3"/><rect x="268" y="18" width="24" height="6" rx="3"/><rect x="428" y="18" width="24" height="6" rx="3"/><rect x="508" y="18" width="24" height="6" rx="3"/>
+    <circle cx="40" cy="44" r="9"/><circle cx="120" cy="44" r="9"/><circle cx="200" cy="44" r="9"/><circle cx="280" cy="44" r="9"/><circle cx="440" cy="44" r="9"/><circle cx="520" cy="44" r="9"/>
+  </g>
+  <g class="onbar"><rect x="348" y="18" width="24" height="6" rx="3"/><circle cx="360" cy="44" r="9"/></g>
+  <use href="#can" transform="translate(339 66) scale(1.75)"/>
+  <use href="#tub" transform="translate(339 114) scale(1.75)"/>
+  <use href="#can" transform="translate(99 66) scale(1.75)"/>
+  <rect class="out" x="248" y="174" width="140" height="20" rx="10"/>
+  <rect class="out" x="8" y="174" width="140" height="20" rx="10"/>
+</svg>

@@ -33,7 +33,7 @@ npm test
 - `internal/schedule/`: the pickup, holiday and closure rules. Pure functions, no I/O.
 - `internal/ical/`: the iCalendar writer.
 - `internal/site/`: reads `closures.json` and writes the schedules and calendars.
-- `site/`: the page. `app.js` renders it; the other modules don't touch the DOM. `suggest.js` matches what's typed with every address at the house number, and `explain.js` has the reason and source for each date.
+- `site/`: the page. `app.js` runs the search, the menu and the chosen design; `dom.js` builds elements; the other modules don't touch the DOM. `suggest.js` matches what's typed with every address at the house number, and `explain.js` has the reason and source for each date.
 
 ## Conventions
 
@@ -46,7 +46,8 @@ npm test
 - Don't fetch anything from phila.gov that blocks scripts (`www.phila.gov`, `api.phila.gov/phila/trashday`), and don't work around the block.
 - The page builds the DOM with `textContent`, never `innerHTML`, and drops links that aren't `http` or `https`. Alerts and addresses are written elsewhere.
 - Every date and rule on the page cites the City page it comes from (`SOURCES` in `explain.js`). Quote the page's own words, and check them when changing a rule.
-- The page is a plain reference: system fonts, tables, no decoration.
+- `site/model.js` works out everything the page shows, and a design in `site/designs/` only lays it out. A design's `render(root, model, actions)` replaces what's in `root`, and its `style.css` styles the whole page on top of `base.css`. Facts and rules never go in a design.
+- Explanations and sources stay one tap away from the answer, not repeated down a list.
 - Use relative URLs in `site/`.
 - Keep `internal/schedule` and `internal/ical` where they are, so upstream's fixes merge.
 - Doc comments on every exported identifier, comments that explain why, errors wrapped with `%w`, table-driven tests.

@@ -7,6 +7,7 @@ const KEYS = {
   alarm: 'phila-trashday.alarm',
   saved: 'phila-trashday.saved',
   lookups: 'phila-trashday.lookups',
+  design: 'phila-trashday.design',
 };
 
 const MAX_LOOKUPS = 20;
@@ -58,6 +59,14 @@ export class Store {
 
   set alarm(alarm) {
     this.#set(KEYS.alarm, alarm);
+  }
+
+  get design() {
+    return this.#get(KEYS.design);
+  }
+
+  set design(id) {
+    this.#set(KEYS.design, id);
   }
 
   // saved returns the saved addresses, oldest first.
