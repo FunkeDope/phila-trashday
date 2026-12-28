@@ -22,7 +22,7 @@
 
 html[data-layout="material"] {
   /* The room the page keeps while an address loads (style.css). */
-  --result-room: 37rem;
+  --result-room: 22rem;
   color-scheme: light;
   --primary: #6750a4;
   --on-primary: #fff;
@@ -414,16 +414,12 @@ html[data-layout="material"] .notes {
   order: 3;
 }
 
-html[data-layout="material"] .m3-list {
+html[data-layout="material"] .basis {
   order: 4;
 }
 
-html[data-layout="material"] .basis {
-  order: 5;
-}
-
 html[data-layout="material"] .more {
-  order: 6;
+  order: 5;
 }
 
 /* The answer: a tonal card, extra-large shape, with display type. */
@@ -611,38 +607,7 @@ html[data-layout="material"] .problem::before {
   mask-image: var(--icon-error);
 }
 
-/* The times: an outlined card holding a two-line list with leading icons. */
-
-html[data-layout="material"] .m3-list {
-  margin: 8px 0 0;
-  padding: 8px 0;
-  list-style: none;
-  border: 1px solid var(--outline-variant);
-  border-radius: 12px;
-}
-
-html[data-layout="material"] .m3-list li {
-  display: flex;
-  gap: 16px;
-  align-items: center;
-  min-height: 72px;
-  padding: 8px 24px 8px 16px;
-}
-
-html[data-layout="material"] .m3-list svg {
-  flex-shrink: 0;
-  width: 24px;
-  height: 24px;
-  fill: var(--on-surface-variant);
-}
-
-html[data-layout="material"] .m3-text {
-  display: grid;
-  min-width: 0;
-}
-
 /* Body medium */
-html[data-layout="material"] .m3-support,
 html[data-layout="material"] .more-body > p,
 html[data-layout="material"] .row > span,
 html[data-layout="material"] .status,
@@ -655,7 +620,7 @@ html[data-layout="material"] .loading {
   color: var(--on-surface-variant);
 }
 
-/* Where the days and times come from: body small, under the list. */
+/* Where the days and times come from: body small, under the answer. */
 html[data-layout="material"] .basis {
   margin: 0;
   padding: 4px 16px 8px;

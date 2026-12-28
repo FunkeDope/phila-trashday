@@ -296,7 +296,7 @@ async function find(address, isCurrent) {
         : 'The City’s address records didn’t answer. Try again in a few minutes.');
     } else if (last && state.data && !state.data.warning) {
       const when = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' }).format(last.at);
-      state.data = { ...state.data, warning: `The City’s address records didn’t answer, so these pickup days are from ${when}.` };
+      state.data = { ...state.data, warning: `The City’s address records didn’t answer, so these trash days are from ${when}.` };
       render(true);
     }
     return;

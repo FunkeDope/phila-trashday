@@ -26,7 +26,7 @@ const MESSAGES = {
   suspended: 'Collection suspended. New date not announced.',
   possible: 'Collection may be delayed or suspended.',
   unknown: 'Collection may still be suspended.',
-  rescheduled: 'The City moved this pickup.',
+  rescheduled: 'The City moved this trash day.',
 };
 
 // closureNotice returns what to say about a pickup's closure, or null if it

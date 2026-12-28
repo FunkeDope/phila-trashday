@@ -71,7 +71,7 @@ html[data-layout="blue"] {
   --bar: 5rem;
   /* The room the page keeps while an address loads (style.css): a little
      less than this layout's shortest answer. */
-  --result-room: 40rem;
+  --result-room: 28rem;
   --trash: #444;
   --recycling: #0f4d90;
   background: #fff;
@@ -516,7 +516,7 @@ html[data-layout="blue"] .notes .note-change {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%23cc3000'/%3E%3Cpath fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' d='M12 6v7M12 17.6v.2'/%3E%3C/svg%3E");
 }
 
-/* Two pickups a week: the same box in light blue, with a 2. */
+/* Two trash days a week: the same box in light blue, with a 2. */
 html[data-layout="blue"] .twice {
   color: #000;
   background-color: var(--light-blue);
@@ -539,7 +539,7 @@ html[data-layout="blue"] :is(.twice, .on-schedule, .notes li) .cite {
 
 /* The answer. Its parts and the notices are laid out together, so the
    notices sit under the heading, where the City's status box is: heading,
-   what to do, two pickups a week, anything different, then the times. */
+   what to do, two trash days a week, then anything different. */
 
 html[data-layout="blue"] #result:not([hidden]) {
   display: flex;
@@ -569,24 +569,16 @@ html[data-layout="blue"] .notes {
   order: 4;
 }
 
-html[data-layout="blue"] .l-blue > h3 {
+html[data-layout="blue"] .cta {
   order: 5;
 }
 
-html[data-layout="blue"] .facts {
+html[data-layout="blue"] .basis {
   order: 6;
 }
 
-html[data-layout="blue"] .cta {
-  order: 7;
-}
-
-html[data-layout="blue"] .basis {
-  order: 8;
-}
-
 html[data-layout="blue"] .more {
-  order: 9;
+  order: 7;
 }
 
 /* A heading on a grey bar: the answer, and More. */
@@ -609,7 +601,6 @@ html[data-layout="blue"] .lede {
 }
 
 /* A plain heading. */
-html[data-layout="blue"] .l-blue > h3,
 html[data-layout="blue"] .choices h2,
 html[data-layout="blue"] .more-body h2 {
   margin: 2rem 0 0;
@@ -619,32 +610,6 @@ html[data-layout="blue"] .more-body h2 {
   line-height: 1.4;
   letter-spacing: 0.03rem;
   color: var(--dark-gray);
-}
-
-/* Lists the way the City writes them: a bold lead-in, then the rest. */
-
-html[data-layout="blue"] .facts {
-  margin: 1rem 0 0;
-  padding-left: 2.75rem;
-}
-
-html[data-layout="blue"] .facts > div {
-  display: list-item;
-  list-style: disc;
-}
-
-html[data-layout="blue"] .facts dt,
-html[data-layout="blue"] .facts dd {
-  display: inline;
-  margin: 0;
-}
-
-html[data-layout="blue"] .facts dt {
-  font-weight: 700;
-}
-
-html[data-layout="blue"] .facts dt::after {
-  content: ": ";
 }
 
 html[data-layout="blue"] .cta {
@@ -929,7 +894,6 @@ html[data-layout="blue"] .site-footer .about p:last-child {
   html[data-layout="blue"] {
     --pad: 1.25rem;
     --edge: var(--gutter);
-    --result-room: 37rem;
   }
 
   html[data-layout="blue"] .jump {
