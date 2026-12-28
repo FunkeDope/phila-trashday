@@ -3,6 +3,17 @@
 // rest.
 (() => {
   const root = document.documentElement;
+  // Material You takes the system's accent color where the browser shares it.
+  // Firefox does, except on Windows, and Chrome does for an installed app.
+  // Elsewhere AccentColor is a fixed blue or nothing, and CSS can't tell that
+  // from a real one, so the browser's name has to.
+  const agent = navigator.userAgent;
+  const shares = agent.includes('Firefox/')
+    ? !agent.includes('Windows')
+    : Boolean(navigator.userAgentData) && matchMedia('(display-mode: standalone)').matches;
+  if (shares && CSS.supports('color', 'oklch(from AccentColor 0.5 c h)')) {
+    root.dataset.accent = '';
+  }
   try {
     const layout = localStorage.getItem('phila-trashday.design');
     if (['blue', 'material', 'apple'].includes(layout)) {
