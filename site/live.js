@@ -1,6 +1,6 @@
-// Checks the City's alerts for closures when the page loads, through the
-// relay, and marks the pickups they cover. If the relay doesn't answer, the
-// copy published with the site is used, and its age shows on the page.
+// Checks the City's alerts for closures, through the relay, and marks the
+// pickups they cover. The page shows the copy published with the site first
+// and never waits for the relay: its answer is added when it comes.
 
 import { classify } from './alerts/classify.js';
 import { fetchAlerts, RELAY_URL } from './alerts/oem.js';
@@ -13,6 +13,39 @@ export async function readLive(now, fetchFn = fetch) {
   const closures = classify(await fetchAlerts(RELAY_URL, fetchFn, TIMEOUT_MS), now);
   const at = new Date(now).toISOString();
   return { schemaVersion: SCHEMA_VERSION, generatedAt: at, sources: { oem: { ok: true, lastSuccessAt: at } }, closures };
+}
+
+// shareLive returns a function that checks the alerts at most once in
+// maxAge milliseconds. The alerts are the same for every address, so each
+// address looked at shares the check: its promise, and its value once it
+// has answered. A check that failed is tried again the next time.
+export function shareLive(maxAge, read = readLive) {
+  let last = null;
+  return (now) => {
+    if (!last || now - last.at > maxAge) {
+      const check = { at: now, value: null, promise: read(now) };
+      check.promise.then((closures) => {
+        check.value = closures;
+      }, () => {
+        if (last === check) {
+          last = null;
+        }
+      });
+      last = check;
+    }
+    return last;
+  };
+}
+
+// showsSame tells whether two of model.js's models of an address show the
+// same thing. The time closures were checked doesn't count while they're
+// known: it's one line under Sources, and redrawing for it would close
+// whatever the person reading had opened.
+export function showsSame(a, b) {
+  const shown = (model) => JSON.stringify({
+    ...model, closures: { ...model.closures, text: model.closures?.isKnown ? '' : model.closures?.text },
+  });
+  return shown(a) === shown(b);
 }
 
 // applyClosures returns the schedule with each pickup's closure set from

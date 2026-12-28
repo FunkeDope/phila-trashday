@@ -1,14 +1,20 @@
 // Finds an address's schedule and hands it to view.js. The city's
 // records give an address's pickup days, and the schedule for those days is a
 // file on this site. Closures are checked live (live.js).
+//
+// Nothing the page shows waits for a service it can do without. An address
+// looked up before is drawn from what the City said last time while the City
+// is asked again, and closures come from the copy published with the site
+// while the alerts are read. A later answer redraws only if it changes
+// something.
 
 import { displayAddress, normalizeAddress } from './address.js';
 import { lookup, lookupSimilar } from './ais.js';
 import { h, sourceLink } from './dom.js';
 import { SOURCES } from './explain.js';
-import { applyClosures, readLive } from './live.js';
+import { applyClosures, shareLive, showsSame } from './live.js';
 import { buildModel } from './model.js';
-import { Store } from './saved.js';
+import { sameLookup, Store } from './saved.js';
 import { today } from './status.js';
 import { Suggester } from './suggest.js';
 import { LAYOUTS, render as draw } from './view.js';
@@ -24,7 +30,20 @@ const MAX_CHOICES = 10;
 // How long to wait for more typing before asking the city's lookup.
 const LOOKUP_PAUSE_MS = 500;
 
+// How long one reading of the City's alerts serves every address looked at.
+const LIVE_FOR_MS = 5 * 60 * 1000;
+
+// How long to wait for the published closures before drawing without them.
+// They're on this site, like the schedule, so longer means they aren't coming.
+const PUBLISHED_TIMEOUT_MS = 3000;
+const SCHEDULE_TIMEOUT_MS = 20_000;
+
+// How long the loader turns before it says it's still going. The City's
+// lookup can take 20 seconds to give up.
+const STILL_MS = 5000;
+
 const $ = (id) => document.getElementById(id);
+const main = document.querySelector('main');
 
 // siteURL returns the address of one of the site's files, wherever the site
 // is hosted.
@@ -41,11 +60,25 @@ function storage() {
 const store = new Store(storage());
 
 const state = {
-  // data is the schedule being shown, with its address and days.
+  // data is the schedule being shown, with its address and days. It's null
+  // while another address is being looked up.
   data: null,
-  // closures is closures.json, or null if it couldn't be read.
+  // closures is closures.json or the alerts read live, or null if neither
+  // could be read.
   closures: null,
+  // asked counts the addresses asked for, so an answer for an earlier one
+  // is dropped rather than drawn over a later one.
+  asked: 0,
 };
+
+const live = shareLive(LIVE_FOR_MS);
+
+// ask starts showing another address, and returns a function that tells
+// whether it's still the one wanted.
+function ask() {
+  const mine = ++state.asked;
+  return () => mine === state.asked;
+}
 
 // copyField copies a text field's value and reports whether it worked. The
 // Clipboard API only exists on HTTPS pages, and on the network this page is
@@ -107,6 +140,11 @@ function isoDate(date) {
 function change(kept) {
   if (kept) {
     render();
+    // The change was made under More, which drawing again closed.
+    const more = $('result').querySelector('.more');
+    if (more) {
+      more.open = true;
+    }
   }
   return kept;
 }
@@ -126,7 +164,9 @@ const actions = {
 
 // Views
 
-function render() {
+// render draws what state holds. behind is set when an answer that came
+// later is being added, which mustn't replace what's being typed.
+function render(behind = false) {
   if (!state.data) {
     clear('');
     $('intro').hidden = false;
@@ -138,15 +178,45 @@ function render() {
   }
   clear('');
   const model = currentModel();
-  $('address').value = model.address;
+  if (!behind || document.activeElement !== $('address')) {
+    $('address').value = model.address;
+  }
   $('result').hidden = false;
   draw($('result'), model, actions, layout());
   document.title = `${model.address}: Philadelphia trash day`;
 }
 
-// clear hides everything below the search and shows a message, if there is
-// one.
+// still is the timer that changes the loader's line when a lookup is slow.
+let still = 0;
+
+// wait shows the loader for an address, in place of whatever was there.
+function wait(address) {
+  const held = !$('result').hidden;
+  clear('');
+  state.data = null;
+  // The last result stays where it is, unseen (style.css), so the page keeps
+  // its height and the footer stays put until the next one replaces it.
+  $('result').hidden = !held;
+  $('result').setAttribute('aria-busy', 'true');
+  main.classList.add('busy');
+  main.classList.toggle('holding', held);
+  $('show').disabled = true;
+  const name = displayAddress(address);
+  $('loading-text').textContent = `Looking up ${name}…`;
+  $('loading').hidden = false;
+  still = setTimeout(() => {
+    $('loading-text').textContent = `Still looking up ${name}…`;
+  }, STILL_MS);
+}
+
+// clear hides everything below the search, the loader too, and shows a
+// message, if there is one.
 function clear(message) {
+  clearTimeout(still);
+  $('loading').hidden = true;
+  main.classList.remove('busy', 'holding');
+  $('result').removeAttribute('aria-busy');
+  $('show').disabled = false;
   $('intro').hidden = true;
   $('result').hidden = true;
   $('choices').hidden = true;
@@ -166,83 +236,166 @@ function showChoices(properties) {
   $('choices').hidden = false;
   $('choices-more').hidden = properties.length <= MAX_CHOICES;
   $('choices-list').replaceChildren(...properties.slice(0, MAX_CHOICES).map((p) => (
-    h('button', { type: 'button', onclick: () => showProperty(p, '') }, displayAddress(p.address)))));
+    h('button', { type: 'button', onclick: () => showChosen(p) }, displayAddress(p.address)))));
 }
 
-async function showAddress(address) {
-  $('show').disabled = true;
+// attempt runs the work of showing an address. If it breaks, it says so
+// rather than leave the loader turning.
+async function attempt(isCurrent, work) {
   try {
-    let properties;
-    let similar = [];
-    try {
-      properties = await lookup(address);
-      if (properties.length === 0) {
-        similar = await lookupSimilar(address);
-      }
-    } catch {
-      const last = store.recall(address);
-      if (!last) {
-        showError('The City’s address records didn’t answer. Try again in a few minutes.');
-        return;
-      }
-      const when = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' }).format(last.at);
-      await showProperty(last, `The City’s address records didn’t answer, so these pickup days are from ${when}.`);
-      return;
+    await work();
+  } catch (err) {
+    if (isCurrent()) {
+      showError('Something went wrong. Try again.');
     }
-    if (similar.length > 0) {
-      // It isn't quite what was typed, so it's offered rather than shown.
-      showChoices(similar);
-    } else if (properties.length === 0) {
-      showError(`The City has no property at ${displayAddress(address)}. Write it like 1830 Fitzwater St.`);
-    } else if (properties.length > 1) {
-      showChoices(properties);
-    } else {
-      await showProperty(properties[0], '');
-    }
-  } finally {
-    $('show').disabled = false;
+    throw err;
   }
 }
 
-async function getJSON(path) {
-  const res = await fetch(siteURL(path), { cache: 'no-cache' });
+// showChosen shows one of the addresses offered.
+function showChosen(property) {
+  const isCurrent = ask();
+  wait(property.address);
+  return attempt(isCurrent, () => showLooked(property, isCurrent));
+}
+
+// showAddress looks an address up and shows its schedule.
+function showAddress(address) {
+  const isCurrent = ask();
+  return attempt(isCurrent, () => find(address, isCurrent));
+}
+
+async function find(address, isCurrent) {
+  const last = store.recall(address);
+  // shown is whether this address's schedule is on screen while the City is
+  // asked. It is if it's the one already there, and for an address looked up
+  // before it's drawn now from what the City said then.
+  let shown = state.data?.address === address;
+  if (!shown) {
+    wait(address);
+    shown = Boolean(last?.days) && await showProperty(last, isCurrent);
+    if (!isCurrent()) {
+      return;
+    }
+  }
+
+  let properties;
+  let similar = [];
+  try {
+    properties = await lookup(address);
+    if (properties.length === 0) {
+      similar = await lookupSimilar(address);
+    }
+  } catch {
+    if (!isCurrent()) {
+      return;
+    }
+    if (!shown) {
+      showError(last?.days
+        ? 'The schedule didn\'t load. Check your connection and try again.'
+        : 'The City’s address records didn’t answer. Try again in a few minutes.');
+    } else if (last && state.data && !state.data.warning) {
+      const when = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' }).format(last.at);
+      state.data = { ...state.data, warning: `The City’s address records didn’t answer, so these pickup days are from ${when}.` };
+      render(true);
+    }
+    return;
+  }
+  if (!isCurrent()) {
+    return;
+  }
+
+  const [property] = properties;
+  if (similar.length === 0 && properties.length === 1 && shown && state.data && sameLookup(state.data, property)) {
+    // The City says what's on screen, so there's nothing to draw again.
+    store.remember(property, Date.now());
+    if (state.data.warning) {
+      state.data = { ...state.data, warning: '' };
+      render(true);
+    }
+    return;
+  }
+  if (similar.length > 0 || properties.length !== 1) {
+    // It's no longer the answer for this address, so it isn't drawn first
+    // the next time.
+    store.forget(address);
+  }
+  if (similar.length > 0) {
+    // It isn't quite what was typed, so it's offered rather than shown.
+    showChoices(similar);
+  } else if (properties.length === 0) {
+    showError(`The City has no property at ${displayAddress(address)}. Write it like 1830 Fitzwater St.`);
+  } else if (properties.length > 1) {
+    showChoices(properties);
+  } else {
+    await showLooked(property, isCurrent, shown);
+  }
+}
+
+// showLooked shows a property the City just described, and remembers it for
+// the next visit.
+async function showLooked(property, isCurrent, behind = false) {
+  const { address, days, centerCity } = property;
+  if (!days) {
+    store.forget(address);
+    showError(`The City lists no collection day for ${displayAddress(address)}.`);
+    return;
+  }
+  if (await showProperty(property, isCurrent, behind)) {
+    store.remember({ address, days, centerCity }, Date.now());
+  } else if (isCurrent()) {
+    showError('The schedule didn\'t load. Check your connection and try again.');
+  }
+}
+
+async function getJSON(path, timeout) {
+  const res = await fetch(siteURL(path), { cache: 'no-cache', signal: AbortSignal.timeout(timeout) });
   if (!res.ok) {
     throw new Error(`${path} answered ${res.status}`);
   }
   return res.json();
 }
 
-// readClosures checks the City's alerts now, or falls back to the copy
-// published with the site.
-async function readClosures() {
-  try {
-    return await readLive(Date.now());
-  } catch {
-    return getJSON('data/closures.json');
-  }
-}
-
-// showProperty shows the schedule for a property's days. warning is set when
-// they're from an older lookup.
-async function showProperty(property, warning) {
+// showProperty draws the schedule for a property's days, and returns whether
+// it did: not if the schedule didn't load, or another address was asked for
+// meanwhile. It waits only for this site's own files. The City's alerts are
+// asked for at the same time, and update adds them when they answer, to
+// whichever address is on screen by then: they're the same for all of them.
+async function showProperty(property, isCurrent, behind = false) {
   const { address, days, centerCity } = property;
-  if (!days) {
-    showError(`The City lists no collection day for ${displayAddress(address)}.`);
-    return;
-  }
-  const [schedule, closures] = await Promise.allSettled([getJSON(`schedules/${days}.json`), readClosures()]);
-  if (schedule.status === 'rejected') {
-    showError('The schedule didn\'t load. Check your connection and try again.');
-    return;
-  }
-  if (!warning) {
-    store.remember({ address, days, centerCity }, Date.now());
+  const alerts = live(Date.now());
+  const [schedule, published] = await Promise.allSettled([
+    getJSON(`schedules/${days}.json`, SCHEDULE_TIMEOUT_MS),
+    // The alerts are newer than the published copy, if they're already in.
+    alerts.value ?? getJSON('data/closures.json', PUBLISHED_TIMEOUT_MS),
+  ]);
+  if (!isCurrent() || schedule.status === 'rejected') {
+    return false;
   }
   store.current = address;
-  state.closures = closures.status === 'fulfilled' ? closures.value : null;
+  state.closures = alerts.value ?? (published.status === 'fulfilled' ? published.value : null);
   const data = state.closures ? applyClosures(schedule.value, state.closures.closures) : schedule.value;
-  state.data = { ...data, address, days, centerCity, warning };
-  render();
+  state.data = { ...data, address, days, centerCity, warning: '' };
+  render(behind);
+  alerts.promise.then(update, () => {
+    // The relay didn't answer, so the published copy stands.
+  });
+  return true;
+}
+
+// update takes closures read after the page was drawn, and draws it again
+// only if they change something on it. With nothing on screen there's
+// nothing to do: the next address drawn takes them from live.
+function update(closures) {
+  if (!state.data || state.closures === closures) {
+    return;
+  }
+  const before = currentModel();
+  state.closures = closures;
+  state.data = applyClosures(state.data, closures.closures);
+  if (!showsSame(before, currentModel())) {
+    render(true);
+  }
 }
 
 // The address search box: a combobox over the city's records.
@@ -350,6 +503,9 @@ function wireSearch() {
   input.addEventListener('input', async () => {
     $('search-error').hidden = true;
     $('choices').hidden = true;
+    // A lookup may still be going, with the button off. What's typed now is
+    // another address, and a form whose button is off ignores Enter as well.
+    $('show').disabled = false;
     const search = ++searches;
     const isCurrent = () => search === searches;
     const addresses = await find(input.value, isCurrent);
@@ -394,6 +550,8 @@ function wireSearch() {
     close();
     const address = normalizeAddress(input.value);
     if (address === '') {
+      // Whatever is still being checked for the last address is dropped.
+      ask();
       showError('Enter an address, like 1830 Fitzwater St.');
       return;
     }
@@ -450,11 +608,20 @@ function wireChrome() {
     h('li', {}, sourceLink(source)))));
 }
 
+// start shows the last address, or asks for one. index.html has the loader
+// showing already, so there's something on the page before this runs; it's
+// replaced with the address's own loader, or hidden.
 async function start() {
   wireSearch();
   wireLayouts();
   wireChrome();
+  // The alerts are asked for now, so they're likely in by the time an
+  // address has been typed and found.
+  live(Date.now());
   const address = store.current || store.saved.find((a) => a.default)?.address;
+  // layout.js kept the loader out of a first visit's first frame; from here
+  // the loader is shown and hidden as addresses are looked up.
+  delete document.documentElement.dataset.fresh;
   if (address) {
     await showAddress(address);
   } else {

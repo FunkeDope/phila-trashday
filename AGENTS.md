@@ -53,6 +53,8 @@ npm test
 - About in the footer says what the site does with data. Keep it true: if the page starts sending anything anywhere new, change the text.
 - Explanations and sources stay one tap away from the answer, not repeated down a list.
 - Use relative URLs in `site/`.
+- `site/layout.js` runs before the first paint and sets the saved layout. It lists the layout ids itself, so add a new layout's id there as well as in `LAYOUTS`.
+- Never wait for something slow before drawing. An address looked up before is drawn from what's remembered and checked behind; live alerts never hold up the answer; a lookup with nothing to show yet shows the loader.
 - Keep `internal/schedule` and `internal/ical` where they are, so upstream's fixes merge.
 - Doc comments on every exported identifier, comments that explain why, errors wrapped with `%w`, table-driven tests.
 

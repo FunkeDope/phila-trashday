@@ -110,4 +110,19 @@ export class Store {
   recall(address) {
     return this.#getJSON(KEYS.lookups, []).find((l) => l.address === address);
   }
+
+  // forget drops what the city last said about an address, once it says
+  // something else: the page opens with what's remembered.
+  forget(address) {
+    const lookups = this.#getJSON(KEYS.lookups, []);
+    if (lookups.some((l) => l.address === address)) {
+      this.#set(KEYS.lookups, JSON.stringify(lookups.filter((l) => l.address !== address)));
+    }
+  }
+}
+
+// sameLookup tells whether two answers from the city give an address the
+// same schedule, so a page showing one needn't be redrawn for the other.
+export function sameLookup(a, b) {
+  return a.address === b.address && a.days === b.days && Boolean(a.centerCity) === Boolean(b.centerCity);
 }

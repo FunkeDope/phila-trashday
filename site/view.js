@@ -163,7 +163,9 @@ function material(model) {
   );
 }
 
-function apple(model) {
+// Apple's notices go between the answer and the details, so it places them
+// itself; the other layouts' stylesheets order them.
+function apple(model, notices) {
   return h(
     'div',
     { class: 'ios' },
@@ -171,6 +173,7 @@ function apple(model) {
       h('h2', {}, when(model)),
       h('p', {}, what(model))),
     twiceWeekly(model),
+    notices,
     h('h3', { class: 'ios-header' }, 'Next pickup'),
     factList(model, 'ios-group'),
     h('div', { class: 'ios-group ios-actions' }, h('a', { class: 'cal-link', href: model.calendar.webcal }, 'Add to Calendar')),
@@ -270,10 +273,14 @@ function sources({ normal, twice, goesOut, closures, holidayNote, sources: list 
 // render replaces what's in root with the schedule, in the named layout.
 export function render(root, model, actions, layout) {
   const draw = DRAW[layout] ?? blue;
-  root.replaceChildren(
-    h('section', { class: 'answer', 'aria-label': 'Next pickup' }, model.next ? draw(model) : h('p', { class: 'none' }, 'No pickup scheduled.')),
-    notes(model),
+  // replaceChildren writes anything that isn't an element as text, so a part
+  // that's left out (false, with nothing different to note) is dropped here.
+  const notices = notes(model);
+  const placesNotices = draw === apple && model.next;
+  root.replaceChildren(...[
+    h('section', { class: 'answer', 'aria-label': 'Next pickup' }, model.next ? draw(model, notices) : h('p', { class: 'none' }, 'No pickup scheduled.')),
+    !placesNotices && notices,
     model.next && basis(model),
     more(model, actions),
-  );
+  ].filter(Boolean));
 }

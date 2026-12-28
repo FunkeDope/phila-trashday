@@ -119,6 +119,14 @@ p {
   cursor: pointer;
 }
 
+/* A saved address's name can be one long word. It breaks rather than make
+   the page wider than the screen. */
+.saved-list button,
+.more-body .link,
+.more-body .row > span {
+  overflow-wrap: anywhere;
+}
+
 /* Bins */
 
 .bins {
@@ -288,4 +296,43 @@ p {
   .spinner {
     animation-duration: 2.4s;
   }
+}
+
+/* While an address is looked up, the page keeps room for its answer, so the
+   footer doesn't sit under the loader and then drop when the answer comes.
+   The room is a little less than the shortest answer in any layout, so the
+   footer only ever moves down; a layout can set its own in --result-room. */
+
+.page.busy {
+  min-height: var(--result-room, 24rem);
+}
+
+/* When another address is asked for while an answer is on the page, that
+   answer stays in its place, unseen, and the loader is laid over its top
+   rather than above it. The next answer is about as tall, so the footer
+   stays where it is from one to the next. */
+
+.page.holding {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+
+.page.holding > .loading,
+.page.holding > #result {
+  grid-area: 1 / 1;
+}
+
+.page.holding > .loading {
+  align-self: start;
+}
+
+.page.holding > #result {
+  visibility: hidden;
+}
+
+/* A first visit has nothing to load, so the loader stays out of the first
+   frame (layout.js marks it; app.js takes over once it runs). */
+html[data-fresh] .loading {
+  display: none;
 }

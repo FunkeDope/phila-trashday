@@ -1,48 +1,80 @@
 /* Apple: the look of an iOS app, from Apple's Human Interface Guidelines. A
-   large title, a rounded search field, inset grouped lists with hairline
-   separators, the system blue, and a segmented control for the switch. It
-   uses the system font (San Francisco on Apple devices) and the system
-   colors, in light and dark. */
+   large title with a round "more" button that opens a pull-down menu, a
+   search field, and inset grouped lists: 10px corners, 44px rows, hairline
+   separators, section headers and footers. It uses the system font (San
+   Francisco on Apple devices), the iOS type sizes and the system colors, in
+   light and dark. */
 
 html[data-layout="apple"] {
+  /* The room the page keeps while an address loads (style.css). */
+  --result-room: 27rem;
   color-scheme: light dark;
   --bg: #f2f2f7;
   --cell: #fff;
+  --elevated: #fff;
   --label: #000;
   --secondary: rgb(60 60 67 / 60%);
   --tertiary: rgb(60 60 67 / 30%);
   --separator: rgb(60 60 67 / 29%);
   --fill: rgb(118 118 128 / 12%);
+  --highlight: #d1d1d6;
   --tint: #007aff;
+  --focus: rgb(0 122 255 / 60%);
+  --halo: rgb(0 122 255 / 35%);
   --orange: #ff9500;
   --red: #ff3b30;
-  --selected: #fff;
+  --gray: #8e8e93;
   --trash: #8e8e93;
   --recycling: #007aff;
+  --shadow: 0 10px 40px rgb(0 0 0 / 18%), 0 0 0 0.5px rgb(0 0 0 / 8%);
+  background: var(--bg);
 }
 
 @media (prefers-color-scheme: dark) {
   html[data-layout="apple"] {
     --bg: #000;
     --cell: #1c1c1e;
+    --elevated: #2c2c2e;
     --label: #fff;
     --secondary: rgb(235 235 245 / 60%);
     --tertiary: rgb(235 235 245 / 30%);
     --separator: rgb(84 84 88 / 65%);
     --fill: rgb(118 118 128 / 24%);
+    --highlight: #3a3a3c;
     --tint: #0a84ff;
+    --focus: rgb(10 132 255 / 75%);
+    --halo: rgb(10 132 255 / 50%);
     --orange: #ff9f0a;
     --red: #ff453a;
-    --selected: #636366;
     --recycling: #0a84ff;
+    --shadow: 0 10px 40px rgb(0 0 0 / 60%), 0 0 0 0.5px rgb(255 255 255 / 12%);
+  }
+}
+
+/* Increase Contrast: the system's darker secondary text and separators. */
+@media (prefers-contrast: more) {
+  html[data-layout="apple"] {
+    --secondary: rgb(60 60 67 / 80%);
+    --tertiary: rgb(60 60 67 / 55%);
+    --separator: rgb(60 60 67 / 55%);
+  }
+}
+
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  html[data-layout="apple"] {
+    --secondary: rgb(235 235 245 / 80%);
+    --tertiary: rgb(235 235 245 / 55%);
+    --separator: rgb(152 152 157 / 70%);
   }
 }
 
 html[data-layout="apple"] body {
+  min-height: 100vh;
   font: 17px/22px -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
   color: var(--label);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
 }
 
 html[data-layout="apple"] a,
@@ -51,44 +83,90 @@ html[data-layout="apple"] .link {
   text-decoration: none;
 }
 
+/* Keyboard focus: a ring in the tint color. Rows sit in clipped groups, so
+   theirs is drawn inside the row. */
+
+html[data-layout="apple"] :focus-visible {
+  border-radius: 4px;
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+html[data-layout="apple"] .layouts button:focus-visible,
+html[data-layout="apple"] .ios-group a:focus-visible,
+html[data-layout="apple"] #choices-list button:focus-visible,
+html[data-layout="apple"] .saved-list button:focus-visible,
+html[data-layout="apple"] .more > summary:focus-visible,
+html[data-layout="apple"] .more-body .link:focus-visible,
+html[data-layout="apple"] .more-body .button:focus-visible,
+html[data-layout="apple"] .more-body input:focus-visible,
+html[data-layout="apple"] .more-body select:focus-visible,
+html[data-layout="apple"] .sources > summary:focus-visible,
+html[data-layout="apple"] .about > summary:focus-visible {
+  border-radius: 10px;
+  outline-offset: -3px;
+}
+
+/* One column, the width iOS gives text on a wide screen. */
+
 html[data-layout="apple"] .site-head,
 html[data-layout="apple"] .page,
 html[data-layout="apple"] .site-footer {
   max-width: 672px;
   margin: 0 auto;
-  padding: 0 16px;
+  padding-right: max(16px, env(safe-area-inset-right));
+  padding-left: max(16px, env(safe-area-inset-left));
 }
 
-/* The large title and the search field */
-
-html[data-layout="apple"] .site-head {
-  padding-top: 16px;
-}
-
-/* The menu: a round "more" button by the title, and a pull-down menu. */
+/* The large title, with the "more" button on its line. */
 
 html[data-layout="apple"] .site-head {
   position: relative;
+  padding-top: 12px;
 }
+
+html[data-layout="apple"] .site-name {
+  margin: 0 0 6px;
+  /* Room for the button, however long the title is. */
+  padding-right: 44px;
+  /* A large title shrinks to fit a narrow screen. */
+  font-size: clamp(28px, 9vw, 34px);
+  font-weight: 700;
+  line-height: 41px;
+  overflow-wrap: break-word;
+}
+
+html[data-layout="apple"] .site-name a {
+  color: var(--label);
+}
+
+/* The button is a 30px circle in a 44px target, so the circle lines up with
+   the edge of the lists below. */
 
 html[data-layout="apple"] .menu {
   position: absolute;
-  top: 21px;
-  right: 16px;
+  top: 10px;
+  right: max(9px, env(safe-area-inset-right) - 7px);
 }
 
 html[data-layout="apple"] .menu > summary {
-  width: 30px;
-  height: 30px;
+  width: 44px;
+  height: 44px;
   color: var(--tint);
-  background: var(--fill);
+  background: radial-gradient(circle, var(--fill) 14.5px, transparent 15px);
   border-radius: 50%;
+}
+
+html[data-layout="apple"] .menu > summary:focus-visible {
+  border-radius: 50%;
+  outline-offset: -6px;
 }
 
 html[data-layout="apple"] .menu > summary svg {
   display: none;
 }
 
+/* An ellipsis. */
 html[data-layout="apple"] .menu > summary::before {
   width: 18px;
   height: 4px;
@@ -96,18 +174,25 @@ html[data-layout="apple"] .menu > summary::before {
   content: "";
 }
 
+html[data-layout="apple"] .menu[open] > summary {
+  opacity: 0.5;
+}
+
+/* The pull-down menu: a title, 44px rows, and a check by the one in use. */
+
 html[data-layout="apple"] .layouts {
-  top: 38px;
-  right: 0;
-  width: 230px;
+  top: 44px;
+  right: 7px;
+  width: 250px;
+  max-width: calc(100vw - 32px);
   overflow: hidden;
-  background: var(--cell);
+  background: var(--elevated);
   border-radius: 13px;
-  box-shadow: 0 10px 40px rgb(0 0 0 / 22%);
+  box-shadow: var(--shadow);
 }
 
 html[data-layout="apple"] .layouts span {
-  padding: 9px 16px 7px;
+  padding: 9px 16px 8px 44px;
   font-size: 13px;
   line-height: 16px;
   color: var(--secondary);
@@ -116,44 +201,31 @@ html[data-layout="apple"] .layouts span {
 html[data-layout="apple"] .layouts button {
   position: relative;
   min-height: 44px;
-  padding: 11px 44px 11px 16px;
+  padding: 11px 16px 11px 44px;
   color: var(--label);
   background: none;
   border: 0;
   box-shadow: inset 0 0.5px 0 var(--separator);
 }
 
-html[data-layout="apple"] .layouts button:hover {
-  background: var(--fill);
+html[data-layout="apple"] .layouts button:active {
+  background: var(--highlight);
 }
 
-/* A check by the layout in use. */
-html[data-layout="apple"] .layouts button[aria-pressed="true"]::after {
+html[data-layout="apple"] .layouts button[aria-pressed="true"]::before {
   position: absolute;
   top: 13px;
-  right: 20px;
+  left: 19px;
   width: 7px;
   height: 13px;
-  border: solid var(--tint);
+  border: solid var(--label);
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
   content: "";
 }
 
-html[data-layout="apple"] .site-name {
-  margin: 0 0 8px;
-  padding-right: 44px;
-  font-size: 34px;
-  font-weight: 700;
-  line-height: 41px;
-  letter-spacing: -0.01em;
-}
+/* The search field. The magnifying glass leads, as it does on iOS. */
 
-html[data-layout="apple"] .site-name a {
-  color: var(--label);
-}
-
-/* The magnifying glass leads, as it does in a search field. */
 html[data-layout="apple"] .combo {
   flex-direction: row-reverse;
   background: var(--fill);
@@ -161,12 +233,13 @@ html[data-layout="apple"] .combo {
 }
 
 html[data-layout="apple"] .combo:focus-within {
-  box-shadow: 0 0 0 3px rgb(0 122 255 / 35%);
+  box-shadow: 0 0 0 3px var(--halo);
 }
 
 html[data-layout="apple"] .combo input {
   height: 36px;
   padding: 0 8px 0 0;
+  caret-color: var(--tint);
   background: none;
   border: 0;
   outline: 0;
@@ -174,6 +247,7 @@ html[data-layout="apple"] .combo input {
 
 html[data-layout="apple"] .combo input::placeholder {
   color: var(--secondary);
+  opacity: 1;
 }
 
 html[data-layout="apple"] #show {
@@ -185,6 +259,11 @@ html[data-layout="apple"] #show {
   color: var(--secondary);
   background: none;
   border: 0;
+}
+
+html[data-layout="apple"] #show:focus-visible {
+  border-radius: 10px;
+  outline-offset: -3px;
 }
 
 html[data-layout="apple"] #show svg {
@@ -201,30 +280,62 @@ html[data-layout="apple"] #show span {
   display: none;
 }
 
+/* Footers: the small gray text under a field or a group. */
+
 html[data-layout="apple"] .note,
 html[data-layout="apple"] .status,
-html[data-layout="apple"] .choices .note {
-  margin: 6px 16px 0;
+html[data-layout="apple"] .basis,
+html[data-layout="apple"] .more-body > p {
+  margin: 7px 16px 0;
   font-size: 13px;
   line-height: 18px;
   color: var(--secondary);
 }
 
+/* Matching addresses: a list under the field. */
+
 html[data-layout="apple"] .suggestions {
-  margin-top: 6px;
+  margin-top: 8px;
   color: var(--label);
-  background: var(--cell);
+  background: var(--elevated);
   border: 0;
   border-radius: 10px;
-  box-shadow: 0 8px 30px rgb(0 0 0 / 20%);
+  box-shadow: var(--shadow);
 }
 
 html[data-layout="apple"] .suggestions li {
+  position: relative;
+  min-height: 44px;
   padding: 11px 16px;
 }
 
 html[data-layout="apple"] .suggestions li[aria-selected="true"] {
-  background: var(--tint);
+  color: var(--label);
+  background: var(--highlight);
+}
+
+/* Hairlines between rows, inset to the text. */
+
+html[data-layout="apple"] .suggestions li + li::before,
+html[data-layout="apple"] .ios-group > * + *::before,
+html[data-layout="apple"] .notes li + li::before,
+html[data-layout="apple"] #choices-list button + button::before,
+html[data-layout="apple"] .saved-list button + button::before,
+html[data-layout="apple"] .upcoming li + li::before,
+html[data-layout="apple"] .more-body > :is(.row, .link) + :is(.row, .link)::before,
+html[data-layout="apple"] .row > select ~ .button::before,
+html[data-layout="apple"] .row > span ~ .link::before,
+html[data-layout="apple"] .sources li::before,
+html[data-layout="apple"] .about > summary + p::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 16px;
+  height: 1px;
+  background: var(--separator);
+  transform: scaleY(0.5);
+  transform-origin: top;
+  content: "";
 }
 
 /* The page: inset grouped lists. */
@@ -236,10 +347,12 @@ html[data-layout="apple"] .page {
 html[data-layout="apple"] .ios-summary,
 html[data-layout="apple"] .ios-group,
 html[data-layout="apple"] .notes,
-html[data-layout="apple"] .more,
 html[data-layout="apple"] .problem,
-html[data-layout="apple"] .intro,
 html[data-layout="apple"] #choices-list,
+html[data-layout="apple"] .saved-list,
+html[data-layout="apple"] .upcoming,
+html[data-layout="apple"] .sources,
+html[data-layout="apple"] .about,
 html[data-layout="apple"] .none {
   margin: 0;
   overflow: hidden;
@@ -247,27 +360,241 @@ html[data-layout="apple"] .none {
   border-radius: 10px;
 }
 
-html[data-layout="apple"] .ios-summary,
-html[data-layout="apple"] .problem,
-html[data-layout="apple"] .intro,
-html[data-layout="apple"] .none {
-  padding: 16px;
+/* While an address loads: an activity indicator over a line, centered. */
+
+html[data-layout="apple"] .loading {
+  flex-direction: column;
+  gap: 10px;
+  justify-content: center;
+  margin: 0;
+  padding: 72px 16px;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--secondary);
+  text-align: center;
+}
+
+/* The indicator's eight spokes, each fainter than the last, turning a spoke
+   at a time. */
+html[data-layout="apple"] .spinner {
+  width: 24px;
+  height: 24px;
+  background: var(--gray);
+  border: 0;
+  border-radius: 0;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='10.75' y='1.5' width='2.5' height='6.5' rx='1.25' opacity='1' transform='rotate(0 12 12)'/%3E%3Crect x='10.75' y='1.5' width='2.5' height='6.5' rx='1.25' opacity='.3' transform='rotate(45 12 12)'/%3E%3Crect x='10.75' y='1.5' width='2.5' height='6.5' rx='1.25' opacity='.36' transform='rotate(90 12 12)'/%3E%3Crect x='10.75' y='1.5' width='2.5' height='6.5' rx='1.25' opacity='.44' transform='rotate(135 12 12)'/%3E%3Crect x='10.75' y='1.5' width='2.5' height='6.5' rx='1.25' opacity='.54' transform='rotate(180 12 12)'/%3E%3Crect x='10.75' y='1.5' width='2.5' height='6.5' rx='1.25' opacity='.65' transform='rotate(225 12 12)'/%3E%3Crect x='10.75' y='1.5' width='2.5' height='6.5' rx='1.25' opacity='.76' transform='rotate(270 12 12)'/%3E%3Crect x='10.75' y='1.5' width='2.5' height='6.5' rx='1.25' opacity='.88' transform='rotate(315 12 12)'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='10.75' y='1.5' width='2.5' height='6.5' rx='1.25' opacity='1' transform='rotate(0 12 12)'/%3E%3Crect x='10.75' y='1.5' width='2.5' height='6.5' rx='1.25' opacity='.3' transform='rotate(45 12 12)'/%3E%3Crect x='10.75' y='1.5' width='2.5' height='6.5' rx='1.25' opacity='.36' transform='rotate(90 12 12)'/%3E%3Crect x='10.75' y='1.5' width='2.5' height='6.5' rx='1.25' opacity='.44' transform='rotate(135 12 12)'/%3E%3Crect x='10.75' y='1.5' width='2.5' height='6.5' rx='1.25' opacity='.54' transform='rotate(180 12 12)'/%3E%3Crect x='10.75' y='1.5' width='2.5' height='6.5' rx='1.25' opacity='.65' transform='rotate(225 12 12)'/%3E%3Crect x='10.75' y='1.5' width='2.5' height='6.5' rx='1.25' opacity='.76' transform='rotate(270 12 12)'/%3E%3Crect x='10.75' y='1.5' width='2.5' height='6.5' rx='1.25' opacity='.88' transform='rotate(315 12 12)'/%3E%3C/svg%3E") center / contain no-repeat;
+  animation: spin 0.8s steps(8) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-layout="apple"] .spinner {
+    animation-duration: 2.4s;
+  }
+}
+
+/* Nothing looked up yet: a bin, a line, and any saved addresses. */
+
+html[data-layout="apple"] .intro > p {
+  max-width: 300px;
+  margin: 0 auto;
+  padding: 36px 0 36px;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 28px;
+  text-align: center;
+}
+
+html[data-layout="apple"] .intro > p::before {
+  display: block;
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 14px;
+  background: var(--gray);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='9' y='2' width='6' height='2.5' rx='1'/%3E%3Crect x='3' y='4.5' width='18' height='3' rx='1.2'/%3E%3Cpath d='M5 9h14l-1.4 12.2a1 1 0 0 1-1 .8H7.4a1 1 0 0 1-1-.8z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='9' y='2' width='6' height='2.5' rx='1'/%3E%3Crect x='3' y='4.5' width='18' height='3' rx='1.2'/%3E%3Cpath d='M5 9h14l-1.4 12.2a1 1 0 0 1-1 .8H7.4a1 1 0 0 1-1-.8z'/%3E%3C/svg%3E") center / contain no-repeat;
+  content: "";
+}
+
+/* An error, and several matching addresses. */
+
+html[data-layout="apple"] .problem {
+  position: relative;
+  min-height: 44px;
+  padding: 11px 16px 11px 50px;
+}
+
+html[data-layout="apple"] .choices h2 {
+  margin: 0 16px 7px;
+}
+
+/* Rows that open an address: the address, and a chevron. */
+
+html[data-layout="apple"] #choices-list button,
+html[data-layout="apple"] .saved-list button,
+html[data-layout="apple"] .more-body > .link {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 11px 40px 11px 16px;
+  font-size: 17px;
+  color: var(--label);
+  text-align: left;
+  background: none;
+  border: 0;
+}
+
+html[data-layout="apple"] #choices-list button::after,
+html[data-layout="apple"] .saved-list button::after,
+html[data-layout="apple"] .more-body > .link::after,
+html[data-layout="apple"] .more > summary::after,
+html[data-layout="apple"] .sources > summary::after,
+html[data-layout="apple"] .about > summary::after {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  margin-right: 3px;
+  border: solid var(--tertiary);
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+  content: "";
+}
+
+html[data-layout="apple"] #choices-list button::after,
+html[data-layout="apple"] .saved-list button::after,
+html[data-layout="apple"] .more-body > .link::after {
+  position: absolute;
+  top: 18px;
+  right: 16px;
+}
+
+html[data-layout="apple"] #choices-list button:active,
+html[data-layout="apple"] .saved-list button:active,
+html[data-layout="apple"] .more-body .link:active,
+html[data-layout="apple"] .more-body .button:active,
+html[data-layout="apple"] .ios-actions a:active,
+html[data-layout="apple"] .more > summary:active,
+html[data-layout="apple"] .sources > summary:active,
+html[data-layout="apple"] .about > summary:active {
+  background: var(--highlight);
+}
+
+/* The answer: when, and what to do. */
+
+html[data-layout="apple"] .ios-summary {
+  padding: 14px 16px 16px;
 }
 
 html[data-layout="apple"] .ios-summary h2 {
-  margin: 0;
+  margin: 0 0 2px;
   font-size: 28px;
   font-weight: 700;
   line-height: 34px;
 }
 
-html[data-layout="apple"] .ios-summary p,
-html[data-layout="apple"] .intro p {
+html[data-layout="apple"] .none {
+  padding: 11px 16px;
+}
+
+/* Two pickups a week: a row with a blue 2, in the answer's own group. */
+
+html[data-layout="apple"] .twice {
+  position: relative;
+  margin-top: 12px;
+  padding: 11px 16px 12px 50px;
+  background: var(--cell);
+  border-radius: 10px;
+}
+
+html[data-layout="apple"] .ios-summary + .twice::after {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 16px;
+  height: 1px;
+  background: var(--separator);
+  transform: scaleY(0.5);
+  transform-origin: top;
+}
+
+@supports selector(:has(+ *)) {
+  html[data-layout="apple"] .ios-summary:has(+ .twice) {
+    border-bottom-right-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+
+  html[data-layout="apple"] .ios-summary + .twice {
+    margin-top: 0;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+
+  html[data-layout="apple"] .ios-summary + .twice::after {
+    content: "";
+  }
+}
+
+html[data-layout="apple"] .twice strong {
+  font-weight: 600;
+}
+
+/* The round marks that lead a row: a 2, an i, an exclamation mark. */
+
+html[data-layout="apple"] .twice::before,
+html[data-layout="apple"] .notes li::after,
+html[data-layout="apple"] .problem::before {
+  position: absolute;
+  top: 11px;
+  left: 16px;
+  width: 22px;
+  height: 22px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 22px;
+  color: #fff;
+  text-align: center;
+  background: var(--gray);
+  border-radius: 50%;
+  content: "i";
+}
+
+html[data-layout="apple"] .twice::before {
+  background: var(--tint);
+  content: "2";
+}
+
+html[data-layout="apple"] .notes .note-change::after {
+  background: var(--orange);
+  content: "!";
+}
+
+html[data-layout="apple"] .problem::before {
+  background: var(--red);
+  content: "!";
+}
+
+/* Where a line comes from: a footnote under it. */
+
+html[data-layout="apple"] .cite {
+  display: block;
+  margin-top: 3px;
+  font-size: 13px;
+  line-height: 18px;
   color: var(--secondary);
 }
 
+/* A little more to tap on the small links. */
+html[data-layout="apple"] .cite a,
+html[data-layout="apple"] .basis a {
+  padding: 4px 0;
+}
+
+/* Section headers. */
+
 html[data-layout="apple"] .ios-header,
-html[data-layout="apple"] .choices h2 {
+html[data-layout="apple"] .choices h2,
+html[data-layout="apple"] .more-body h2 {
   margin: 24px 16px 7px;
   font-size: 13px;
   font-weight: 400;
@@ -276,12 +603,10 @@ html[data-layout="apple"] .choices h2 {
   text-transform: uppercase;
 }
 
-/* Rows: a label on the left, its value on the right, a hairline between. */
+/* Rows: a label on the left, its value on the right. */
 
 html[data-layout="apple"] .ios-group > *,
-html[data-layout="apple"] .notes li,
-html[data-layout="apple"] #choices-list button,
-html[data-layout="apple"] .saved-list button {
+html[data-layout="apple"] .notes li {
   position: relative;
   min-height: 44px;
   padding: 11px 16px;
@@ -294,25 +619,13 @@ html[data-layout="apple"] .ios-group > div {
   justify-content: space-between;
 }
 
-html[data-layout="apple"] .ios-group > * + *::before,
-html[data-layout="apple"] .notes li + li::before,
-html[data-layout="apple"] #choices-list button + button::before,
-html[data-layout="apple"] .saved-list button + button::before,
-html[data-layout="apple"] .upcoming li + li::before {
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: 16px;
-  height: 1px;
-  background: var(--separator);
-  transform: scaleY(0.5);
-  transform-origin: top;
-  content: "";
+html[data-layout="apple"] .ios-group dt {
+  flex-shrink: 0;
+  color: var(--secondary);
 }
 
 html[data-layout="apple"] .ios-group dd {
   margin: 0;
-  color: var(--secondary);
   text-align: right;
 }
 
@@ -322,44 +635,6 @@ html[data-layout="apple"] .ios-actions {
 
 html[data-layout="apple"] .ios-actions a {
   display: block;
-}
-
-/* Two pickups a week: its own cell, with a blue 2. */
-
-html[data-layout="apple"] .twice {
-  position: relative;
-  margin-top: 12px;
-  padding: 11px 16px 11px 50px;
-  background: var(--cell);
-  border-radius: 10px;
-}
-
-html[data-layout="apple"] .twice::before {
-  position: absolute;
-  top: 11px;
-  left: 16px;
-  width: 22px;
-  height: 22px;
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 22px;
-  color: #fff;
-  text-align: center;
-  background: var(--tint);
-  border-radius: 50%;
-  content: "2";
-}
-
-html[data-layout="apple"] .twice strong {
-  font-weight: 600;
-}
-
-/* Where it comes from: a footnote, as under a group. */
-html[data-layout="apple"] .basis {
-  margin: 7px 16px 0;
-  font-size: 13px;
-  line-height: 18px;
-  color: var(--secondary);
 }
 
 /* Notices: rows with a round mark. */
@@ -378,53 +653,15 @@ html[data-layout="apple"] .notes li + li::before {
   left: 50px;
 }
 
-html[data-layout="apple"] .notes li::after {
-  position: absolute;
-  top: 11px;
-  left: 16px;
-  width: 22px;
-  height: 22px;
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 22px;
-  color: #fff;
-  text-align: center;
-  background: var(--tertiary);
-  border-radius: 50%;
-  content: "i";
-}
-
-html[data-layout="apple"] .notes .note-change::after {
-  background: var(--orange);
-  content: "!";
-}
-
-html[data-layout="apple"] .problem {
-  color: var(--red);
-}
-
-html[data-layout="apple"] .choices h2 {
-  margin-top: 0;
-}
-
-html[data-layout="apple"] #choices-list button,
-html[data-layout="apple"] .saved-list button {
-  color: var(--tint);
-  background: none;
-  border: 0;
-}
-
-html[data-layout="apple"] .intro .saved-list {
-  margin: 12px -16px -16px;
-}
-
-/* More: a row that opens. */
+/* More: a row that opens the sections under it. */
 
 html[data-layout="apple"] .more {
   margin-top: 20px;
 }
 
-html[data-layout="apple"] .more > summary {
+html[data-layout="apple"] .more > summary,
+html[data-layout="apple"] .sources > summary,
+html[data-layout="apple"] .about > summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -433,117 +670,203 @@ html[data-layout="apple"] .more > summary {
   list-style: none;
 }
 
-html[data-layout="apple"] .more > summary::-webkit-details-marker {
+html[data-layout="apple"] .more > summary {
+  background: var(--cell);
+  border-radius: 10px;
+}
+
+html[data-layout="apple"] .more > summary::-webkit-details-marker,
+html[data-layout="apple"] .sources > summary::-webkit-details-marker {
   display: none;
 }
 
-html[data-layout="apple"] .more > summary::after {
-  width: 8px;
-  height: 8px;
-  margin-right: 4px;
-  border: solid var(--tertiary);
-  border-width: 2.5px 2.5px 0 0;
-  transform: rotate(45deg);
-  content: "";
+html[data-layout="apple"] .more[open] > summary::after,
+html[data-layout="apple"] .sources[open] > summary::after,
+html[data-layout="apple"] .about[open] > summary::after {
+  margin-right: 5px;
+  transform: translateY(-2px) rotate(135deg);
 }
 
-html[data-layout="apple"] .more[open] > summary::after {
-  transform: rotate(135deg);
-}
-
-html[data-layout="apple"] .more-body {
-  padding: 0 16px 16px;
-}
-
-html[data-layout="apple"] .more-body h2 {
-  margin: 18px 0 6px;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 20px;
-}
-
-html[data-layout="apple"] .more-body > p {
-  margin: 6px 0;
-  font-size: 15px;
-  line-height: 20px;
-  color: var(--secondary);
-}
+/* Coming up: the date, then what goes out. */
 
 html[data-layout="apple"] .upcoming li {
   position: relative;
-  padding: 9px 0;
-}
-
-html[data-layout="apple"] .upcoming li + li::before {
-  left: 0;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 11px 16px;
 }
 
 html[data-layout="apple"] .upcoming li > span:first-child {
+  flex-shrink: 0;
+  width: auto;
   font-weight: 400;
+  white-space: nowrap;
 }
 
-html[data-layout="apple"] .upcoming li > span:last-child,
+html[data-layout="apple"] .upcoming li > span:last-child {
+  gap: 6px;
+  text-align: right;
+}
+
 html[data-layout="apple"] .upcoming .off {
   color: var(--secondary);
 }
 
+/* Calendar and Saved: each .row is a group, and those next to each other
+   join into one. A field and its button share a row; a picker, a line of
+   text and what follows them each take their own. */
+
+html[data-layout="apple"] .more-body > .row,
+html[data-layout="apple"] .more-body > .link {
+  position: relative;
+  margin: 0;
+  background: var(--cell);
+  border-radius: 10px;
+}
+
+html[data-layout="apple"] .more-body > .row {
+  gap: 0;
+  align-items: stretch;
+  overflow: hidden;
+}
+
+html[data-layout="apple"] .more-body > :is(.row, .link) + :is(.row, .link) {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+html[data-layout="apple"] .more-body > :is(.row, .link):has(+ :is(.row, .link)) {
+  border-bottom-right-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
 html[data-layout="apple"] .row input,
 html[data-layout="apple"] .row select {
-  height: 36px;
-  padding: 0 10px;
-  background: var(--fill);
+  min-width: 0;
+  height: 44px;
+  padding: 0 16px;
+  text-overflow: ellipsis;
+  background: none;
   border: 0;
-  border-radius: 10px;
+  border-radius: 0;
 }
 
-html[data-layout="apple"] .row input:focus,
-html[data-layout="apple"] .row select:focus {
-  outline: 0;
-  box-shadow: 0 0 0 3px rgb(0 122 255 / 35%);
+html[data-layout="apple"] .row input::placeholder {
+  color: var(--tertiary);
+  opacity: 1;
 }
 
-html[data-layout="apple"] .button {
-  display: inline-flex;
+html[data-layout="apple"] .row input[readonly] {
+  padding-right: 0;
+  color: var(--secondary);
+}
+
+/* The picker: its value, and the up-and-down chevrons of a pop-up button. */
+html[data-layout="apple"] .row select {
+  flex: 1 1 100%;
+  padding-right: 40px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='16' viewBox='0 0 10 16' fill='none' stroke='%238e8e93' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 6 5 2.5 8.5 6M1.5 10 5 13.5 8.5 10'/%3E%3C/svg%3E") right 16px center no-repeat;
+  appearance: none;
+  cursor: pointer;
+}
+
+/* Buttons are tinted text, as in a list. */
+html[data-layout="apple"] .row .button,
+html[data-layout="apple"] .row .link {
+  position: relative;
+  display: flex;
   align-items: center;
-  height: 36px;
-  padding: 0 14px;
-  font-size: 15px;
-  font-weight: 600;
-  color: #fff;
-  background: var(--tint);
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 17px;
+  color: var(--tint);
+  background: none;
   border: 0;
-  border-radius: 10px;
 }
 
-html[data-layout="apple"] .link {
-  font-size: 15px;
+html[data-layout="apple"] .row button.button {
+  font-weight: 600;
 }
+
+html[data-layout="apple"] .row > select ~ .button,
+html[data-layout="apple"] .row > span,
+html[data-layout="apple"] .row > span ~ .link {
+  flex: 1 1 100%;
+}
+
+html[data-layout="apple"] .row > span {
+  min-height: 44px;
+  padding: 11px 16px;
+}
+
+/* Remove, the last of the buttons under "Saved as". */
+html[data-layout="apple"] .row > span ~ .link:last-child {
+  color: var(--red);
+}
+
+/* Sources: a row that opens a list. */
 
 html[data-layout="apple"] .sources {
-  margin-top: 18px;
-  font-size: 15px;
-  line-height: 20px;
-  color: var(--secondary);
+  margin-top: 20px;
 }
 
 html[data-layout="apple"] .sources ul {
-  padding-left: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
+
+html[data-layout="apple"] .sources li {
+  position: relative;
+  padding: 11px 16px;
+  font-size: 15px;
+  line-height: 20px;
+}
+
+/* The footer: About, a row that opens. */
 
 html[data-layout="apple"] .site-footer {
-  padding-top: 24px;
-  padding-bottom: 32px;
-  font-size: 13px;
-  line-height: 18px;
-  color: var(--secondary);
+  padding-top: 20px;
+  padding-bottom: max(40px, env(safe-area-inset-bottom));
 }
 
-html[data-layout="apple"] .about {
-  margin: 0 16px;
+html[data-layout="apple"] .about p {
+  position: relative;
+  max-width: none;
+  margin: 0;
+  padding: 0 16px 12px;
+  font-size: 15px;
+  line-height: 20px;
 }
 
-html[data-layout="apple"] .about > summary {
-  color: var(--tint);
+html[data-layout="apple"] .about > summary + p {
+  padding-top: 11px;
+}
+
+/* A pointer: rows show they can be clicked. */
+@media (hover: hover) {
+  html[data-layout="apple"] .layouts button:hover,
+  html[data-layout="apple"] #choices-list button:hover,
+  html[data-layout="apple"] .saved-list button:hover,
+  html[data-layout="apple"] .more-body > .link:hover,
+  html[data-layout="apple"] .ios-actions a:hover,
+  html[data-layout="apple"] .more > summary:hover,
+  html[data-layout="apple"] .sources > summary:hover,
+  html[data-layout="apple"] .about > summary:hover {
+    background-color: var(--fill);
+  }
+
+  html[data-layout="apple"] .more > summary:hover {
+    background: linear-gradient(var(--fill), var(--fill)) var(--cell);
+  }
+
+  html[data-layout="apple"] .cite a:hover,
+  html[data-layout="apple"] .basis a:hover,
+  html[data-layout="apple"] .sources li a:hover {
+    text-decoration: underline;
+  }
 }
 
 @media (min-width: 700px) {
@@ -552,16 +875,10 @@ html[data-layout="apple"] .about > summary {
   }
 
   html[data-layout="apple"] .menu {
-    top: 45px;
-  }
-}
-
-@media (max-width: 480px) {
-  html[data-layout="apple"] .upcoming li {
-    gap: 0.5rem;
+    top: 38px;
   }
 
-  html[data-layout="apple"] .upcoming li > span:first-child {
-    width: 5.5em;
+  html[data-layout="apple"] .intro > p {
+    padding-top: 64px;
   }
 }

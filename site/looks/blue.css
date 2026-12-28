@@ -1,10 +1,12 @@
-/* Philly: the look of phila.gov's trash day page, from the City of
-   Philadelphia's published Digital Standards and website theme: their
-   colors, Montserrat and Open Sans, the dark blue header, the blue-ruled
-   title, the bordered search field with its blue button, the grey status
-   box, grey-barred headings, bulleted lists and the blue footer over a black
-   bar. The City's logo, seal and "official website" bar are left out. Fonts
-   (OFL) are in fonts/. */
+/* Philly: the look of phila.gov's "Find your trash and recycling collection
+   day" page, from the City of Philadelphia's published Digital Standards and
+   website theme: their colors, Montserrat and Open Sans, the grey bar over a
+   dark blue header with an orange menu square, the breadcrumb, the bin title
+   with its blue rule, the bordered search field with a square blue button,
+   grey status boxes, headings on grey bars, bulleted lists with bold
+   lead-ins, the light blue feedback box and the blue footer over a black
+   bar. The City's logo, seal and "official website" wording are left out.
+   Fonts (OFL) are in fonts/. */
 
 @font-face {
   font-family: Montserrat;
@@ -46,19 +48,39 @@ html[data-layout="blue"] {
   --ben-franklin: #2176d2;
   --dark-ben-franklin: #0f4d90;
   --electric-blue: #25cef7;
+  --flyers-orange: #f99300;
+  --bell-yellow: #f3c613;
+  --light-blue: #daedfe;
+  --light-red: #fed0d0;
+  --love-park-red: #cc3000;
   --ghost-gray: #f0f0f0;
+  --sidewalk: #cfcfcf;
+  --medium-gray: #a1a1a1;
   --dark-gray: #444;
   --heading: Montserrat, Tahoma, sans-serif;
-  --gutter: max(1rem, calc((100% - 75rem) / 2));
+  --text: "Open Sans", Helvetica, Roboto, Arial, sans-serif;
+  /* The page is 75rem wide at most. --side is what's left over on a wide
+     screen, and --gutter is that plus the page's own margin. */
+  --pad: 0.625rem;
+  --side: max(0px, calc((100% - 75rem) / 2));
+  --gutter: calc(var(--side) + var(--pad));
+  /* Where the header's bar starts: the screen's edge on a phone. */
+  --edge: 0px;
+  --measure: 50rem;
+  --bar: 5rem;
+  /* The room the page keeps while an address loads (style.css): a little
+     less than this layout's shortest answer. */
+  --result-room: 40rem;
   --trash: #444;
   --recycling: #0f4d90;
+  background: #fff;
 }
 
 html[data-layout="blue"] body {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  font: 16px/1.6 "Open Sans", Helvetica, Roboto, Arial, sans-serif;
+  font: 1rem/1.6 var(--text);
   color: var(--dark-gray);
   background: #fff;
   -webkit-font-smoothing: antialiased;
@@ -77,12 +99,76 @@ html[data-layout="blue"] .link:hover {
   color: var(--dark-gray);
 }
 
-/* The header: an orange menu square, then the name, on dark blue. The
-   first column is the page's side margin on a wide screen. */
+/* Keyboard focus: a blue ring on white, a yellow one on the blue and black
+   bars. */
+
+html[data-layout="blue"] :is(a, button, summary, label, input, select):focus-visible {
+  outline: 3px solid var(--ben-franklin);
+  outline-offset: 2px;
+}
+
+html[data-layout="blue"] .site-name a:focus-visible,
+html[data-layout="blue"] .site-footer :is(.city-links a, .about > summary):focus-visible {
+  outline-color: var(--bell-yellow);
+}
+
+html[data-layout="blue"] .menu > summary:focus-visible {
+  outline-color: #000;
+  outline-offset: -5px;
+}
+
+/* The grey bar above the header. About is its one link, with an "i" after
+   it; it opens in the bar. */
+
+html[data-layout="blue"] .utility {
+  display: block;
+  /* About is added by script, so its room is kept from the first frame. */
+  min-height: 3rem;
+  padding: 0 var(--gutter);
+  background: var(--ghost-gray);
+}
+
+html[data-layout="blue"] .utility .about > summary {
+  min-height: 3rem;
+  font-family: var(--heading);
+  font-weight: 700;
+  line-height: 3rem;
+  color: var(--dark-ben-franklin);
+  text-decoration: underline;
+}
+
+html[data-layout="blue"] .utility .about > summary:hover {
+  color: var(--dark-gray);
+}
+
+html[data-layout="blue"] .utility .about > summary::after {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-left: 0.3em;
+  vertical-align: -0.14em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%230f4d90'/%3E%3Cpath fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' d='M12 11v7M12 6.4v.2'/%3E%3C/svg%3E") center / contain no-repeat;
+  content: "";
+}
+
+html[data-layout="blue"] .utility .about p {
+  margin: 0;
+  padding-bottom: 0.75rem;
+  font-size: 0.9rem;
+}
+
+html[data-layout="blue"] .utility .about p:last-child {
+  padding-bottom: 1.25rem;
+}
+
+/* The header: an orange menu square, the name and a search mark on dark
+   blue; under it the breadcrumb, the title, the heading and the search. */
 
 html[data-layout="blue"] .site-head {
+  position: relative;
   display: grid;
-  grid-template-columns: max(0px, calc((100% - 75rem) / 2)) auto minmax(0, 1fr);
+  grid-template-columns: var(--edge) var(--bar) minmax(0, 1fr) auto var(--edge);
+  grid-template-rows: minmax(var(--bar), auto);
 }
 
 html[data-layout="blue"] .site-head::before {
@@ -92,20 +178,21 @@ html[data-layout="blue"] .site-head::before {
 }
 
 html[data-layout="blue"] .menu {
+  position: static;
   grid-area: 1 / 2;
 }
 
 html[data-layout="blue"] .menu > summary {
-  width: 4.6rem;
+  width: var(--bar);
   height: 100%;
-  min-height: 4.6rem;
+  min-height: var(--bar);
   color: var(--dark-gray);
-  background: #f99300;
+  background: var(--flyers-orange);
 }
 
 html[data-layout="blue"] .menu > summary:hover {
-  color: #fff;
-  background: var(--dark-gray);
+  color: #000;
+  background: var(--bell-yellow);
 }
 
 html[data-layout="blue"] .menu[open] > summary {
@@ -114,135 +201,236 @@ html[data-layout="blue"] .menu[open] > summary {
 }
 
 html[data-layout="blue"] .menu > summary svg {
-  width: 2.4rem;
-  height: 2.4rem;
+  width: 2.625rem;
+  height: 2.625rem;
   stroke-linecap: butt;
-  stroke-width: 3;
-}
-
-/* The menu: grey rows, as the City's is. */
-
-html[data-layout="blue"] .layouts {
-  top: 100%;
-  left: 0;
-  width: 100vw;
-  font-family: var(--heading);
-  background: var(--ghost-gray);
-  box-shadow: 0 3px 10px rgb(161 161 161 / 50%);
-}
-
-html[data-layout="blue"] .layouts span {
-  padding: 0.75rem 1rem;
-  font-size: 1.3rem;
-  color: #000;
-  border-bottom: 1px solid #fff;
-}
-
-html[data-layout="blue"] .layouts button {
-  padding: 1rem;
-  line-height: 1;
-  color: var(--dark-ben-franklin);
-  background: none;
-  border: 0;
-  border-bottom: 1px solid #fff;
-}
-
-html[data-layout="blue"] .layouts button:hover {
-  color: #fff;
-  background: var(--dark-ben-franklin);
-}
-
-html[data-layout="blue"] .layouts button[aria-pressed="true"] {
-  font-weight: 700;
+  stroke-width: 2.1;
 }
 
 html[data-layout="blue"] .site-name {
   grid-area: 1 / 3;
   align-self: center;
   margin: 0;
-  padding: 0 1rem;
+  padding: 0 0.5rem 0 1.25rem;
   font-family: var(--heading);
-  font-size: 1.5rem;
+  font-size: 1.3rem;
   font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: 0.03rem;
-}
-
-html[data-layout="blue"] .page-title,
-html[data-layout="blue"] .search {
-  grid-column: 1 / -1;
+  line-height: 1.15;
+  letter-spacing: 0.02rem;
 }
 
 html[data-layout="blue"] .site-name a {
+  position: relative;
+  display: inline-block;
+  padding: 0.75rem 0 0.75rem 2.3rem;
   color: #fff;
   text-decoration: none;
+}
+
+/* A plain bin, not the City's bell. */
+html[data-layout="blue"] .site-name a::before {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 1.7rem;
+  height: 1.95rem;
+  margin-top: -1.05rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath fill='%23f3c613' d='M135 0h178a24 24 0 0 1 22 15l9 17h80a24 24 0 0 1 0 48H24a24 24 0 0 1 0-48h80l9-17a24 24 0 0 1 22-15zM32 128h384v320a64 64 0 0 1-64 64H96a64 64 0 0 1-64-64V128zm96 64a16 16 0 0 0-16 16v224a16 16 0 0 0 32 0V208a16 16 0 0 0-16-16zm96 0a16 16 0 0 0-16 16v224a16 16 0 0 0 32 0V208a16 16 0 0 0-16-16zm96 0a16 16 0 0 0-16 16v224a16 16 0 0 0 32 0V208a16 16 0 0 0-16-16z'/%3E%3C/svg%3E") center / contain no-repeat;
+  content: "";
 }
 
 html[data-layout="blue"] .site-name a:hover {
   color: var(--electric-blue);
 }
 
+html[data-layout="blue"] .jump {
+  display: grid;
+  grid-area: 1 / 4;
+  place-items: center;
+  width: 3.75rem;
+  color: #fff;
+  cursor: pointer;
+}
+
+html[data-layout="blue"] .jump:hover {
+  color: var(--electric-blue);
+}
+
+html[data-layout="blue"] .jump svg {
+  width: 1.35rem;
+  height: 1.35rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 2.8;
+}
+
+/* The menu: grey rows under the bar, as the City's is. */
+
+html[data-layout="blue"] .layouts {
+  top: var(--bar);
+  right: 0;
+  left: 0;
+  font-family: var(--heading);
+  background: var(--ghost-gray);
+  box-shadow: 0 6px 10px rgb(0 0 0 / 25%);
+}
+
+html[data-layout="blue"] .layouts span {
+  padding: 1rem 1rem 0.6rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.08rem;
+  color: var(--dark-gray);
+  text-transform: uppercase;
+}
+
+html[data-layout="blue"] .layouts button {
+  min-height: 3.25rem;
+  padding: 0.75rem 3rem 0.75rem 1rem;
+  font-size: 1.15rem;
+  line-height: 1.3;
+  letter-spacing: 0.03rem;
+  color: var(--dark-ben-franklin);
+  background: none;
+  border: 0;
+  border-top: 1px solid #fff;
+  border-radius: 0;
+}
+
+html[data-layout="blue"] .layouts button[aria-pressed="true"] {
+  font-weight: 700;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%230f4d90' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' d='m5 12.5 4.5 4.5L19 7'/%3E%3C/svg%3E") right 1rem center / 1.4rem no-repeat;
+}
+
+html[data-layout="blue"] .layouts button:hover {
+  color: #fff;
+  background-color: var(--dark-ben-franklin);
+}
+
+html[data-layout="blue"] .layouts button[aria-pressed="true"]:hover {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' d='m5 12.5 4.5 4.5L19 7'/%3E%3C/svg%3E");
+}
+
+html[data-layout="blue"] .layouts button:focus-visible {
+  outline-offset: -4px;
+}
+
+/* The breadcrumb. */
+
+html[data-layout="blue"] .crumbs {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 1.5rem var(--gutter) 0;
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+
+/* The link is wider than its house, to be easy to tap. */
+html[data-layout="blue"] .crumbs a {
+  display: grid;
+  place-items: center start;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-right: -1rem;
+}
+
+html[data-layout="blue"] .crumbs svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  fill: currentColor;
+}
+
+html[data-layout="blue"] .crumbs span::before {
+  margin: 0 0.9rem 0 0.35rem;
+  color: var(--medium-gray);
+  content: "/";
+}
+
 /* The page title, with its bin and its blue rule. */
 
 html[data-layout="blue"] .page-title {
   display: block;
-  margin: 2.5rem var(--gutter) 2rem;
-  padding-bottom: 0.4rem;
+  grid-column: 1 / -1;
+  margin: 1.4rem var(--gutter) 0;
   font-family: var(--heading);
-  font-size: 2.1rem;
+  font-size: 2.286rem;
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.385;
   letter-spacing: 0.03rem;
+  color: var(--dark-gray);
   border-bottom: 10px solid var(--ben-franklin);
 }
 
 html[data-layout="blue"] .page-title::before {
   display: inline-block;
-  width: 0.8em;
-  height: 0.9em;
-  margin-right: 0.3em;
-  vertical-align: -0.08em;
+  width: 0.82em;
+  height: 1em;
+  margin-right: 0.33em;
+  vertical-align: -0.12em;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath fill='%23444' d='M135 0h178a24 24 0 0 1 22 15l9 17h80a24 24 0 0 1 0 48H24a24 24 0 0 1 0-48h80l9-17a24 24 0 0 1 22-15zM32 128h384v320a64 64 0 0 1-64 64H96a64 64 0 0 1-64-64V128zm96 64a16 16 0 0 0-16 16v224a16 16 0 0 0 32 0V208a16 16 0 0 0-16-16zm96 0a16 16 0 0 0-16 16v224a16 16 0 0 0 32 0V208a16 16 0 0 0-16-16zm96 0a16 16 0 0 0-16 16v224a16 16 0 0 0 32 0V208a16 16 0 0 0-16-16z'/%3E%3C/svg%3E") center / contain no-repeat;
   content: "";
 }
 
-/* The search field: a blue border and a blue button. */
-
-html[data-layout="blue"] .search {
-  padding: 0 var(--gutter);
+html[data-layout="blue"] .page-sub {
+  display: block;
+  grid-column: 1 / -1;
+  margin: 3rem var(--gutter) 1.25rem;
+  font-family: var(--heading);
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 2.2rem;
+  letter-spacing: 0.03rem;
 }
 
-html[data-layout="blue"] .combo {
-  max-width: 40rem;
+/* The search field: a blue border and a square blue button. */
+
+html[data-layout="blue"] .search {
+  grid-column: 1 / -1;
+  margin: 0 var(--gutter);
+}
+
+html[data-layout="blue"] .combo,
+html[data-layout="blue"] .search .note {
+  max-width: var(--measure);
 }
 
 html[data-layout="blue"] .combo input,
 html[data-layout="blue"] .row input,
 html[data-layout="blue"] .row select {
-  height: 3.45rem;
-  padding: 0 0.75rem;
-  font-size: 1.15rem;
+  height: 3.8rem;
+  padding: 0 0.625rem;
+  font-family: var(--text);
+  font-size: 1.125rem;
   color: var(--dark-gray);
-  background: #fff;
+  background-color: #fff;
   border: 2px solid var(--dark-ben-franklin);
   border-radius: 0;
 }
 
-html[data-layout="blue"] input::placeholder {
-  color: #a1a1a1;
+html[data-layout="blue"] .combo input {
+  border-right: 0;
+  appearance: none;
 }
 
-html[data-layout="blue"] input:focus,
-html[data-layout="blue"] select:focus {
-  outline: 3px solid var(--electric-blue);
+html[data-layout="blue"] input::placeholder {
+  color: var(--medium-gray);
+  opacity: 1;
+}
+
+html[data-layout="blue"] :is(input, select):focus-visible {
+  outline: 3px solid var(--ben-franklin);
   outline-offset: 0;
 }
 
 html[data-layout="blue"] #show {
   display: grid;
   place-items: center;
-  width: 3.4rem;
-  height: 3.45rem;
+  width: 3.55rem;
+  height: 3.8rem;
   padding: 0;
   color: #fff;
   background: var(--dark-ben-franklin);
@@ -254,14 +442,20 @@ html[data-layout="blue"] #show:hover {
   background: var(--ben-franklin);
 }
 
+html[data-layout="blue"] #show:disabled {
+  cursor: progress;
+  background: var(--dark-ben-franklin);
+  opacity: 0.65;
+}
+
 html[data-layout="blue"] #show svg {
   display: block;
-  width: 2rem;
-  height: 2rem;
+  width: 2.9rem;
+  height: 2.9rem;
   fill: none;
   stroke: currentColor;
   stroke-linecap: round;
-  stroke-width: 2.2;
+  stroke-width: 1.9;
 }
 
 html[data-layout="blue"] #show span {
@@ -269,33 +463,126 @@ html[data-layout="blue"] #show span {
 }
 
 html[data-layout="blue"] .note {
-  margin-top: 0.5rem;
+  margin-top: 0.75rem;
 }
 
 html[data-layout="blue"] .suggestions {
+  max-height: 60vh;
   margin-top: 0;
   font-size: 1.05rem;
+  color: var(--dark-gray);
   border: 2px solid var(--dark-ben-franklin);
   border-top: 0;
-  box-shadow: none;
+  box-shadow: 0 6px 10px rgb(0 0 0 / 20%);
 }
 
 html[data-layout="blue"] .suggestions li {
-  padding: 0.75rem;
+  display: flex;
+  align-items: center;
+  min-height: 3rem;
+  padding: 0.6rem 0.625rem;
+  line-height: 1.3;
   border-top: 1px solid var(--ghost-gray);
 }
 
+html[data-layout="blue"] .suggestions li:hover {
+  background: var(--ghost-gray);
+}
+
 html[data-layout="blue"] .suggestions li[aria-selected="true"] {
+  color: #fff;
   background: var(--dark-ben-franklin);
 }
 
-/* The page. The answer's parts and the notices are laid out together, so
-   the notices sit right under the heading, where the City's status box is. */
+/* The page. Everything in it keeps to one column. */
 
 html[data-layout="blue"] .page {
   flex: 1;
-  padding: 1.5rem var(--gutter) 3rem;
+  padding: 0 var(--gutter) 4.5rem;
 }
+
+html[data-layout="blue"] .page > * {
+  max-width: var(--measure);
+}
+
+html[data-layout="blue"] .intro p {
+  margin: 2rem 0 0;
+}
+
+/* The status box: a mark and a line on grey. Loading, the notices, an error
+   and "on schedule" all use it. */
+
+html[data-layout="blue"] .on-schedule,
+html[data-layout="blue"] .twice,
+html[data-layout="blue"] .notes li,
+html[data-layout="blue"] .problem,
+html[data-layout="blue"] .loading {
+  margin: 0.5rem 0 0;
+  padding: 0.95rem 1rem 0.95rem 3.25rem;
+  font-family: var(--heading);
+  line-height: 1.6;
+  background: var(--ghost-gray) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%23008000'/%3E%3Cpath fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' d='m6.5 12.5 3.7 3.7 7.3-7.9'/%3E%3C/svg%3E") 1rem 1rem / 1.5rem no-repeat;
+}
+
+/* Loading sits where the answer's heading will be. */
+html[data-layout="blue"] .loading {
+  gap: 0.75rem;
+  margin-top: 2.5rem;
+  padding-left: 1rem;
+  background-image: none;
+}
+
+html[data-layout="blue"] .spinner {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--dark-ben-franklin);
+}
+
+html[data-layout="blue"] .problem {
+  margin-top: 2rem;
+  color: #000;
+  background-color: var(--light-red);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%23cc3000'/%3E%3Cpath fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' d='M12 6v7M12 17.6v.2'/%3E%3C/svg%3E");
+}
+
+html[data-layout="blue"] .notes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+html[data-layout="blue"] .notes li {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%23767676'/%3E%3Cpath fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' d='M12 11v7M12 6.4v.2'/%3E%3C/svg%3E");
+}
+
+html[data-layout="blue"] .notes .note-change {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%23cc3000'/%3E%3Cpath fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' d='M12 6v7M12 17.6v.2'/%3E%3C/svg%3E");
+}
+
+/* Two pickups a week: the same box in light blue, with a 2. */
+html[data-layout="blue"] .twice {
+  color: #000;
+  background-color: var(--light-blue);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%230f4d90'/%3E%3Cpath fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' d='M8.6 9.4a3.4 3.4 0 1 1 6 2.2L8.8 17.4h6.6'/%3E%3C/svg%3E");
+  box-shadow: inset 4px 0 var(--dark-ben-franklin);
+}
+
+html[data-layout="blue"] .twice strong {
+  font-weight: 700;
+}
+
+/* Where a line comes from, on its own line under it. */
+html[data-layout="blue"] :is(.twice, .on-schedule, .notes li) .cite {
+  display: block;
+  margin-top: 0.25rem;
+  font-family: var(--text);
+  font-size: 0.875rem;
+  color: var(--dark-gray);
+}
+
+/* The answer. Its parts and the notices are laid out together, so the
+   notices sit under the heading, where the City's status box is: heading,
+   what to do, two pickups a week, anything different, then the times. */
 
 html[data-layout="blue"] #result:not([hidden]) {
   display: flex;
@@ -307,12 +594,12 @@ html[data-layout="blue"] .l-blue {
   display: contents;
 }
 
-html[data-layout="blue"] .l-blue > h2 {
+html[data-layout="blue"] .l-blue > h2,
+html[data-layout="blue"] .none {
   order: 1;
 }
 
-html[data-layout="blue"] .on-schedule,
-html[data-layout="blue"] .notes {
+html[data-layout="blue"] .lede {
   order: 2;
 }
 
@@ -320,7 +607,8 @@ html[data-layout="blue"] .twice {
   order: 3;
 }
 
-html[data-layout="blue"] .lede {
+html[data-layout="blue"] .on-schedule,
+html[data-layout="blue"] .notes {
   order: 4;
 }
 
@@ -338,79 +626,20 @@ html[data-layout="blue"] .cta {
 
 html[data-layout="blue"] .basis {
   order: 8;
-  margin-top: 1.5rem;
-  font-size: 0.9rem;
 }
 
 html[data-layout="blue"] .more {
   order: 9;
 }
 
-html[data-layout="blue"] :is(h2, h3) {
-  font-family: var(--heading);
-  font-weight: 600;
-  letter-spacing: 0.03rem;
-}
-
+/* A heading on a grey bar: the answer, and More. */
 html[data-layout="blue"] .l-blue > h2,
-html[data-layout="blue"] .choices h2,
-html[data-layout="blue"] .none {
-  margin: 1.5rem 0 1rem;
-  font-family: var(--heading);
-  font-size: 2rem;
-  font-weight: 600;
-  line-height: 2.2rem;
-}
-
-/* The status box: a mark and a line on grey. */
-
-html[data-layout="blue"] .notes {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-html[data-layout="blue"] .on-schedule,
-html[data-layout="blue"] .twice,
-html[data-layout="blue"] .notes li {
-  margin-bottom: 0.5rem;
-  padding: 1rem 1rem 1rem 3.4rem;
-  font-family: var(--heading);
-  font-size: 1.05rem;
-  line-height: 1.5;
-  letter-spacing: 0.03rem;
-  background: var(--ghost-gray) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%23008000'/%3E%3Cpath fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' d='m6.5 12.5 3.7 3.7 7.3-7.9'/%3E%3C/svg%3E") 1rem 1rem / 1.55rem no-repeat;
-}
-
-html[data-layout="blue"] .notes li {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%23a1a1a1'/%3E%3Cpath fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' d='M12 11v7M12 6.4v.2'/%3E%3C/svg%3E");
-}
-
-/* Two pickups a week: a blue 2. */
-html[data-layout="blue"] .twice {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%230f4d90'/%3E%3Ctext x='12' y='17.2' text-anchor='middle' font-family='Arial,sans-serif' font-size='15' font-weight='700' fill='%23fff'%3E2%3C/text%3E%3C/svg%3E");
-}
-
-html[data-layout="blue"] .twice strong {
-  font-weight: 600;
-  color: #000;
-}
-
-html[data-layout="blue"] .notes .note-change {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%23cc3000'/%3E%3Cpath fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' d='M12 6v7M12 17.6v.2'/%3E%3C/svg%3E");
-}
-
-html[data-layout="blue"] .lede,
-html[data-layout="blue"] .intro p {
-  margin: 1.25rem 0 0;
-}
-
-/* A heading on a grey bar. */
-html[data-layout="blue"] .l-blue > h3,
+html[data-layout="blue"] .none,
 html[data-layout="blue"] .more > summary {
-  margin: 2.5rem 0 1rem;
+  margin: 2.5rem 0 0;
+  padding: 0 0.125rem;
   font-family: var(--heading);
-  font-size: 1.5625rem;
+  font-size: 1.714rem;
   font-weight: 600;
   line-height: 1.4;
   letter-spacing: 0.03rem;
@@ -418,11 +647,28 @@ html[data-layout="blue"] .more > summary {
   background: var(--ghost-gray);
 }
 
+html[data-layout="blue"] .lede {
+  margin: 1rem 0 0.5rem;
+}
+
+/* A plain heading. */
+html[data-layout="blue"] .l-blue > h3,
+html[data-layout="blue"] .choices h2,
+html[data-layout="blue"] .more-body h2 {
+  margin: 2rem 0 0;
+  font-family: var(--heading);
+  font-size: 1.429rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.03rem;
+  color: var(--dark-gray);
+}
+
 /* Lists the way the City writes them: a bold lead-in, then the rest. */
 
 html[data-layout="blue"] .facts {
-  margin: 0;
-  padding-left: 2.5rem;
+  margin: 1rem 0 0;
+  padding-left: 2.75rem;
 }
 
 html[data-layout="blue"] .facts > div {
@@ -451,11 +697,13 @@ html[data-layout="blue"] .cta {
 html[data-layout="blue"] .button {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   min-height: 3rem;
-  padding: 0 1rem;
+  padding: 0.5rem 1.25rem;
   font-family: var(--heading);
   font-size: 0.9rem;
   font-weight: 700;
+  line-height: 1.2;
   letter-spacing: 0.03rem;
   color: #fff;
   text-decoration: none;
@@ -470,20 +718,25 @@ html[data-layout="blue"] .button:hover {
   background: var(--dark-gray);
 }
 
-html[data-layout="blue"] .problem {
-  margin: 0;
-  padding: 1rem;
-  font-weight: 700;
-  background: #fed0d0;
-  border-left: 5px solid #cc3000;
+html[data-layout="blue"] .basis {
+  margin: 1.5rem 0 0;
+  font-size: 0.875rem;
+}
+
+/* Several addresses to choose from, and saved ones: grey rows. */
+
+html[data-layout="blue"] .choices h2 {
+  margin-bottom: 0.75rem;
 }
 
 html[data-layout="blue"] #choices-list button,
 html[data-layout="blue"] .saved-list button {
-  padding: 0.75rem;
+  min-height: 3rem;
+  padding: 0.7rem 1rem;
   background: var(--ghost-gray);
   border: 0;
   border-bottom: 2px solid #fff;
+  border-radius: 0;
 }
 
 html[data-layout="blue"] #choices-list button:hover,
@@ -492,17 +745,21 @@ html[data-layout="blue"] .saved-list button:hover {
   background: var(--dark-ben-franklin);
 }
 
+html[data-layout="blue"] :is(#choices-list, .saved-list) button:focus-visible {
+  outline-offset: -3px;
+}
+
 html[data-layout="blue"] .saved-list {
   margin-top: 1.5rem;
 }
 
-/* More: another grey-barred heading, which opens. */
+/* More: another heading on a grey bar, which opens. */
 
 html[data-layout="blue"] .more > summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 0;
+  min-height: 2.75rem;
   padding-right: 0.75rem;
   list-style: none;
 }
@@ -512,6 +769,7 @@ html[data-layout="blue"] .more > summary::-webkit-details-marker {
 }
 
 html[data-layout="blue"] .more > summary::after {
+  font-weight: 400;
   color: var(--dark-ben-franklin);
   content: "+";
 }
@@ -520,20 +778,22 @@ html[data-layout="blue"] .more[open] > summary::after {
   content: "\2212";
 }
 
+html[data-layout="blue"] .more > summary:hover {
+  background: var(--sidewalk);
+}
+
 html[data-layout="blue"] .more-body h2 {
-  margin: 2rem 0 0.75rem;
-  font-size: 1.429rem;
-  line-height: 1.4;
+  margin-bottom: 1rem;
 }
 
 html[data-layout="blue"] .more-body > p {
-  margin: 0.75rem 0;
+  margin: 1rem 0 0;
 }
 
 /* Coming up, as the City lists its holidays. */
 
 html[data-layout="blue"] .upcoming {
-  padding-left: 2.5rem;
+  padding-left: 2.75rem;
   list-style: square;
 }
 
@@ -561,8 +821,8 @@ html[data-layout="blue"] .upcoming .off {
 }
 
 html[data-layout="blue"] .row {
-  gap: 0.5rem;
-  max-width: 40rem;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.75rem;
 }
 
 html[data-layout="blue"] .row input,
@@ -571,59 +831,195 @@ html[data-layout="blue"] .row select {
   font-size: 1rem;
 }
 
-html[data-layout="blue"] .sources {
-  margin-top: 2rem;
+html[data-layout="blue"] .row .link {
+  min-height: 2.75rem;
+  padding: 0 0.25rem;
 }
 
-html[data-layout="blue"] .sources summary {
+html[data-layout="blue"] .more-body > .link {
+  min-height: 2.75rem;
+}
+
+html[data-layout="blue"] .status {
+  margin: 0.5rem 0 0;
   font-weight: 700;
 }
 
-html[data-layout="blue"] .sources ul {
-  padding-left: 2.5rem;
+html[data-layout="blue"] .sources {
+  margin-top: 1.5rem;
 }
 
-/* The footer: the black bar. */
+html[data-layout="blue"] .sources > summary {
+  min-height: 2.75rem;
+  font-weight: 700;
+  line-height: 2.75rem;
+  color: var(--dark-ben-franklin);
+}
+
+html[data-layout="blue"] .sources ul {
+  margin: 0.25rem 0 0;
+  padding-left: 2.75rem;
+}
+
+html[data-layout="blue"] .sources li {
+  margin-bottom: 0.5rem;
+}
+
+/* The footer: a thin rule, the light blue feedback box, the blue block of
+   City links, and the black bar, which holds About. */
 
 html[data-layout="blue"] .site-footer {
-  color: #fff;
-  background: #000;
+  background: #fff;
+  border-top: 1px solid var(--sidewalk);
 }
 
-html[data-layout="blue"] .about {
-  padding: 0.75rem var(--gutter);
-  font-size: 0.85rem;
-}
-
-html[data-layout="blue"] .about > summary {
+html[data-layout="blue"] .feedback {
+  display: block;
+  margin: 2.5rem calc(var(--gutter) + 0.875rem) 0.5rem;
   font-family: var(--heading);
-  text-decoration: underline;
+  line-height: 1.5;
+  letter-spacing: 0.05rem;
+  text-align: center;
+  background: var(--electric-blue);
 }
 
-html[data-layout="blue"] .about > summary:hover {
+html[data-layout="blue"] .feedback a {
+  display: block;
+  padding: 1rem;
+  color: var(--dark-gray);
+}
+
+html[data-layout="blue"] .feedback a:hover {
+  color: #000;
+}
+
+html[data-layout="blue"] .feedback a:focus-visible {
+  outline-color: var(--dark-ben-franklin);
+}
+
+html[data-layout="blue"] .city-links {
+  display: block;
+  padding: 2.6rem calc(var(--gutter) + 1.375rem) 2.5rem;
+  color: #fff;
+  background: var(--dark-ben-franklin);
+}
+
+html[data-layout="blue"] .city-links h2 {
+  margin: 0 0 1.25rem;
+  font-family: var(--heading);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.03rem;
+}
+
+html[data-layout="blue"] .city-links ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+html[data-layout="blue"] .city-links li {
+  padding: 0.24rem 0;
+  font-size: 1.4rem;
+  line-height: 1.3;
+}
+
+html[data-layout="blue"] .city-links a {
+  padding: 0.3rem 1.1em 0.3rem 0;
+  color: #fff;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  /* Each opens a City page in a new tab. */
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' d='M10 5H6.5A2.5 2.5 0 0 0 4 7.5v10A2.5 2.5 0 0 0 6.5 20h10a2.5 2.5 0 0 0 2.5-2.5V14M14 3h7v7M21 3l-9.5 9.5'/%3E%3C/svg%3E") right 0.1em center / 0.7em no-repeat;
+}
+
+html[data-layout="blue"] .city-links a:hover {
   color: var(--electric-blue);
 }
 
+html[data-layout="blue"] .site-footer .about {
+  padding: 0 var(--gutter);
+  font-size: 0.925rem;
+  color: #fff;
+  text-align: center;
+  background: #000;
+}
+
+html[data-layout="blue"] .site-footer .about > summary {
+  min-height: 3.25rem;
+  padding: 0 1rem;
+  font-family: var(--heading);
+  line-height: 3.25rem;
+  text-decoration: underline;
+}
+
+html[data-layout="blue"] .site-footer .about > summary:hover {
+  color: var(--electric-blue);
+}
+
+html[data-layout="blue"] .site-footer .about p {
+  margin: 0 auto;
+  padding-bottom: 1rem;
+  text-align: left;
+}
+
+html[data-layout="blue"] .site-footer .about p:last-child {
+  padding-bottom: 1.75rem;
+}
+
 @media (min-width: 48em) {
+  html[data-layout="blue"] {
+    --pad: 1.25rem;
+    --edge: var(--gutter);
+    --result-room: 37rem;
+  }
+
+  html[data-layout="blue"] .jump {
+    place-items: center end;
+  }
+
   html[data-layout="blue"] .site-name {
-    font-size: 1.75rem;
+    font-size: 1.6rem;
   }
 
-  html[data-layout="blue"] .menu > summary {
-    width: 5rem;
-    min-height: 5rem;
+  html[data-layout="blue"] .site-name a {
+    padding-left: 2.75rem;
   }
 
+  html[data-layout="blue"] .site-name a::before {
+    width: 2rem;
+    height: 2.3rem;
+    margin-top: -1.25rem;
+  }
+
+  /* The menu is a panel under its square, not the whole width. */
   html[data-layout="blue"] .layouts {
+    right: auto;
+    left: var(--edge);
     width: 20rem;
   }
 
-  html[data-layout="blue"] .page-title {
-    font-size: 2.286rem;
+  html[data-layout="blue"] .crumbs {
+    margin-top: 2rem;
   }
 
-  html[data-layout="blue"] .l-blue > h3,
-  html[data-layout="blue"] .more > summary {
-    padding-left: 1rem;
+  html[data-layout="blue"] .feedback {
+    width: fit-content;
+    min-width: 30rem;
+    margin-right: auto;
+    margin-left: auto;
+  }
+
+  html[data-layout="blue"] .city-links {
+    padding-right: var(--gutter);
+    padding-left: var(--gutter);
+  }
+
+  html[data-layout="blue"] .city-links ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 2rem;
+    max-width: 60rem;
   }
 }

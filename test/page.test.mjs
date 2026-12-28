@@ -3,7 +3,7 @@ import { test } from 'node:test';
 
 import { displayAddress, normalizeAddress } from '../site/address.js';
 import { lookup, lookupSimilar, parseProperties } from '../site/ais.js';
-import { Store } from '../site/saved.js';
+import { sameLookup, Store } from '../site/saved.js';
 import { checkedNote, closureNotice, today, webLink } from '../site/status.js';
 
 const features = (...rows) => ({
@@ -88,6 +88,28 @@ test('lookups are remembered, newest first and only so many', () => {
   assert.deepEqual(store.recall('24 MAIN ST'), { address: '24 MAIN ST', days: 'tue', at: 24 });
 });
 
+test('a lookup is forgotten once the city says something else, and only that one', () => {
+  const store = new Store(memory());
+  store.remember({ address: 'A', days: 'tue' }, 1);
+  store.remember({ address: 'B', days: 'wed' }, 2);
+  store.forget('A');
+  store.forget('NEVER LOOKED UP');
+  assert.equal(store.recall('A'), undefined);
+  assert.deepEqual(store.recall('B'), { address: 'B', days: 'wed', at: 2 });
+});
+
+test('a remembered lookup matches the city\'s answer only if the page would show the same', () => {
+  // What's remembered has the time it was looked up, and the schedule on
+  // screen has much more; neither matters.
+  const shown = { address: 'A', days: 'fri-tue', centerCity: false, at: 5, collections: [] };
+  assert.ok(sameLookup(shown, { address: 'A', days: 'fri-tue', centerCity: false }));
+  assert.ok(sameLookup({ address: 'A', days: 'fri-tue' }, { address: 'A', days: 'fri-tue', centerCity: false }), 'an older lookup has no Center City flag');
+  assert.ok(!sameLookup(shown, { address: 'A', days: 'fri', centerCity: false }), 'the second day was dropped');
+  assert.ok(!sameLookup(shown, { address: 'A', days: 'fri-tue', centerCity: true }), 'Center City has other hours');
+  assert.ok(!sameLookup(shown, { address: 'A UNIT 2', days: 'fri-tue', centerCity: false }));
+  assert.ok(!sameLookup(shown, { address: 'A', days: '', centerCity: false }), 'the city lists no day now');
+});
+
 test('the page works without storage', () => {
   const blocked = { getItem() { throw new Error('denied'); }, setItem() { throw new Error('denied'); } };
   for (const store of [new Store(null), new Store(blocked)]) {
@@ -95,6 +117,8 @@ test('the page works without storage', () => {
     assert.deepEqual(store.saved, []);
     assert.equal(store.add('A', ''), false);
     store.remember({ address: 'A', days: 'tue' }, 1);
+    store.forget('A');
+    assert.equal(store.recall('A'), undefined);
     store.current = 'A';
   }
 });

@@ -1,7 +1,10 @@
-/* Material You: Google's Material Design 3, with its baseline color roles,
-   type scale and shapes. A rounded search bar, a tonal card for the answer
-   with a filled button, a list with leading icons, and filter chips for the
-   switch. Roboto (Apache 2.0) is in fonts/. */
+/* Material You: Google's Material Design 3, with its baseline color roles
+   (light and dark), type scale, shapes and state layers. A small top app bar
+   with a leading navigation icon that opens a menu, a search bar, a tonal
+   card for the answer with a filled button, tonal cards for what's different,
+   an outlined card holding a two-line list, outlined text fields, and tonal
+   and text buttons. Roboto (Apache 2.0) is in fonts/, and the icons are from
+   Google's Material Icons (Apache 2.0). */
 
 @font-face {
   font-family: Roboto;
@@ -18,11 +21,14 @@
 }
 
 html[data-layout="material"] {
+  /* The room the page keeps while an address loads (style.css). */
+  --result-room: 37rem;
   color-scheme: light;
   --primary: #6750a4;
   --on-primary: #fff;
   --primary-container: #eaddff;
   --on-primary-container: #21005d;
+  --secondary: #625b71;
   --secondary-container: #e8def8;
   --on-secondary-container: #1d192b;
   --tertiary-container: #ffd8e4;
@@ -35,22 +41,97 @@ html[data-layout="material"] {
   --outline: #79747e;
   --outline-variant: #cac4d0;
   --container-low: #f7f2fa;
+  --container: #f3edf7;
   --container-high: #ece6f0;
+  --container-highest: #e6e0e9;
+
+  /* Links on tonal cards: the container's own hue at tone 30, which is 7:1. */
+  --link-on-secondary: #4f378b;
+  --link-on-tertiary: #633b48;
+
+  /* State layers: the content color at 8% (hover) and 10% (focus, pressed). */
+  --hover: rgb(29 27 32 / 8%);
+  --pressed: rgb(29 27 32 / 10%);
+  --hover-primary: rgb(103 80 164 / 8%);
+  --elevation-1: 0 1px 2px rgb(0 0 0 / 30%), 0 1px 3px 1px rgb(0 0 0 / 15%);
+  --elevation-2: 0 1px 2px rgb(0 0 0 / 30%), 0 2px 6px 2px rgb(0 0 0 / 15%);
   --trash: #49454f;
   --recycling: #6750a4;
+
+  /* Icons, used as masks so they take the text's color. */
+  --icon-repeat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z'/%3E%3C/svg%3E");
+  --icon-warning: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z'/%3E%3C/svg%3E");
+  --icon-info: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z'/%3E%3C/svg%3E");
+  --icon-error: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z'/%3E%3C/svg%3E");
+  --icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E");
+  --icon-expand: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z'/%3E%3C/svg%3E");
+  --icon-place: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z'/%3E%3C/svg%3E");
+  --icon-event: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z'/%3E%3C/svg%3E");
+
+  /* A select can't hold a mask, so its arrow is drawn in each scheme's color. */
+  --icon-drop: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2349454f' d='m7 10 5 5 5-5z'/%3E%3C/svg%3E");
 }
 
+@media (prefers-color-scheme: dark) {
+  html[data-layout="material"] {
+    color-scheme: dark;
+    --primary: #d0bcff;
+    --on-primary: #381e72;
+    --primary-container: #4f378b;
+    --on-primary-container: #eaddff;
+    --secondary: #ccc2dc;
+    --secondary-container: #4a4458;
+    --on-secondary-container: #e8def8;
+    --tertiary-container: #633b48;
+    --on-tertiary-container: #ffd8e4;
+    --error-container: #8c1d18;
+    --on-error-container: #f9dedc;
+    --surface: #141218;
+    --on-surface: #e6e0e9;
+    --on-surface-variant: #cac4d0;
+    --outline: #938f99;
+    --outline-variant: #49454f;
+    --container-low: #1d1b20;
+    --container: #211f26;
+    --container-high: #2b2930;
+    --container-highest: #36343b;
+    --link-on-secondary: #e8def8;
+    --link-on-tertiary: #ffd8e4;
+    --hover: rgb(230 224 233 / 8%);
+    --pressed: rgb(230 224 233 / 10%);
+    --hover-primary: rgb(208 188 255 / 8%);
+    --trash: #cac4d0;
+    --recycling: #d0bcff;
+    --icon-drop: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23cac4d0' d='m7 10 5 5 5-5z'/%3E%3C/svg%3E");
+  }
+}
+
+/* Body large is the default. */
 html[data-layout="material"] body {
-  font: 400 16px/24px Roboto, sans-serif;
+  min-height: 100vh;
+  font: 400 16px/24px Roboto, system-ui, sans-serif;
   letter-spacing: 0.5px;
   color: var(--on-surface);
   background: var(--surface);
   -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
 }
 
 html[data-layout="material"] a,
 html[data-layout="material"] .link {
   color: var(--primary);
+}
+
+html[data-layout="material"] a {
+  text-underline-offset: 2px;
+}
+
+/* Keyboard focus: the 3dp focus ring. */
+html[data-layout="material"] a:focus-visible,
+html[data-layout="material"] button:focus-visible,
+html[data-layout="material"] summary:focus-visible {
+  outline: 3px solid var(--secondary);
+  outline-offset: 2px;
 }
 
 html[data-layout="material"] .site-head,
@@ -61,19 +142,19 @@ html[data-layout="material"] .site-footer {
   padding: 0 16px;
 }
 
-/* The top app bar and the search bar */
+/* The top app bar: navigation icon, then the title. The search bar is under
+   it on a phone and beside it on a wider screen. */
 
 html[data-layout="material"] .site-head {
   display: flex;
   flex-wrap: wrap;
   gap: 0 4px;
-  align-items: center;
+  align-items: flex-start;
 }
 
-/* The menu button leads, as the navigation icon does. */
 html[data-layout="material"] .menu {
   order: -1;
-  margin-left: -12px;
+  margin: 8px 0 8px -12px;
 }
 
 html[data-layout="material"] .menu > summary {
@@ -83,9 +164,13 @@ html[data-layout="material"] .menu > summary {
   border-radius: 50%;
 }
 
-html[data-layout="material"] .menu > summary:hover,
-html[data-layout="material"] .menu[open] > summary {
-  background: rgb(29 27 32 / 8%);
+html[data-layout="material"] .menu > summary:hover {
+  background: var(--hover);
+}
+
+html[data-layout="material"] .menu[open] > summary,
+html[data-layout="material"] .menu > summary:active {
+  background: var(--pressed);
 }
 
 html[data-layout="material"] .menu > summary svg {
@@ -94,14 +179,20 @@ html[data-layout="material"] .menu > summary svg {
   stroke-width: 2;
 }
 
+/* The menu: a surface container at elevation 2, with 48dp items. The current
+   layout has a leading check, and the others keep its space so the labels
+   line up. */
+
 html[data-layout="material"] .layouts {
-  top: 100%;
-  left: 0;
+  top: calc(100% + 4px);
+  left: 12px;
+  width: max-content;
   min-width: 200px;
+  max-width: min(280px, 100vw - 32px);
   padding: 8px 0;
-  background: #f3edf7;
+  background: var(--container);
   border-radius: 4px;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 2px 6px 2px rgb(0 0 0 / 15%);
+  box-shadow: var(--elevation-2);
 }
 
 html[data-layout="material"] .layouts span {
@@ -109,14 +200,17 @@ html[data-layout="material"] .layouts span {
   font-size: 12px;
   font-weight: 500;
   line-height: 16px;
+  letter-spacing: 0.5px;
   color: var(--on-surface-variant);
 }
 
 html[data-layout="material"] .layouts button {
-  height: 48px;
-  padding: 0 12px;
+  position: relative;
+  min-height: 48px;
+  padding: 0 24px 0 48px;
   font-size: 14px;
   font-weight: 500;
+  line-height: 20px;
   letter-spacing: 0.1px;
   color: var(--on-surface);
   background: none;
@@ -124,7 +218,11 @@ html[data-layout="material"] .layouts button {
 }
 
 html[data-layout="material"] .layouts button:hover {
-  background: rgb(29 27 32 / 8%);
+  background: var(--hover);
+}
+
+html[data-layout="material"] .layouts button:focus-visible {
+  outline-offset: -3px;
 }
 
 html[data-layout="material"] .layouts button[aria-pressed="true"] {
@@ -132,10 +230,24 @@ html[data-layout="material"] .layouts button[aria-pressed="true"] {
   background: var(--secondary-container);
 }
 
+html[data-layout="material"] .layouts button[aria-pressed="true"]::before {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: 24px;
+  height: 24px;
+  background: currentColor;
+  -webkit-mask: var(--icon-check) center / contain no-repeat;
+  mask: var(--icon-check) center / contain no-repeat;
+  content: "";
+}
+
+/* Title large */
 html[data-layout="material"] .site-name {
   flex: 1;
   display: flex;
   align-items: center;
+  min-width: 0;
   min-height: 64px;
   margin: 0;
   font-size: 22px;
@@ -147,9 +259,11 @@ html[data-layout="material"] .site-name {
 html[data-layout="material"] .site-name a {
   color: var(--on-surface);
   text-decoration: none;
+  border-radius: 4px;
 }
 
-/* The search icon leads, as it does in the search bar. */
+/* The search bar: 56dp, fully rounded, with the search icon leading. */
+
 html[data-layout="material"] .search {
   flex: 1 1 100%;
 }
@@ -167,6 +281,7 @@ html[data-layout="material"] .combo:focus-within {
 html[data-layout="material"] .combo input {
   height: 56px;
   padding: 0 24px 0 4px;
+  text-overflow: ellipsis;
   background: none;
   border: 0;
   outline: 0;
@@ -174,6 +289,7 @@ html[data-layout="material"] .combo input {
 
 html[data-layout="material"] .combo input::placeholder {
   color: var(--on-surface-variant);
+  opacity: 1;
 }
 
 html[data-layout="material"] #show {
@@ -190,7 +306,16 @@ html[data-layout="material"] #show {
 }
 
 html[data-layout="material"] #show:hover {
-  background: rgb(29 27 32 / 8%);
+  background: var(--hover);
+}
+
+html[data-layout="material"] #show:focus-visible {
+  outline-offset: -3px;
+}
+
+html[data-layout="material"] #show:disabled {
+  color: var(--on-surface-variant);
+  cursor: default;
 }
 
 html[data-layout="material"] #show svg {
@@ -207,6 +332,7 @@ html[data-layout="material"] #show span {
   display: none;
 }
 
+/* Supporting text, body small. */
 html[data-layout="material"] .note {
   margin: 4px 16px 0;
   font-size: 12px;
@@ -215,33 +341,96 @@ html[data-layout="material"] .note {
   color: var(--on-surface-variant);
 }
 
+/* Suggestions: a menu under the search bar, with one-line 56dp items. */
+
 html[data-layout="material"] .suggestions {
+  max-height: min(344px, 60vh);
   margin-top: 4px;
   padding: 8px 0;
   color: var(--on-surface);
-  background: var(--container-high);
+  background: var(--container);
   border: 0;
   border-radius: 16px;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 2px 6px 2px rgb(0 0 0 / 15%);
+  box-shadow: var(--elevation-2);
 }
 
 html[data-layout="material"] .suggestions li {
-  padding: 16px 24px;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  min-height: 56px;
+  padding: 8px 24px 8px 16px;
+}
+
+html[data-layout="material"] .suggestions li::before,
+html[data-layout="material"] #choices-list button::before,
+html[data-layout="material"] .saved-list button::before {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  background: var(--on-surface-variant);
+  -webkit-mask: var(--icon-place) center / contain no-repeat;
+  mask: var(--icon-place) center / contain no-repeat;
+  content: "";
+}
+
+html[data-layout="material"] .suggestions li:hover {
+  background: var(--hover);
 }
 
 html[data-layout="material"] .suggestions li[aria-selected="true"] {
   color: inherit;
-  background: rgb(29 27 32 / 8%);
+  background: var(--pressed);
 }
 
-/* The answer: a tonal card. */
+/* The page: cards in one column, 8dp apart. The list of times is part of the
+   answer in the markup, and is shown after the notices. */
 
 html[data-layout="material"] .page {
-  padding-top: 24px;
+  padding-top: 16px;
+}
+
+html[data-layout="material"] #result {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+html[data-layout="material"] .answer,
+html[data-layout="material"] .m3 {
+  display: contents;
 }
 
 html[data-layout="material"] .m3-hero,
-html[data-layout="material"] .intro {
+html[data-layout="material"] .none {
+  order: 1;
+}
+
+html[data-layout="material"] .twice {
+  order: 2;
+}
+
+html[data-layout="material"] .notes {
+  order: 3;
+}
+
+html[data-layout="material"] .m3-list {
+  order: 4;
+}
+
+html[data-layout="material"] .basis {
+  order: 5;
+}
+
+html[data-layout="material"] .more {
+  order: 6;
+}
+
+/* The answer: a tonal card, extra-large shape, with display type. */
+
+html[data-layout="material"] .m3-hero,
+html[data-layout="material"] .intro,
+html[data-layout="material"] .none {
   padding: 24px;
   color: var(--on-primary-container);
   background: var(--primary-container);
@@ -257,14 +446,19 @@ html[data-layout="material"] .m3-hero h2 {
 }
 
 html[data-layout="material"] .m3-hero p {
-  margin-top: 4px;
+  margin-top: 8px;
 }
+
+/* Filled and filled tonal buttons: 40dp, fully rounded, label large. */
 
 html[data-layout="material"] .m3-filled,
 html[data-layout="material"] .button {
   display: inline-flex;
+  flex-shrink: 0;
+  gap: 8px;
   align-items: center;
-  height: 40px;
+  justify-content: center;
+  min-height: 40px;
   padding: 0 24px;
   font-size: 14px;
   font-weight: 500;
@@ -272,31 +466,159 @@ html[data-layout="material"] .button {
   letter-spacing: 0.1px;
   color: var(--on-primary);
   text-decoration: none;
+  white-space: nowrap;
   background: var(--primary);
   border: 0;
   border-radius: 20px;
 }
 
+html[data-layout="material"] .m3-filled,
+html[data-layout="material"] .button.cal-link {
+  padding-left: 16px;
+}
+
+html[data-layout="material"] .m3-filled::before,
+html[data-layout="material"] .button.cal-link::before {
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  -webkit-mask: var(--icon-event) center / contain no-repeat;
+  mask: var(--icon-event) center / contain no-repeat;
+  content: "";
+}
+
 html[data-layout="material"] .m3-filled {
-  margin-top: 20px;
+  margin-top: 24px;
 }
 
-html[data-layout="material"] .m3-filled:hover {
-  box-shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 1px 3px 1px rgb(0 0 0 / 15%);
-}
-
-/* Filled tonal buttons, under More. */
 html[data-layout="material"] .button {
   color: var(--on-secondary-container);
   background: var(--secondary-container);
 }
 
-/* A two-line list with leading icons. */
+html[data-layout="material"] .m3-filled:hover,
+html[data-layout="material"] .button:hover {
+  box-shadow: var(--elevation-1);
+}
+
+/* Two pickups a week: a tonal card right under the answer, with a title. */
+
+html[data-layout="material"] .twice,
+html[data-layout="material"] .notes li,
+html[data-layout="material"] .problem {
+  position: relative;
+  padding: 16px 16px 16px 56px;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.25px;
+  border-radius: 12px;
+}
+
+html[data-layout="material"] .twice::before,
+html[data-layout="material"] .notes li::before,
+html[data-layout="material"] .problem::before {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  width: 24px;
+  height: 24px;
+  background: currentColor;
+  -webkit-mask: var(--icon-info) center / contain no-repeat;
+  mask: var(--icon-info) center / contain no-repeat;
+  content: "";
+}
+
+html[data-layout="material"] .twice {
+  margin: 0;
+  color: var(--on-secondary-container);
+  background: var(--secondary-container);
+}
+
+html[data-layout="material"] .twice::before {
+  -webkit-mask-image: var(--icon-repeat);
+  mask-image: var(--icon-repeat);
+}
+
+/* Title medium, on its own line. */
+html[data-layout="material"] .twice strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  letter-spacing: 0.15px;
+}
+
+/* Where a card's words come from: its own line, body small. */
+html[data-layout="material"] .cite {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.4px;
+}
+
+html[data-layout="material"] .cite a {
+  font-weight: 500;
+}
+
+html[data-layout="material"] .twice a {
+  color: var(--link-on-secondary);
+}
+
+/* Notices: one card each. A change to a pickup is tonal, the rest are plain. */
+
+html[data-layout="material"] .notes {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+html[data-layout="material"] .notes li {
+  color: var(--on-surface);
+  background: var(--container-high);
+}
+
+html[data-layout="material"] .notes li::before {
+  background: var(--on-surface-variant);
+}
+
+html[data-layout="material"] .notes .note-change {
+  color: var(--on-tertiary-container);
+  background: var(--tertiary-container);
+}
+
+html[data-layout="material"] .notes .note-change::before {
+  background: currentColor;
+  -webkit-mask-image: var(--icon-warning);
+  mask-image: var(--icon-warning);
+}
+
+html[data-layout="material"] .notes .note-change a {
+  color: var(--link-on-tertiary);
+}
+
+html[data-layout="material"] .problem {
+  margin-bottom: 16px;
+  color: var(--on-error-container);
+  background: var(--error-container);
+}
+
+html[data-layout="material"] .problem::before {
+  -webkit-mask-image: var(--icon-error);
+  mask-image: var(--icon-error);
+}
+
+/* The times: an outlined card holding a two-line list with leading icons. */
 
 html[data-layout="material"] .m3-list {
   margin: 8px 0 0;
   padding: 8px 0;
   list-style: none;
+  border: 1px solid var(--outline-variant);
+  border-radius: 12px;
 }
 
 html[data-layout="material"] .m3-list li {
@@ -316,78 +638,55 @@ html[data-layout="material"] .m3-list svg {
 
 html[data-layout="material"] .m3-text {
   display: grid;
+  min-width: 0;
 }
 
+/* Body medium */
 html[data-layout="material"] .m3-support,
 html[data-layout="material"] .more-body > p,
+html[data-layout="material"] .row > span,
 html[data-layout="material"] .status,
-html[data-layout="material"] .sources,
-html[data-layout="material"] .choices .note {
+html[data-layout="material"] .sources li,
+html[data-layout="material"] .about p,
+html[data-layout="material"] .loading {
   font-size: 14px;
   line-height: 20px;
   letter-spacing: 0.25px;
   color: var(--on-surface-variant);
 }
 
-/* Two pickups a week: a tonal card, right under the answer. */
-
-html[data-layout="material"] .twice {
-  margin: 8px 0 0;
-  padding: 16px 16px 16px 56px;
-  font-size: 14px;
-  line-height: 20px;
-  letter-spacing: 0.25px;
-  color: var(--on-secondary-container);
-  background: var(--secondary-container) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%231d192b' d='M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z'/%3E%3C/svg%3E") 16px 14px / 24px no-repeat;
-  border-radius: 12px;
-}
-
-html[data-layout="material"] .twice strong {
-  font-weight: 500;
-}
-
-/* Where it comes from: small type under the notices. */
+/* Where the days and times come from: body small, under the list. */
 html[data-layout="material"] .basis {
-  margin: 0 0 16px;
-  padding: 0 16px;
+  margin: 0;
+  padding: 4px 16px 8px;
   font-size: 12px;
   line-height: 16px;
   letter-spacing: 0.4px;
   color: var(--on-surface-variant);
 }
 
-/* Notices: one small card each. */
+/* Loading: a circular progress indicator where the answer will be. */
 
-html[data-layout="material"] .notes {
-  display: grid;
-  gap: 8px;
-  margin: 0 0 16px;
-  padding: 0;
-  list-style: none;
+html[data-layout="material"] .loading {
+  flex-direction: column;
+  gap: 16px;
+  justify-content: center;
+  min-height: 184px;
+  margin: 0 0 8px;
+  padding: 24px;
+  text-align: center;
+  background: var(--container-low);
+  border-radius: 28px;
 }
 
-html[data-layout="material"] .notes li,
-html[data-layout="material"] .problem {
-  padding: 16px 16px 16px 56px;
-  font-size: 14px;
-  line-height: 20px;
-  letter-spacing: 0.25px;
-  background: var(--container-high) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2349454f' d='M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z'/%3E%3C/svg%3E") 16px 14px / 24px no-repeat;
-  border-radius: 12px;
+html[data-layout="material"] .spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid var(--secondary-container);
+  border-top-color: var(--primary);
 }
 
-html[data-layout="material"] .notes .note-change {
-  color: var(--on-tertiary-container);
-  background-color: var(--tertiary-container);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2331111d' d='M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z'/%3E%3C/svg%3E");
-}
-
-html[data-layout="material"] .problem {
-  margin-bottom: 16px;
-  color: var(--on-error-container);
-  background-color: var(--error-container);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23410e0b' d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z'/%3E%3C/svg%3E");
-}
+/* The empty state: the same card as the answer, headline small. */
 
 html[data-layout="material"] .intro,
 html[data-layout="material"] .none {
@@ -403,8 +702,10 @@ html[data-layout="material"] .intro .saved-list {
   letter-spacing: 0.5px;
 }
 
+/* Several matches: a headline and a list in a card. */
+
 html[data-layout="material"] .choices h2 {
-  margin: 0 0 8px;
+  margin: 8px 16px;
   font-size: 22px;
   font-weight: 400;
   line-height: 28px;
@@ -412,34 +713,54 @@ html[data-layout="material"] .choices h2 {
 }
 
 html[data-layout="material"] #choices-list {
-  margin-bottom: 8px;
   padding: 8px 0;
-  background: var(--container-low);
+  overflow: hidden;
+  border: 1px solid var(--outline-variant);
   border-radius: 12px;
 }
 
 html[data-layout="material"] #choices-list button,
 html[data-layout="material"] .saved-list button {
+  display: flex;
+  gap: 16px;
+  align-items: center;
   min-height: 56px;
-  padding: 8px 16px;
+  padding: 8px 24px 8px 16px;
   background: none;
   border: 0;
-  border-radius: 12px;
+}
+
+html[data-layout="material"] .saved-list button {
+  padding: 8px 16px;
+  border-radius: 16px;
+}
+
+html[data-layout="material"] .saved-list button::before {
+  background: currentColor;
 }
 
 html[data-layout="material"] #choices-list button:hover,
 html[data-layout="material"] .saved-list button:hover {
-  background: rgb(29 27 32 / 8%);
+  background: var(--hover);
+}
+
+html[data-layout="material"] #choices-list button:focus-visible,
+html[data-layout="material"] .saved-list button:focus-visible {
+  outline-offset: -3px;
+}
+
+html[data-layout="material"] .choices .note {
+  margin: 8px 16px 0;
 }
 
 /* More: an outlined card that opens. */
 
 html[data-layout="material"] .more {
-  margin-bottom: 16px;
   border: 1px solid var(--outline-variant);
   border-radius: 12px;
 }
 
+/* Title medium, with a trailing arrow. */
 html[data-layout="material"] .more > summary {
   display: flex;
   align-items: center;
@@ -449,30 +770,44 @@ html[data-layout="material"] .more > summary {
   font-weight: 500;
   letter-spacing: 0.15px;
   list-style: none;
-  border-radius: 12px;
+  border-radius: 11px;
 }
 
-html[data-layout="material"] .more > summary::-webkit-details-marker {
+html[data-layout="material"] .more > summary:hover {
+  background: var(--hover);
+}
+
+html[data-layout="material"] .more[open] > summary {
+  border-radius: 11px 11px 0 0;
+}
+
+html[data-layout="material"] .more > summary::-webkit-details-marker,
+html[data-layout="material"] .sources > summary::-webkit-details-marker {
   display: none;
 }
 
-html[data-layout="material"] .more > summary::after {
+html[data-layout="material"] .more > summary::after,
+html[data-layout="material"] .sources > summary::after {
   width: 24px;
   height: 24px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2349454f' d='M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z'/%3E%3C/svg%3E");
+  background: var(--on-surface-variant);
+  -webkit-mask: var(--icon-expand) center / contain no-repeat;
+  mask: var(--icon-expand) center / contain no-repeat;
   content: "";
 }
 
-html[data-layout="material"] .more[open] > summary::after {
+html[data-layout="material"] .more[open] > summary::after,
+html[data-layout="material"] .sources[open] > summary::after {
   transform: rotate(180deg);
 }
 
 html[data-layout="material"] .more-body {
-  padding: 0 16px 16px;
+  padding: 0 16px 8px;
 }
 
+/* Section headers: title small, in primary. */
 html[data-layout="material"] .more-body h2 {
-  margin: 16px 0 8px;
+  margin: 24px 0 8px;
   font-size: 14px;
   font-weight: 500;
   line-height: 20px;
@@ -480,31 +815,90 @@ html[data-layout="material"] .more-body h2 {
   color: var(--primary);
 }
 
+html[data-layout="material"] .coming h2 {
+  margin-top: 8px;
+}
+
 html[data-layout="material"] .more-body > p {
-  margin: 4px 0;
+  margin: 8px 0 0;
 }
 
 html[data-layout="material"] .upcoming li {
+  gap: 16px;
   align-items: center;
-  min-height: 40px;
+  min-height: 48px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--outline-variant);
+}
+
+html[data-layout="material"] .upcoming li:last-child {
+  border-bottom: 0;
 }
 
 html[data-layout="material"] .upcoming li > span:first-child {
+  flex-shrink: 0;
+  width: 88px;
+  font-size: 14px;
   font-weight: 500;
+  line-height: 20px;
+  letter-spacing: 0.1px;
+}
+
+html[data-layout="material"] .upcoming li > span:last-child {
+  gap: 8px;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.25px;
+}
+
+html[data-layout="material"] .upcoming .bin {
+  width: 20px;
+  height: 20px;
 }
 
 html[data-layout="material"] .upcoming .off {
-  color: var(--outline);
+  color: var(--on-surface-variant);
 }
 
-/* Outlined text fields */
+html[data-layout="material"] .row {
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+html[data-layout="material"] .row > span {
+  flex: 1 1 100%;
+}
+
+/* Outlined text fields: 56dp, extra-small shape, 2dp primary when focused. */
 html[data-layout="material"] .row input,
 html[data-layout="material"] .row select {
   height: 56px;
   padding: 0 16px;
-  background: none;
+  text-overflow: ellipsis;
+  background-color: transparent;
   border: 1px solid var(--outline);
   border-radius: 4px;
+}
+
+html[data-layout="material"] .row select {
+  padding-right: 48px;
+  appearance: none;
+  background-image: var(--icon-drop);
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 24px;
+  cursor: pointer;
+}
+
+html[data-layout="material"] .row input::placeholder {
+  color: var(--on-surface-variant);
+  opacity: 1;
+}
+
+html[data-layout="material"] .row input:hover,
+html[data-layout="material"] .row select:hover {
+  border-color: var(--on-surface);
 }
 
 html[data-layout="material"] .row input:focus,
@@ -514,8 +908,9 @@ html[data-layout="material"] .row select:focus {
   box-shadow: inset 0 0 0 1px var(--primary);
 }
 
-/* Text buttons */
+/* Text buttons: 40dp, label large. */
 html[data-layout="material"] .link {
+  min-height: 40px;
   padding: 10px 12px;
   font-size: 14px;
   font-weight: 500;
@@ -525,30 +920,81 @@ html[data-layout="material"] .link {
   border-radius: 20px;
 }
 
-html[data-layout="material"] .link:hover {
-  background: rgb(103 80 164 / 8%);
+html[data-layout="material"] .more-body > .link {
+  margin-left: -12px;
 }
+
+html[data-layout="material"] .link:hover,
+html[data-layout="material"] .sources > summary:hover,
+html[data-layout="material"] .about > summary:hover {
+  background: var(--hover-primary);
+}
+
+/* Sources: a text button that opens a list. */
 
 html[data-layout="material"] .sources {
   margin-top: 16px;
+  border-top: 1px solid var(--outline-variant);
+}
+
+html[data-layout="material"] .sources > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  margin: 4px -8px 0;
+  padding: 0 8px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  letter-spacing: 0.1px;
+  color: var(--primary);
+  list-style: none;
+  border-radius: 8px;
+}
+
+html[data-layout="material"] .sources > summary::after {
+  background: currentColor;
 }
 
 html[data-layout="material"] .sources ul {
-  padding-left: 20px;
+  margin: 0;
+  padding: 0 0 8px;
+  list-style: none;
 }
+
+html[data-layout="material"] .sources li {
+  padding: 8px 0;
+}
+
+html[data-layout="material"] .sources a {
+  font-weight: 500;
+}
+
+/* The footer: About is a text button that opens two paragraphs. */
 
 html[data-layout="material"] .site-footer {
   padding-top: 8px;
   padding-bottom: 32px;
-  font-size: 12px;
-  line-height: 16px;
-  letter-spacing: 0.4px;
-  color: var(--on-surface-variant);
 }
 
 html[data-layout="material"] .about > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  margin-left: -12px;
+  padding: 0 12px;
+  font-size: 14px;
   font-weight: 500;
+  line-height: 20px;
+  letter-spacing: 0.1px;
   color: var(--primary);
+  border-radius: 20px;
+}
+
+html[data-layout="material"] .about p {
+  max-width: none;
+  margin: 8px 0 0;
 }
 
 @media (min-width: 600px) {
@@ -570,17 +1016,31 @@ html[data-layout="material"] .about > summary {
 
   html[data-layout="material"] .search {
     flex: 1 1 0;
-    margin-left: 16px;
+    margin: 4px 0 4px 20px;
+  }
+
+  html[data-layout="material"] .page {
+    padding-top: 24px;
   }
 
   html[data-layout="material"] .m3-hero,
-  html[data-layout="material"] .intro {
+  html[data-layout="material"] .intro,
+  html[data-layout="material"] .none {
     padding: 32px;
   }
 
+  html[data-layout="material"] .loading {
+    min-height: 220px;
+  }
+
+  /* Display medium */
   html[data-layout="material"] .m3-hero h2 {
     font-size: 45px;
     line-height: 52px;
+  }
+
+  html[data-layout="material"] .row > span {
+    flex: 1 1 auto;
   }
 }
 
@@ -588,5 +1048,10 @@ html[data-layout="material"] .about > summary {
   /* The reminder gets its own line, so its text isn't cut off. */
   html[data-layout="material"] .row select {
     flex-basis: 100%;
+  }
+
+  /* The text buttons under "Saved as" line up with it. */
+  html[data-layout="material"] .row > span + .link {
+    margin-left: -12px;
   }
 }
