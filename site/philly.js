@@ -87,9 +87,11 @@ const tools = (model, actions) => h('div', { class: 'tools wrap' }, remind(model
 
 // Calendar pieces.
 
-// about says everything about a day, for screen readers and for the day
-// picked in a month.
+// about says everything about a day in a line, for screen readers.
 function about(d) {
+  if (d.away < 0) {
+    return ['Past'];
+  }
   const lines = [
     d.holiday && `${d.holiday} (City holiday)`,
     d.pickup && (isOff(d.pickup) ? change(d.pickup) : `Trash day: ${kindsText(d.pickup.kinds).toLowerCase()}`),
@@ -110,6 +112,46 @@ function dayClass(d) {
     d.goesOut && 'is-night',
     d.holiday && 'is-holiday',
   ].filter(Boolean).join(' ');
+}
+
+// details is a day that was tapped: what's collected, or why nothing is, and
+// what to put out that night.
+function details(d) {
+  const { pickup, goesOut, holiday } = d;
+  const changed = pickup && change(pickup);
+  const source = changed && (pickup.alert ? alertSource(pickup.alert) : pickup.reason.source);
+  const lines = [
+    pickup && (isOff(pickup)
+      ? h('p', {}, h('strong', {}, 'No trash day'), (pickup.alert?.text || pickup.holiday) && `: ${pickup.alert?.text || pickup.holiday}`)
+      : h('p', {}, h('strong', {}, 'Trash day: '), kindsText(pickup.kinds))),
+    isOn(pickup) && changed && h('p', {}, changed),
+    isOn(pickup) && h('p', {}, d.away === 0 ? 'Hurry! Pickup can come any time today' : `Put it out ${weekday(pickup.goesOut)} night`),
+    goesOut && h('p', {}, h('strong', {}, `Put ${goesOut.kinds.join(' and ')} out ${d.away === 0 ? 'tonight' : 'at night'}`)),
+    !pickup && !goesOut && h('p', {}, 'No trash day'),
+    holiday && !(pickup && pickup.holiday === holiday) && h('p', {}, `City holiday: ${holiday}`),
+    source?.url && h('p', {}, sourceLink(source, 'Source')),
+  ].filter(Boolean);
+  return [h('h4', {}, d.away === 0 ? `Today, ${d.long}` : d.long), ...lines];
+}
+
+// picker is a grid of days to tap, today picked first, with the one picked
+// explained under it. inside draws what's in a day.
+function picker(days, name, inside) {
+  const panel = h('div', { class: 'day-details', 'aria-live': 'polite' });
+  const pick = (d) => {
+    days.forEach((other, i) => buttons[i].setAttribute('aria-pressed', String(other === d)));
+    panel.replaceChildren(...details(d));
+  };
+  const buttons = days.map((d, i) => h('button', {
+    type: 'button',
+    class: dayClass(d),
+    // What was collected on a day that's gone isn't kept.
+    disabled: d.away < 0,
+    'aria-label': `${d.long}: ${about(d).join('. ')}`,
+    onclick: () => pick(d),
+  }, inside(d, i)));
+  pick(days.find((d) => d.away === 0));
+  return [h('ol', { class: name }, buttons.map((b) => h('li', {}, b))), panel];
 }
 
 const dayMarks = (d) => [
@@ -135,11 +177,11 @@ function calendar(model) {
   const days = daysFrom(model, sunday, 35);
   return section('calendar', 'Calendar',
     h('div', { class: 'calendar-names', 'aria-hidden': 'true' }, days.slice(0, 7).map((d) => h('span', {}, dayName(d)))),
-    h('ol', { class: 'calendar-days' }, days.map((d, i) => (
-      h('li', { class: dayClass(d), 'aria-label': `${d.long}: ${about(d).join('. ')}` },
-        // The month is named where one starts.
-        h('span', { class: 'calendar-month' }, (i === 0 || d.day === 1) && monthDay(d).slice(0, 3)),
-        h('span', { class: 'day-number' }, d.day))))),
+    picker(days, 'calendar-days', (d, i) => [
+      // The month is named where one starts.
+      h('span', { class: 'calendar-month' }, (i === 0 || d.day === 1) && monthDay(d).slice(0, 3)),
+      h('span', { class: 'day-number' }, d.day),
+    ]),
     h('ul', { class: 'key' }, key.map(([name, text]) => h('li', {}, h('span', { class: `swatch ${name}` }), text))));
 }
 
@@ -259,9 +301,9 @@ function tiles(model) {
     alerts(model),
     tile('trash'), tile('recycling'),
     h('div', { class: 'tile tile-week' }, h('h3', {}, 'Next 7 days'),
-      h('ol', { class: 'week-days' }, days.map((d) => (
-        h('li', { class: dayClass(d), 'aria-label': `${d.long}: ${about(d).join('. ')}` },
-          h('span', { class: 'day-name' }, dayName(d)), h('span', { class: 'day-number' }, d.day), dayMarks(d)))))),
+      picker(days, 'week-days', (d) => [
+        h('span', { class: 'day-name' }, dayName(d)), h('span', { class: 'day-number' }, d.day), dayMarks(d),
+      ])),
     holiday && h('div', { class: 'tile tile-holiday' }, icon('holiday'), h('h3', {}, 'Next holiday'),
       h('p', { class: 'tile-day' }, holiday.name), h('p', {}, holiday.short)),
     h('div', { class: 'tile tile-usual' }, h('h3', {}, `Twice-a-week pickup: ${model.twice.isEligible ? 'Yes' : 'No'}`),
