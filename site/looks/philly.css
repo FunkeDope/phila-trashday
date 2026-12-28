@@ -455,6 +455,15 @@ html:not([data-layout="material"], [data-layout="apple"]) {
     width: 100%;
   }
 
+  /* The picker has its own line, over two buttons that share one. */
+  .remind select {
+    flex: 1 1 100%;
+  }
+
+  .remind .button {
+    flex: 1 0 auto;
+  }
+
   .button {
     display: inline-grid;
     place-items: center;
@@ -463,14 +472,18 @@ html:not([data-layout="material"], [data-layout="apple"]) {
     font: 700 0.9rem/1 var(--heading);
     color: #fff;
     letter-spacing: 0.03rem;
+    white-space: nowrap;
     text-decoration: none;
     text-transform: uppercase;
     background: var(--navy);
     border: 0;
   }
 
-  .button:hover {
-    background: var(--soft);
+  /* A touch screen would leave this on after a tap. */
+  @media (hover: hover) {
+    .button:hover {
+      background: var(--soft);
+    }
   }
 
   .sources {
@@ -618,6 +631,13 @@ html:not([data-layout="material"], [data-layout="apple"]) {
     font-size: 0.95rem;
   }
 
+  .week-days .icon-none {
+    width: 1.1rem;
+    height: 1.1rem;
+    margin-top: 0.3rem;
+    fill: var(--red);
+  }
+
   .mark {
     margin-top: 0.15rem;
     font: 700 0.72rem/1.15 var(--heading);
@@ -636,41 +656,17 @@ html:not([data-layout="material"], [data-layout="apple"]) {
   }
 }
 
-/* Default: a plain page. A quiet header, one size of heading, thin lines,
-   and color only for trash days. */
+/* Default: a plain page under the City's header, which every design here
+   shares. One size of heading, thin lines, and color only for trash days. */
 
 html[data-layout="standard"] {
-  .menu > summary {
-    color: #fff;
-    background: none;
-  }
-
-  .menu > summary:hover {
-    background: var(--blue);
-  }
-
-  .menu > summary:focus-visible {
-    outline-color: #fff;
-  }
-
-  .menu svg {
-    width: 1.6rem;
-    height: 1.6rem;
-    stroke-width: 2;
-  }
-
-  .site-name {
-    padding-left: 0.25rem;
-    font-size: 1.15rem;
-  }
-
   .site-footer {
     color: var(--ink);
     background: none;
   }
 
   .site-footer > * {
-    max-width: 40rem;
+    max-width: calc(40rem - 2 * var(--pad));
     margin-inline: auto;
   }
 

@@ -329,7 +329,7 @@ html[data-layout="apple"] .saved-list button + button::before,
 html[data-layout="apple"] .upcoming li + li::before,
 html[data-layout="apple"] .more-body > :is(.row, .link) + :is(.row, .link)::before,
 html[data-layout="apple"] .row > select ~ .button::before,
-html[data-layout="apple"] .row > span ~ .link::before,
+html[data-layout="apple"] .row > span ~ .button::before,
 html[data-layout="apple"] .sources li::before,
 html[data-layout="apple"] .about > summary + p::before {
   position: absolute;
@@ -760,8 +760,7 @@ html[data-layout="apple"] .row select {
 }
 
 /* Buttons are tinted text, as in a list. */
-html[data-layout="apple"] .row .button,
-html[data-layout="apple"] .row .link {
+html[data-layout="apple"] .row .button {
   position: relative;
   display: flex;
   align-items: center;
@@ -779,7 +778,7 @@ html[data-layout="apple"] .row button.button {
 
 html[data-layout="apple"] .row > select ~ .button,
 html[data-layout="apple"] .row > span,
-html[data-layout="apple"] .row > span ~ .link {
+html[data-layout="apple"] .row > span ~ .button {
   flex: 1 1 100%;
 }
 
@@ -789,7 +788,7 @@ html[data-layout="apple"] .row > span {
 }
 
 /* Remove, the last of the buttons under "Saved as". */
-html[data-layout="apple"] .row > span ~ .link:last-child {
+html[data-layout="apple"] .row > span ~ .button:last-child {
   color: var(--red);
 }
 

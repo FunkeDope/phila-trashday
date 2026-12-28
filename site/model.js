@@ -15,7 +15,7 @@ const format = (options) => {
 const longDate = format({ weekday: 'long', month: 'long', day: 'numeric' });
 const shortDate = format({ weekday: 'short', month: 'short', day: 'numeric' });
 
-const NO_SECOND_IN_HOLIDAY_WEEK = 'No second trash day in holiday weeks.';
+const NO_SECOND_IN_HOLIDAY_WEEK = 'No second pickup in holiday weeks.';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 

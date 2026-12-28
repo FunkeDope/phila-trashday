@@ -6,7 +6,7 @@ import { h, sourceLink, svg } from './dom.js';
 import { icon } from './icons.js';
 import { daysFrom, weekOf } from './model.js';
 import {
-  alertSource, calendarParts, detail, isOff, keep, kindsText, savedParts, say, sources, weekday,
+  alertSource, calendarParts, dayPart, detail, isOff, keep, kindsText, movedFrom, noPickup, savedParts, say, sources, weekday,
 } from './parts.js';
 
 const dayName = (d) => d.short.split(',')[0];
@@ -20,7 +20,7 @@ function headline(model) {
   const { what, when, day } = say(model);
   return h('h2', { class: 'say' },
     h('span', { class: 'say-what' }, what), ' ',
-    h('span', { class: 'say-when' }, h('span', {}, when), ` (${day})`));
+    h('span', { class: 'say-when' }, h('span', {}, when), ' ', dayPart(day)));
 }
 
 const kindIcons = (kinds) => h('span', { class: 'kinds' }, kinds.map((kind) => icon(kind)));
@@ -31,10 +31,13 @@ function change(p) {
     return p.alert.text;
   }
   if (p.state === 'canceled') {
-    return p.holiday ? `No trash day (${p.holiday})` : 'No trash day';
+    return noPickup(p);
   }
-  return p.usual ? `Moved from ${weekday(p.usual)}${p.holiday ? ` (${p.holiday})` : ''}` : '';
+  return p.usual ? movedFrom(p) : '';
 }
+
+// offReason is why there's no pickup.
+const offReason = (p) => p.alert?.text ?? (p.holiday && `Holiday week: ${p.holiday}`);
 
 // alerts are the changes up to the next pickup, and anything that couldn't be
 // checked. Each links to where it comes from.
@@ -43,7 +46,7 @@ function alerts(model) {
   const changed = [...missed, next].filter((p) => p && change(p)).map((p) => {
     const source = p.alert ? alertSource(p.alert) || closures.source : p.reason.source;
     return h('li', { class: 'is-change' }, icon('warning'),
-      h('span', {}, h('strong', {}, p.short), ` ${change(p)} `, source?.url && sourceLink(source, 'Source')));
+      h('span', {}, h('strong', {}, `${p.short}:`), ` ${change(p)} `, source?.url && sourceLink(source, 'Source')));
   });
   const unsure = [!closures.isKnown && closures.text, warning].filter(Boolean).map((text) => (
     h('li', {}, icon('info'), h('span', {}, text))));
@@ -122,12 +125,13 @@ function details(d) {
   const source = changed && (pickup.alert ? alertSource(pickup.alert) : pickup.reason.source);
   const lines = [
     pickup && (isOff(pickup)
-      ? h('p', {}, h('strong', {}, 'No trash day'), (pickup.alert?.text || pickup.holiday) && `: ${pickup.alert?.text || pickup.holiday}`)
+      ? h('p', {}, h('strong', {}, 'No trash pickup'))
       : h('p', {}, h('strong', {}, 'Trash day: '), kindsText(pickup.kinds))),
+    pickup && isOff(pickup) && offReason(pickup) && h('p', {}, offReason(pickup)),
     isOn(pickup) && changed && h('p', {}, changed),
     isOn(pickup) && h('p', {}, d.away === 0 ? 'Hurry! Pickup can come any time today' : `Put it out ${weekday(pickup.goesOut)} night`),
     goesOut && h('p', {}, h('strong', {}, `Put ${goesOut.kinds.join(' and ')} out ${d.away === 0 ? 'tonight' : 'at night'}`)),
-    !pickup && !goesOut && h('p', {}, 'No trash day'),
+    !pickup && !goesOut && h('p', {}, 'No trash pickup'),
     holiday && !(pickup && pickup.holiday === holiday) && h('p', {}, `City holiday: ${holiday}`),
     source?.url && h('p', {}, sourceLink(source, 'Source')),
   ].filter(Boolean);
@@ -156,7 +160,7 @@ function picker(days, name, inside) {
 
 const dayMarks = (d) => [
   isOn(d.pickup) && kindIcons(d.pickup.kinds),
-  d.pickup && isOff(d.pickup) && h('span', { class: 'mark' }, 'None'),
+  d.pickup && isOff(d.pickup) && icon('none'),
   d.goesOut && !isOn(d.pickup) && d.away >= 0 && h('span', { class: 'mark' }, 'Put out'),
 ];
 
@@ -170,7 +174,7 @@ function calendar(model) {
   const key = [
     ['is-pickup', 'Trash + recycling'],
     model.twice.isEligible && ['is-pickup is-trash-only', 'Trash only'],
-    ['is-off', 'No trash day'],
+    ['is-off', 'No trash pickup'],
     ['is-today', 'Today'],
   ].filter(Boolean);
   const [sunday] = weekOf(model.today);
@@ -271,7 +275,7 @@ function timeline(model) {
     d.away === 0 && !d.pickup && !d.goesOut && { d, kind: 'plain', title: 'Today', text: 'Nothing to do' },
     d.holiday && { d, kind: 'holiday', glyph: 'holiday', title: d.holiday, text: 'City holiday' },
     d.pickup && (isOff(d.pickup)
-      ? { d, kind: 'off', glyph: 'none', title: 'No trash day', text: d.pickup.alert?.text ?? d.pickup.holiday }
+      ? { d, kind: 'off', glyph: 'none', title: 'No trash pickup', text: offReason(d.pickup) }
       : { d, kind: isTrashOnly(d.pickup) ? 'pickup is-trash-only' : 'pickup', glyph: 'check', title: 'Trash day', text: change(d.pickup) || kindsText(d.pickup.kinds) }),
     d.goesOut && { d, kind: 'night', glyph: 'moon', title: `Put ${d.goesOut.kinds.join(' + ')} out`, text: d.away === 0 ? 'Tonight' : 'At night' },
   ].filter(Boolean)).slice(0, 10);
@@ -353,7 +357,7 @@ export const PHILLY = [
   draw: (model, actions) => h('div', { class: `philly ${id}` },
     model.next
       ? draw(model)
-      : h('div', { class: 'wrap' }, h('h2', { class: 'say' }, 'No trash day scheduled'), alerts(model)),
+      : h('div', { class: 'wrap' }, h('h2', { class: 'say' }, 'No trash pickup scheduled'), alerts(model)),
     // The default and Tiles say it higher up.
     !['standard', 'tiles'].includes(id) && h('div', { class: 'wrap' }, usual(model)),
     tools(model, actions)),

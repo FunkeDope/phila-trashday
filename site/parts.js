@@ -20,6 +20,11 @@ export function cite(...sources) {
 // An alert's own page, as a source.
 export const alertSource = (alert) => alert.url && { title: alert.title || 'City alert', url: alert.url };
 
+// soon is a count of the days until something, once it's far enough off that
+// its name alone isn't enough. Trash goes out the night before it's picked up,
+// so the two have counts of their own.
+const soon = ({ away }, what = '') => (away >= 3 ? keep(`${what}in ${away} days`) : '');
+
 // say is the answer in parts: what to do, when, and the day or date that
 // is. The day is always named: "tonight" and "Monday". Past tomorrow the
 // evening is the day, so the date is given. On trash day it says to hurry
@@ -35,18 +40,23 @@ export function say({ next, goesOut }) {
   }
   return goesOut.away === 1
     ? { what, when: 'tomorrow night', day: weekday(goesOut) }
-    : { what, when: `${weekday(goesOut)} night`, day: keep(goesOut.short.split(', ')[1]) };
+    : { what, when: `${weekday(goesOut)} night`, day: [keep(goesOut.short.split(', ')[1]), soon(goesOut)].filter(Boolean).join(', ') };
 }
 
-// title is that as one line: "Put trash out tonight (Monday)".
-export function title(model) {
-  const { what, when, day } = say(model);
-  return `${what} ${when} (${day})`;
-}
+// noPickup says a pickup is canceled. It's for a holiday that's often on
+// another day of the week, so the holiday isn't named as if it were this day.
+export const noPickup = (p) => `No trash pickup${p.holiday ? ' (holiday week)' : ''}`;
+
+// movedFrom says which day a pickup was moved from, and what for.
+export const movedFrom = (p) => `Moved from ${weekday(p.usual)}${p.holiday ? ` for ${p.holiday}` : ''}`;
+
+// dayPart is the end of that, which moves to the next line whole if it
+// doesn't fit.
+export const dayPart = (day) => h('span', { class: 'say-day' }, `(${day})`);
 
 // detail is the short line under it: the day the City collects, which is only
 // ever called the trash day.
-export const detail = ({ next }) => (next.away === 0 ? 'Pickup can come any time today' : `Trash day: ${keep(next.short)}`);
+export const detail = ({ next }) => (next.away === 0 ? 'Pickup can come any time today' : `Trash day: ${keep(next.short)}${next.away >= 3 ? ` (${soon(next, 'pickup ')})` : ''}`);
 
 // calendarParts are the controls for subscribing: when to be reminded, the
 // link to add, and the address to copy.
@@ -67,7 +77,7 @@ export function calendarParts({ calendar }, actions) {
   }, calendar.alarms.map((a) => h('option', { value: a.value, selected: a.value === calendar.alarm }, a.value === 'off' ? 'No reminder' : `Reminder ${a.label}`)));
   const copy = h('button', {
     type: 'button',
-    class: 'link',
+    class: 'button',
     onclick: async () => {
       status.textContent = await actions.copy(url) ? 'Copied.' : 'Select the link and copy it.';
     },
@@ -87,9 +97,9 @@ export function savedParts({ saved, savedAs }, actions) {
     h('button', { type: 'button', class: 'link', onclick: () => actions.show(a.id) }, a.label ? `${a.label}: ${a.address}` : a.address)));
   const form = savedAs
     ? h('div', { class: 'row' },
-      h('span', {}, `Saved as ${savedAs.label || 'an address'}.`),
-      !savedAs.isDefault && h('button', { type: 'button', class: 'link', onclick: () => attempt(actions.makeDefault()) }, 'Open first'),
-      h('button', { type: 'button', class: 'link', onclick: () => attempt(actions.remove()) }, 'Remove'))
+      h('span', {}, savedAs.label ? `Saved as ${savedAs.label}` : 'Saved'),
+      !savedAs.isDefault && h('button', { type: 'button', class: 'button', onclick: () => attempt(actions.makeDefault()) }, 'Open first'),
+      h('button', { type: 'button', class: 'button', onclick: () => attempt(actions.remove()) }, 'Remove'))
     : h('form', {
       class: 'row',
       onsubmit: (e) => {

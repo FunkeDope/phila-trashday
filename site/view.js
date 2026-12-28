@@ -4,7 +4,7 @@
 
 import { h, sourceLink, svg } from './dom.js';
 import {
-  alertSource, calendarParts, cite, detail, isOff, kindsText, savedParts, sources, title, weekday,
+  alertSource, calendarParts, cite, dayPart, detail, isOff, kindsText, movedFrom, noPickup, savedParts, say, sources,
 } from './parts.js';
 import { PHILLY } from './philly.js';
 
@@ -32,11 +32,11 @@ function notes(model) {
   const { next, missed, closures, warning } = model;
   const list = missed.map((p) => (p.alert
     ? h('li', { class: 'note-change' }, `${p.short}: ${p.alert.text}`, cite(alertSource(p.alert) || closures.source))
-    : h('li', { class: 'note-change' }, `No trash day ${p.short}${p.holiday ? ` (${p.holiday})` : ''}`, cite(p.reason.source))));
+    : h('li', { class: 'note-change' }, `${p.short}: ${noPickup(p)}`, cite(p.reason.source))));
   if (next?.alert) {
-    list.push(h('li', { class: 'note-change' }, next.alert.text, cite(alertSource(next.alert) || closures.source)));
+    list.push(h('li', { class: 'note-change' }, `${next.short}: ${next.alert.text}`, cite(alertSource(next.alert) || closures.source)));
   } else if (next?.usual) {
-    list.push(h('li', { class: 'note-change' }, `Moved from ${weekday(next.usual)}${next.holiday ? ` (${next.holiday})` : ''}`, cite(next.reason.source)));
+    list.push(h('li', { class: 'note-change' }, `${next.short}: ${movedFrom(next)}`, cite(next.reason.source)));
   }
   if (!closures.isKnown) {
     list.push(h('li', {}, closures.text, cite(closures.source)));
@@ -53,7 +53,7 @@ function twiceWeekly({ twice, normal }) {
     'p',
     { class: 'twice' },
     h('strong', {}, 'Twice a week: '),
-    `${normal.first.name}, ${normal.second.name} (trash only)`,
+    `${normal.first.name}, plus ${normal.second.name} (trash only)`,
     cite(normal.record),
   );
 }
@@ -68,6 +68,11 @@ function basis({ normal, goesOut }) {
   );
 }
 
+const headline = (model) => {
+  const { what, when, day } = say(model);
+  return h('h2', {}, `${what} ${when} `, dayPart(day));
+};
+
 const detailLine = (model) => h('p', { class: 'lede' }, detail(model));
 
 // Each returns the main answer.
@@ -77,7 +82,7 @@ function material(model) {
     'div',
     { class: 'm3' },
     h('div', { class: 'm3-hero' },
-      h('h2', {}, title(model)),
+      headline(model),
       detailLine(model),
       h('a', { class: 'm3-filled cal-link', href: model.calendar.webcal }, 'Add to calendar')),
     twiceWeekly(model),
@@ -91,7 +96,7 @@ function apple(model, notices) {
     'div',
     { class: 'ios' },
     h('div', { class: 'ios-summary' },
-      h('h2', {}, title(model)),
+      headline(model),
       detailLine(model)),
     twiceWeekly(model),
     notices,
@@ -110,7 +115,7 @@ function more(model, actions) {
   const { url, add, alarm, copy, status: copied } = calendarParts(model, actions);
   const { others, form, status } = savedParts(model, actions);
 
-  const usually = normal.second ? `${normal.first.name}, ${normal.second.name} (trash only)` : normal.first.name;
+  const usually = normal.second ? `${normal.first.name}, plus ${normal.second.name} (trash only)` : normal.first.name;
 
   return h(
     'details',
@@ -120,7 +125,7 @@ function more(model, actions) {
       h('div', { class: 'coming' },
         h('h2', {}, 'Next trash days'),
         h('ul', { class: 'upcoming' }, upcoming.map((p) => h('li', { class: isOff(p) ? 'off' : '' },
-          h('span', {}, p.short), isOff(p) ? h('span', {}, 'No trash day') : h('span', {}, bins(p.kinds), kindsText(p.kinds)))))),
+          h('span', {}, p.short), isOff(p) ? h('span', {}, noPickup(p)) : h('span', {}, bins(p.kinds), kindsText(p.kinds)))))),
       h('p', {}, `Usual: ${usually}`),
 
       h('h2', {}, 'Calendar'),
@@ -149,7 +154,7 @@ export function render(root, model, actions, layout) {
   const notices = notes(model);
   const placesNotices = draw === apple && model.next;
   root.replaceChildren(...[
-    h('section', { class: 'answer', 'aria-label': 'Next trash day' }, model.next ? draw(model, notices) : h('p', { class: 'none' }, 'No trash day scheduled')),
+    h('section', { class: 'answer', 'aria-label': 'Next trash day' }, model.next ? draw(model, notices) : h('p', { class: 'none' }, 'No trash pickup scheduled')),
     !placesNotices && notices,
     model.next && basis(model),
     more(model, actions),

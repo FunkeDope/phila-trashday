@@ -84,6 +84,11 @@ p {
   display: none;
 }
 
+/* The date and the count after it stay together. */
+.say-day {
+  display: inline-block;
+}
+
 /* The clear button is there while something is being typed. */
 #clear {
   display: grid;

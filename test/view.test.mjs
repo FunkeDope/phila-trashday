@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { buildModel } from '../site/model.js';
-import { detail, title } from '../site/parts.js';
+import { detail, movedFrom, noPickup, say } from '../site/parts.js';
 
 // The page's answer on a day, for one Wednesday trash day.
 const answer = (today, { time = '17:00', kinds = ['trash', 'recycling'] } = {}) => {
@@ -15,7 +16,8 @@ const answer = (today, { time = '17:00', kinds = ['trash', 'recycling'] } = {}) 
     closures: null, now: Date.parse(`${today}T${time}:00Z`), today,
   });
   // Some spaces are ones that don't break.
-  return [title(model), detail(model)].map((text) => text.replaceAll('\u00a0', ' '));
+  const { what, when, day } = say(model);
+  return [`${what} ${when} (${day})`, detail(model)].map((text) => text.replaceAll('\u00a0', ' '));
 };
 const TRASH_DAY = 'Trash day: Wed, Dec 30';
 
@@ -23,10 +25,18 @@ test('the answer always names the day', () => {
   for (const [today, want] of [
     ['2026-12-29', 'Put trash and recycling out tonight (Tuesday)'],
     ['2026-12-28', 'Put trash and recycling out tomorrow night (Tuesday)'],
-    ['2026-12-27', 'Put trash and recycling out Tuesday night (Dec 29)'],
-    ['2026-12-20', 'Put trash and recycling out Tuesday night (Dec 29)'],
   ]) {
     assert.deepEqual(answer(today), [want, TRASH_DAY], today);
+  }
+});
+
+test('days are counted from three out, for putting it out and for pickup', () => {
+  for (const [today, out, pickup] of [
+    ['2026-12-27', 'Dec 29', ' (pickup in 3 days)'],
+    ['2026-12-26', 'Dec 29, in 3 days', ' (pickup in 4 days)'],
+    ['2026-12-20', 'Dec 29, in 9 days', ' (pickup in 10 days)'],
+  ]) {
+    assert.deepEqual(answer(today), [`Put trash and recycling out Tuesday night (${out})`, TRASH_DAY + pickup], today);
   }
 });
 
@@ -45,4 +55,20 @@ test('no hours are shown: the City’s aren’t when the truck comes', () => {
   for (const today of ['2026-12-28', '2026-12-29', '2026-12-30']) {
     assert.doesNotMatch(answer(today).join(' '), /\d ?[AP]M/);
   }
+});
+
+// The holiday is often on another day of the week, so it's never put beside a
+// date as if it were that day.
+test('a change says what the holiday did, not that the day is one', () => {
+  const holiday = 'Martin Luther King, Jr. Day';
+  assert.equal(noPickup({ holiday }), 'No trash pickup (holiday week)');
+  assert.equal(noPickup({}), 'No trash pickup');
+  assert.equal(movedFrom({ usual: { long: 'Tuesday, January 19' }, holiday }), `Moved from Tuesday for ${holiday}`);
+});
+
+test('every Philly design has the City’s header, with the orange menu', () => {
+  const css = readFileSync(new URL('../site/looks/philly.css', import.meta.url), 'utf8');
+  const menus = css.match(/\.menu > summary \{[^}]*\}/g).filter((rule) => /color:|background:/.test(rule));
+  assert.equal(menus.length, 1);
+  assert.match(menus[0], /background: var\(--orange\)/);
 });

@@ -295,7 +295,7 @@ async function find(address, isCurrent) {
     }
     if (!shown) {
       showError(last?.days
-        ? 'The schedule didn\'t load. Check your connection and try again.'
+        ? 'The schedule didn’t load. Check your connection and try again.'
         : 'The City’s address records didn’t answer. Try again in a few minutes.');
     } else if (last && state.data && !state.data.warning) {
       const when = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' }).format(last.at);
@@ -341,13 +341,13 @@ async function showLooked(property, isCurrent, behind = false) {
   const { address, days } = property;
   if (!days) {
     store.forget(address);
-    showError(`The City lists no collection day for ${displayAddress(address)}.`);
+    showError(`The City lists no trash day for ${displayAddress(address)}.`);
     return;
   }
   if (await showProperty(property, isCurrent, behind)) {
     store.remember({ address, days }, Date.now());
   } else if (isCurrent()) {
-    showError('The schedule didn\'t load. Check your connection and try again.');
+    showError('The schedule didn’t load. Check your connection and try again.');
   }
 }
 
