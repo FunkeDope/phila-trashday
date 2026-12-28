@@ -81,11 +81,13 @@ function basis({ normal, goesOut }) {
 }
 
 // title says what to do and when, always with the day named: "Put trash out
-// tonight (Monday)". Past tomorrow it's the day, then the date.
+// tonight (Monday)". Past tomorrow it's the day, then the date. On the day
+// itself it says to hurry until midnight: the truck comes at any hour, so it
+// never says it's too late, and only gives the City's time while it's ahead.
 export function title({ next, goesOut }) {
   const put = `Put ${next.kinds.join(' and ')} out`;
   if (next.away === 0) {
-    return `${put} by ${keep(goesOut.until)} today (${weekday(next)})`;
+    return `Hurry! ${put}${goesOut.isPastUntil ? '' : ` by ${keep(goesOut.until)}`} today (${weekday(next)})`;
   }
   if (goesOut.isTonight) {
     return `${put} tonight (${weekday(goesOut)})`;
@@ -96,10 +98,12 @@ export function title({ next, goesOut }) {
 }
 
 // details are the short lines under it: the hours, then the day the City
-// collects, which is only ever called the trash day. On that day the title
-// has both.
+// collects, which is only ever called the trash day.
 export function details({ next, goesOut }) {
-  return next.away === 0 ? [] : [
+  if (next.away === 0) {
+    return [goesOut.isPastUntil ? 'Pickup can come any time today' : 'Pickup today'];
+  }
+  return [
     keep(`${goesOut.from} – ${goesOut.until}`),
     `Trash day: ${keep(next.short)}`,
   ];

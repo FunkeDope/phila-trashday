@@ -66,6 +66,8 @@ const state = {
   // closures is closures.json or the alerts read live, or null if neither
   // could be read.
   closures: null,
+  // drawn is what the page last showed.
+  drawn: null,
   // asked counts the addresses asked for, so an answer for an earlier one
   // is dropped rather than drawn over a later one.
   asked: 0,
@@ -183,6 +185,7 @@ function render(behind = false) {
   }
   $('result').hidden = false;
   draw($('result'), model, actions, layout());
+  state.drawn = model;
   document.title = `${model.address}: Philadelphia trash day`;
 }
 
@@ -398,6 +401,19 @@ function update(closures) {
   }
 }
 
+// keepCurrent draws the answer again when the time has changed it, so a page
+// left open overnight doesn't still say tonight in the morning.
+function keepCurrent() {
+  const check = () => {
+    if (!document.hidden && state.data && state.drawn && !showsSame(state.drawn, currentModel())) {
+      render(true);
+    }
+  };
+  setInterval(check, 60_000);
+  document.addEventListener('visibilitychange', check);
+  window.addEventListener('pageshow', check);
+}
+
 // The address search box: a combobox over the city's records.
 
 function wireSearch() {
@@ -611,6 +627,7 @@ async function start() {
   wireSearch();
   wireLayouts();
   wireChrome();
+  keepCurrent();
   // The alerts are asked for now, so they're likely in by the time an
   // address has been typed and found.
   live(Date.now());
