@@ -1,0 +1,483 @@
+/* Apple: the look of an iOS app, from Apple's Human Interface Guidelines. A
+   large title, a rounded search field, inset grouped lists with hairline
+   separators, the system blue, and a segmented control for the switch. It
+   uses the system font (San Francisco on Apple devices) and the system
+   colors, in light and dark. */
+
+html[data-layout="apple"] {
+  color-scheme: light dark;
+  --bg: #f2f2f7;
+  --cell: #fff;
+  --label: #000;
+  --secondary: rgb(60 60 67 / 60%);
+  --tertiary: rgb(60 60 67 / 30%);
+  --separator: rgb(60 60 67 / 29%);
+  --fill: rgb(118 118 128 / 12%);
+  --tint: #007aff;
+  --orange: #ff9500;
+  --red: #ff3b30;
+  --selected: #fff;
+  --trash: #8e8e93;
+  --recycling: #007aff;
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-layout="apple"] {
+    --bg: #000;
+    --cell: #1c1c1e;
+    --label: #fff;
+    --secondary: rgb(235 235 245 / 60%);
+    --tertiary: rgb(235 235 245 / 30%);
+    --separator: rgb(84 84 88 / 65%);
+    --fill: rgb(118 118 128 / 24%);
+    --tint: #0a84ff;
+    --orange: #ff9f0a;
+    --red: #ff453a;
+    --selected: #636366;
+    --recycling: #0a84ff;
+  }
+}
+
+html[data-layout="apple"] body {
+  font: 17px/22px -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  color: var(--label);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+html[data-layout="apple"] a,
+html[data-layout="apple"] .link {
+  color: var(--tint);
+  text-decoration: none;
+}
+
+html[data-layout="apple"] .site-head,
+html[data-layout="apple"] .page,
+html[data-layout="apple"] .site-footer {
+  max-width: 672px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+/* The large title and the search field */
+
+html[data-layout="apple"] .site-head {
+  padding-top: 16px;
+}
+
+html[data-layout="apple"] .site-name {
+  margin: 0 0 8px;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 41px;
+  letter-spacing: -0.01em;
+}
+
+html[data-layout="apple"] .site-name a {
+  color: var(--label);
+}
+
+html[data-layout="apple"] .tagline {
+  display: none;
+}
+
+/* The magnifying glass leads, as it does in a search field. */
+html[data-layout="apple"] .combo {
+  flex-direction: row-reverse;
+  background: var(--fill);
+  border-radius: 10px;
+}
+
+html[data-layout="apple"] .combo:focus-within {
+  box-shadow: 0 0 0 3px rgb(0 122 255 / 35%);
+}
+
+html[data-layout="apple"] .combo input {
+  height: 36px;
+  padding: 0 8px 0 0;
+  background: none;
+  border: 0;
+  outline: 0;
+}
+
+html[data-layout="apple"] .combo input::placeholder {
+  color: var(--secondary);
+}
+
+html[data-layout="apple"] #show {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 36px;
+  padding: 0 0 0 4px;
+  color: var(--secondary);
+  background: none;
+  border: 0;
+}
+
+html[data-layout="apple"] #show svg {
+  display: block;
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 2.6;
+}
+
+html[data-layout="apple"] #show span {
+  display: none;
+}
+
+html[data-layout="apple"] .note,
+html[data-layout="apple"] .status,
+html[data-layout="apple"] .choices .note {
+  margin: 6px 16px 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--secondary);
+}
+
+html[data-layout="apple"] .suggestions {
+  margin-top: 6px;
+  color: var(--label);
+  background: var(--cell);
+  border: 0;
+  border-radius: 10px;
+  box-shadow: 0 8px 30px rgb(0 0 0 / 20%);
+}
+
+html[data-layout="apple"] .suggestions li {
+  padding: 11px 16px;
+}
+
+html[data-layout="apple"] .suggestions li[aria-selected="true"] {
+  background: var(--tint);
+}
+
+/* The page: inset grouped lists. */
+
+html[data-layout="apple"] .page {
+  padding-top: 20px;
+}
+
+html[data-layout="apple"] .ios-summary,
+html[data-layout="apple"] .ios-group,
+html[data-layout="apple"] .notes,
+html[data-layout="apple"] .more,
+html[data-layout="apple"] .problem,
+html[data-layout="apple"] .intro,
+html[data-layout="apple"] #choices-list,
+html[data-layout="apple"] .none {
+  margin: 0;
+  overflow: hidden;
+  background: var(--cell);
+  border-radius: 10px;
+}
+
+html[data-layout="apple"] .ios-summary,
+html[data-layout="apple"] .problem,
+html[data-layout="apple"] .intro,
+html[data-layout="apple"] .none {
+  padding: 16px;
+}
+
+html[data-layout="apple"] .ios-summary h2 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 34px;
+}
+
+html[data-layout="apple"] .ios-summary p,
+html[data-layout="apple"] .intro p {
+  color: var(--secondary);
+}
+
+html[data-layout="apple"] .ios-header,
+html[data-layout="apple"] .choices h2 {
+  margin: 24px 16px 7px;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 16px;
+  color: var(--secondary);
+  text-transform: uppercase;
+}
+
+/* Rows: a label on the left, its value on the right, a hairline between. */
+
+html[data-layout="apple"] .ios-group > *,
+html[data-layout="apple"] .notes li,
+html[data-layout="apple"] #choices-list button,
+html[data-layout="apple"] .saved-list button {
+  position: relative;
+  min-height: 44px;
+  padding: 11px 16px;
+}
+
+html[data-layout="apple"] .ios-group > div {
+  display: flex;
+  gap: 16px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+html[data-layout="apple"] .ios-group > * + *::before,
+html[data-layout="apple"] .notes li + li::before,
+html[data-layout="apple"] #choices-list button + button::before,
+html[data-layout="apple"] .saved-list button + button::before,
+html[data-layout="apple"] .upcoming li + li::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 16px;
+  height: 1px;
+  background: var(--separator);
+  transform: scaleY(0.5);
+  transform-origin: top;
+  content: "";
+}
+
+html[data-layout="apple"] .ios-group dd {
+  margin: 0;
+  color: var(--secondary);
+  text-align: right;
+}
+
+html[data-layout="apple"] .ios-actions {
+  margin-top: 20px;
+}
+
+html[data-layout="apple"] .ios-actions a {
+  display: block;
+}
+
+/* Notices: rows with a round mark. */
+
+html[data-layout="apple"] .notes {
+  margin-top: 20px;
+  padding: 0;
+  list-style: none;
+}
+
+html[data-layout="apple"] .notes li {
+  padding-left: 50px;
+}
+
+html[data-layout="apple"] .notes li + li::before {
+  left: 50px;
+}
+
+html[data-layout="apple"] .notes li::after {
+  position: absolute;
+  top: 11px;
+  left: 16px;
+  width: 22px;
+  height: 22px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 22px;
+  color: #fff;
+  text-align: center;
+  background: var(--tertiary);
+  border-radius: 50%;
+  content: "i";
+}
+
+html[data-layout="apple"] .notes .note-change::after {
+  background: var(--orange);
+  content: "!";
+}
+
+html[data-layout="apple"] .problem {
+  color: var(--red);
+}
+
+html[data-layout="apple"] .choices h2 {
+  margin-top: 0;
+}
+
+html[data-layout="apple"] #choices-list button,
+html[data-layout="apple"] .saved-list button {
+  color: var(--tint);
+  background: none;
+  border: 0;
+}
+
+html[data-layout="apple"] .intro .saved-list {
+  margin: 12px -16px -16px;
+}
+
+/* More: a row that opens. */
+
+html[data-layout="apple"] .more {
+  margin-top: 20px;
+}
+
+html[data-layout="apple"] .more > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 11px 16px;
+  list-style: none;
+}
+
+html[data-layout="apple"] .more > summary::-webkit-details-marker {
+  display: none;
+}
+
+html[data-layout="apple"] .more > summary::after {
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border: solid var(--tertiary);
+  border-width: 2.5px 2.5px 0 0;
+  transform: rotate(45deg);
+  content: "";
+}
+
+html[data-layout="apple"] .more[open] > summary::after {
+  transform: rotate(135deg);
+}
+
+html[data-layout="apple"] .more-body {
+  padding: 0 16px 16px;
+}
+
+html[data-layout="apple"] .more-body h2 {
+  margin: 18px 0 6px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+html[data-layout="apple"] .more-body > p {
+  margin: 6px 0;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--secondary);
+}
+
+html[data-layout="apple"] .upcoming li {
+  position: relative;
+  padding: 9px 0;
+}
+
+html[data-layout="apple"] .upcoming li + li::before {
+  left: 0;
+}
+
+html[data-layout="apple"] .upcoming li > span:first-child {
+  font-weight: 400;
+}
+
+html[data-layout="apple"] .upcoming li > span:last-child,
+html[data-layout="apple"] .upcoming .off {
+  color: var(--secondary);
+}
+
+html[data-layout="apple"] .row input,
+html[data-layout="apple"] .row select {
+  height: 36px;
+  padding: 0 10px;
+  background: var(--fill);
+  border: 0;
+  border-radius: 10px;
+}
+
+html[data-layout="apple"] .row input:focus,
+html[data-layout="apple"] .row select:focus {
+  outline: 0;
+  box-shadow: 0 0 0 3px rgb(0 122 255 / 35%);
+}
+
+html[data-layout="apple"] .button {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 14px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--tint);
+  border: 0;
+  border-radius: 10px;
+}
+
+html[data-layout="apple"] .link {
+  font-size: 15px;
+}
+
+html[data-layout="apple"] .sources {
+  margin-top: 18px;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--secondary);
+}
+
+html[data-layout="apple"] .sources ul {
+  padding-left: 20px;
+}
+
+html[data-layout="apple"] .site-footer {
+  padding-top: 24px;
+  padding-bottom: 32px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--secondary);
+}
+
+html[data-layout="apple"] .site-footer p {
+  margin: 0 16px;
+}
+
+/* A segmented control */
+
+html[data-layout="apple"] .layouts {
+  flex-wrap: nowrap;
+  gap: 0;
+  margin-top: 12px;
+  padding: 2px;
+  overflow-x: auto;
+  background: var(--fill);
+  border-radius: 9px;
+}
+
+html[data-layout="apple"] .layouts span {
+  display: none;
+}
+
+html[data-layout="apple"] .layouts button {
+  flex: 1 0 auto;
+  height: 28px;
+  padding: 0 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--label);
+  background: none;
+  border: 0;
+  border-radius: 7px;
+}
+
+html[data-layout="apple"] .layouts button[aria-pressed="true"] {
+  font-weight: 600;
+  background: var(--selected);
+  box-shadow: 0 3px 8px rgb(0 0 0 / 12%), 0 3px 1px rgb(0 0 0 / 4%);
+}
+
+@media (min-width: 700px) {
+  html[data-layout="apple"] .site-head {
+    padding-top: 40px;
+  }
+}
+
+@media (max-width: 480px) {
+  html[data-layout="apple"] .upcoming li {
+    gap: 0.5rem;
+  }
+
+  html[data-layout="apple"] .upcoming li > span:first-child {
+    width: 5.5em;
+  }
+}

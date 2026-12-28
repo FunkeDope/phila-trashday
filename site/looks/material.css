@@ -1,0 +1,517 @@
+/* Material You: Google's Material Design 3, with its baseline color roles,
+   type scale and shapes. A rounded search bar, a tonal card for the answer
+   with a filled button, a list with leading icons, and filter chips for the
+   switch. Roboto (Apache 2.0) is in fonts/. */
+
+@font-face {
+  font-family: Roboto;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/roboto-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: Roboto;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/roboto-500.woff2") format("woff2");
+}
+
+html[data-layout="material"] {
+  color-scheme: light;
+  --primary: #6750a4;
+  --on-primary: #fff;
+  --primary-container: #eaddff;
+  --on-primary-container: #21005d;
+  --secondary-container: #e8def8;
+  --on-secondary-container: #1d192b;
+  --tertiary-container: #ffd8e4;
+  --on-tertiary-container: #31111d;
+  --error-container: #f9dedc;
+  --on-error-container: #410e0b;
+  --surface: #fef7ff;
+  --on-surface: #1d1b20;
+  --on-surface-variant: #49454f;
+  --outline: #79747e;
+  --outline-variant: #cac4d0;
+  --container-low: #f7f2fa;
+  --container-high: #ece6f0;
+  --trash: #49454f;
+  --recycling: #6750a4;
+}
+
+html[data-layout="material"] body {
+  font: 400 16px/24px Roboto, sans-serif;
+  letter-spacing: 0.5px;
+  color: var(--on-surface);
+  background: var(--surface);
+  -webkit-font-smoothing: antialiased;
+}
+
+html[data-layout="material"] a,
+html[data-layout="material"] .link {
+  color: var(--primary);
+}
+
+html[data-layout="material"] .site-head,
+html[data-layout="material"] .page,
+html[data-layout="material"] .site-footer {
+  max-width: 712px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+/* The top app bar and the search bar */
+
+html[data-layout="material"] .site-name {
+  display: flex;
+  align-items: center;
+  min-height: 64px;
+  margin: 0;
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 28px;
+  letter-spacing: 0;
+}
+
+html[data-layout="material"] .site-name a {
+  color: var(--on-surface);
+  text-decoration: none;
+}
+
+html[data-layout="material"] .tagline {
+  display: none;
+}
+
+/* The search icon leads, as it does in the search bar. */
+html[data-layout="material"] .combo {
+  flex-direction: row-reverse;
+  background: var(--container-high);
+  border-radius: 28px;
+}
+
+html[data-layout="material"] .combo:focus-within {
+  outline: 2px solid var(--primary);
+}
+
+html[data-layout="material"] .combo input {
+  height: 56px;
+  padding: 0 24px 0 4px;
+  background: none;
+  border: 0;
+  outline: 0;
+}
+
+html[data-layout="material"] .combo input::placeholder {
+  color: var(--on-surface-variant);
+}
+
+html[data-layout="material"] #show {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin: 4px 0 4px 4px;
+  padding: 0;
+  color: var(--on-surface);
+  background: none;
+  border: 0;
+  border-radius: 50%;
+}
+
+html[data-layout="material"] #show:hover {
+  background: rgb(29 27 32 / 8%);
+}
+
+html[data-layout="material"] #show svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+
+html[data-layout="material"] #show span {
+  display: none;
+}
+
+html[data-layout="material"] .note {
+  margin: 4px 16px 0;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.4px;
+  color: var(--on-surface-variant);
+}
+
+html[data-layout="material"] .suggestions {
+  margin-top: 4px;
+  padding: 8px 0;
+  color: var(--on-surface);
+  background: var(--container-high);
+  border: 0;
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 2px 6px 2px rgb(0 0 0 / 15%);
+}
+
+html[data-layout="material"] .suggestions li {
+  padding: 16px 24px;
+}
+
+html[data-layout="material"] .suggestions li[aria-selected="true"] {
+  color: inherit;
+  background: rgb(29 27 32 / 8%);
+}
+
+/* The answer: a tonal card. */
+
+html[data-layout="material"] .page {
+  padding-top: 24px;
+}
+
+html[data-layout="material"] .m3-hero,
+html[data-layout="material"] .intro {
+  padding: 24px;
+  color: var(--on-primary-container);
+  background: var(--primary-container);
+  border-radius: 28px;
+}
+
+html[data-layout="material"] .m3-hero h2 {
+  margin: 0;
+  font-size: 36px;
+  font-weight: 400;
+  line-height: 44px;
+  letter-spacing: 0;
+}
+
+html[data-layout="material"] .m3-hero p {
+  margin-top: 4px;
+}
+
+html[data-layout="material"] .m3-filled,
+html[data-layout="material"] .button {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 24px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  letter-spacing: 0.1px;
+  color: var(--on-primary);
+  text-decoration: none;
+  background: var(--primary);
+  border: 0;
+  border-radius: 20px;
+}
+
+html[data-layout="material"] .m3-filled {
+  margin-top: 20px;
+}
+
+html[data-layout="material"] .m3-filled:hover {
+  box-shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 1px 3px 1px rgb(0 0 0 / 15%);
+}
+
+/* Filled tonal buttons, under More. */
+html[data-layout="material"] .button {
+  color: var(--on-secondary-container);
+  background: var(--secondary-container);
+}
+
+/* A two-line list with leading icons. */
+
+html[data-layout="material"] .m3-list {
+  margin: 8px 0 0;
+  padding: 8px 0;
+  list-style: none;
+}
+
+html[data-layout="material"] .m3-list li {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  min-height: 72px;
+  padding: 8px 24px 8px 16px;
+}
+
+html[data-layout="material"] .m3-list svg {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  fill: var(--on-surface-variant);
+}
+
+html[data-layout="material"] .m3-text {
+  display: grid;
+}
+
+html[data-layout="material"] .m3-support,
+html[data-layout="material"] .more-body > p,
+html[data-layout="material"] .status,
+html[data-layout="material"] .sources,
+html[data-layout="material"] .choices .note {
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.25px;
+  color: var(--on-surface-variant);
+}
+
+/* Notices: one small card each. */
+
+html[data-layout="material"] .notes {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+html[data-layout="material"] .notes li,
+html[data-layout="material"] .problem {
+  padding: 16px 16px 16px 56px;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.25px;
+  background: var(--container-high) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2349454f' d='M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z'/%3E%3C/svg%3E") 16px 14px / 24px no-repeat;
+  border-radius: 12px;
+}
+
+html[data-layout="material"] .notes .note-change {
+  color: var(--on-tertiary-container);
+  background-color: var(--tertiary-container);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2331111d' d='M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z'/%3E%3C/svg%3E");
+}
+
+html[data-layout="material"] .problem {
+  margin-bottom: 16px;
+  color: var(--on-error-container);
+  background-color: var(--error-container);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23410e0b' d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z'/%3E%3C/svg%3E");
+}
+
+html[data-layout="material"] .intro,
+html[data-layout="material"] .none {
+  font-size: 24px;
+  line-height: 32px;
+  letter-spacing: 0;
+}
+
+html[data-layout="material"] .intro .saved-list {
+  margin: 16px -8px -8px;
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: 0.5px;
+}
+
+html[data-layout="material"] .choices h2 {
+  margin: 0 0 8px;
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 28px;
+  letter-spacing: 0;
+}
+
+html[data-layout="material"] #choices-list {
+  margin-bottom: 8px;
+  padding: 8px 0;
+  background: var(--container-low);
+  border-radius: 12px;
+}
+
+html[data-layout="material"] #choices-list button,
+html[data-layout="material"] .saved-list button {
+  min-height: 56px;
+  padding: 8px 16px;
+  background: none;
+  border: 0;
+  border-radius: 12px;
+}
+
+html[data-layout="material"] #choices-list button:hover,
+html[data-layout="material"] .saved-list button:hover {
+  background: rgb(29 27 32 / 8%);
+}
+
+/* More: an outlined card that opens. */
+
+html[data-layout="material"] .more {
+  margin-bottom: 16px;
+  border: 1px solid var(--outline-variant);
+  border-radius: 12px;
+}
+
+html[data-layout="material"] .more > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  padding: 0 16px;
+  font-weight: 500;
+  letter-spacing: 0.15px;
+  list-style: none;
+  border-radius: 12px;
+}
+
+html[data-layout="material"] .more > summary::-webkit-details-marker {
+  display: none;
+}
+
+html[data-layout="material"] .more > summary::after {
+  width: 24px;
+  height: 24px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2349454f' d='M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z'/%3E%3C/svg%3E");
+  content: "";
+}
+
+html[data-layout="material"] .more[open] > summary::after {
+  transform: rotate(180deg);
+}
+
+html[data-layout="material"] .more-body {
+  padding: 0 16px 16px;
+}
+
+html[data-layout="material"] .more-body h2 {
+  margin: 16px 0 8px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  letter-spacing: 0.1px;
+  color: var(--primary);
+}
+
+html[data-layout="material"] .more-body > p {
+  margin: 4px 0;
+}
+
+html[data-layout="material"] .upcoming li {
+  align-items: center;
+  min-height: 40px;
+}
+
+html[data-layout="material"] .upcoming li > span:first-child {
+  font-weight: 500;
+}
+
+html[data-layout="material"] .upcoming .off {
+  color: var(--outline);
+}
+
+/* Outlined text fields */
+html[data-layout="material"] .row input,
+html[data-layout="material"] .row select {
+  height: 56px;
+  padding: 0 16px;
+  background: none;
+  border: 1px solid var(--outline);
+  border-radius: 4px;
+}
+
+html[data-layout="material"] .row input:focus,
+html[data-layout="material"] .row select:focus {
+  border-color: var(--primary);
+  outline: 0;
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+/* Text buttons */
+html[data-layout="material"] .link {
+  padding: 10px 12px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  letter-spacing: 0.1px;
+  text-decoration: none;
+  border-radius: 20px;
+}
+
+html[data-layout="material"] .link:hover {
+  background: rgb(103 80 164 / 8%);
+}
+
+html[data-layout="material"] .sources {
+  margin-top: 16px;
+}
+
+html[data-layout="material"] .sources ul {
+  padding-left: 20px;
+}
+
+html[data-layout="material"] .site-footer {
+  padding-top: 8px;
+  padding-bottom: 32px;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.4px;
+  color: var(--on-surface-variant);
+}
+
+/* Filter chips */
+
+html[data-layout="material"] .layouts {
+  gap: 8px;
+  margin-top: 16px;
+}
+
+html[data-layout="material"] .layouts span {
+  flex-basis: 100%;
+}
+
+html[data-layout="material"] .layouts button {
+  height: 32px;
+  padding: 0 16px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.1px;
+  color: var(--on-surface-variant);
+  background: none;
+  border: 1px solid var(--outline);
+  border-radius: 8px;
+}
+
+html[data-layout="material"] .layouts button[aria-pressed="true"] {
+  padding: 0 16px 0 34px;
+  color: var(--on-secondary-container);
+  background: var(--secondary-container) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%231d192b' d='M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E") 8px 50% / 18px no-repeat;
+  border-color: transparent;
+}
+
+@media (min-width: 600px) {
+  html[data-layout="material"] .site-head,
+  html[data-layout="material"] .page,
+  html[data-layout="material"] .site-footer {
+    padding-right: 24px;
+    padding-left: 24px;
+  }
+
+  html[data-layout="material"] .site-head {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    padding-top: 8px;
+  }
+
+  html[data-layout="material"] .search {
+    flex: 1;
+  }
+
+  html[data-layout="material"] .m3-hero,
+  html[data-layout="material"] .intro {
+    padding: 32px;
+  }
+
+  html[data-layout="material"] .m3-hero h2 {
+    font-size: 45px;
+    line-height: 52px;
+  }
+}
+
+@media (max-width: 599px) {
+  /* The reminder gets its own line, so its text isn't cut off. */
+  html[data-layout="material"] .row select {
+    flex-basis: 100%;
+  }
+}

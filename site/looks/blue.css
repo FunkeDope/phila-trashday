@@ -1,0 +1,529 @@
+/* Blue: the NHS.UK design system (nhsuk-frontend 4, 2020), with its sizes
+   and colors. A blue header with the search in it, a grey page, a large
+   heading and lede, a "care card" with a blue heading band, and a yellow
+   "Important" callout. Its font, Frutiger, is the NHS's own, so this uses the
+   fallback it names, Arial. */
+
+html[data-layout="blue"] {
+  color-scheme: light;
+  --trash: #212b32;
+  --recycling: #005eb8;
+}
+
+html[data-layout="blue"] body {
+  font: 16px/1.5 "Frutiger W01", Arial, sans-serif;
+  color: #212b32;
+  background: #f0f4f5;
+}
+
+html[data-layout="blue"] a,
+html[data-layout="blue"] .link,
+html[data-layout="blue"] #choices-list button,
+html[data-layout="blue"] .saved-list button {
+  color: #005eb8;
+  text-decoration: underline;
+}
+
+html[data-layout="blue"] a:hover,
+html[data-layout="blue"] .link:hover {
+  color: #7c2855;
+  text-decoration: none;
+}
+
+html[data-layout="blue"] :is(a, .link, summary, .layouts button, #choices-list button, .saved-list button):focus-visible {
+  color: #212b32;
+  text-decoration: none;
+  background: #ffeb3b;
+  outline: 4px solid transparent;
+  box-shadow: 0 -2px #ffeb3b, 0 4px #212b32;
+}
+
+html[data-layout="blue"] .site-header {
+  background: #005eb8;
+}
+
+html[data-layout="blue"] .site-head,
+html[data-layout="blue"] .page {
+  max-width: 960px;
+  margin: 0 16px;
+}
+
+html[data-layout="blue"] .site-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 16px 0;
+}
+
+html[data-layout="blue"] .site-name {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.33;
+}
+
+html[data-layout="blue"] .site-name a {
+  color: #fff;
+  text-decoration: none;
+}
+
+html[data-layout="blue"] .site-name a:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+html[data-layout="blue"] .tagline {
+  display: none;
+}
+
+html[data-layout="blue"] .search {
+  flex: 1 1 100%;
+}
+
+html[data-layout="blue"] .combo input {
+  height: 40px;
+  padding: 0 12px;
+  font-size: 16px;
+  color: #212b32;
+  background: #fff;
+  border: 1px solid #fff;
+  border-radius: 4px 0 0 4px;
+}
+
+html[data-layout="blue"] .combo input::placeholder {
+  color: #4c6272;
+}
+
+html[data-layout="blue"] .combo input:focus {
+  border: 2px solid #212b32;
+  outline: 4px solid #ffeb3b;
+  outline-offset: 0;
+}
+
+html[data-layout="blue"] #show {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 40px;
+  padding: 0;
+  color: #005eb8;
+  background: #f0f4f5;
+  border: 0;
+  border-radius: 0 4px 4px 0;
+}
+
+html[data-layout="blue"] #show:hover {
+  color: #fff;
+  background: #003d78;
+}
+
+html[data-layout="blue"] #show svg {
+  display: block;
+  width: 27px;
+  height: 27px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 2.6;
+}
+
+html[data-layout="blue"] #show span {
+  display: none;
+}
+
+html[data-layout="blue"] .note {
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #fff;
+}
+
+html[data-layout="blue"] .suggestions {
+  font-size: 16px;
+  border: 1px solid #d8dde0;
+  border-radius: 0 0 4px 4px;
+}
+
+html[data-layout="blue"] .suggestions li[aria-selected="true"] {
+  background: #005eb8;
+}
+
+/* The answer */
+
+html[data-layout="blue"] .page {
+  padding: 40px 0;
+}
+
+html[data-layout="blue"] .l-blue > h2,
+html[data-layout="blue"] .choices h2,
+html[data-layout="blue"] .none {
+  margin: 0 0 40px;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+html[data-layout="blue"] .lede,
+html[data-layout="blue"] .intro p {
+  margin: -8px 0 40px;
+  font-size: 20px;
+  line-height: 1.4;
+}
+
+html[data-layout="blue"] .intro p {
+  margin-top: 0;
+}
+
+html[data-layout="blue"] .care {
+  margin: 40px 0;
+}
+
+html[data-layout="blue"] .care-head {
+  position: relative;
+  padding: 16px 24px;
+  color: #fff;
+  background: #005eb8;
+}
+
+html[data-layout="blue"] .care-head h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+html[data-layout="blue"] .care-arrow {
+  position: absolute;
+  bottom: -10px;
+  left: 30px;
+  width: 20px;
+  height: 20px;
+  background: #005eb8;
+  transform: rotate(45deg);
+}
+
+html[data-layout="blue"] .care-body {
+  padding: 32px 24px 24px;
+  background: #fff;
+  border: 1px solid #d8dde0;
+  border-top: 0;
+}
+
+html[data-layout="blue"] .facts {
+  margin: 0;
+}
+
+html[data-layout="blue"] .facts > div {
+  padding: 8px 0;
+  border-bottom: 1px solid #d8dde0;
+}
+
+html[data-layout="blue"] .facts > div:last-child {
+  border-bottom: 0;
+}
+
+html[data-layout="blue"] .facts dt {
+  font-weight: 700;
+}
+
+html[data-layout="blue"] .facts dd {
+  margin: 0;
+}
+
+/* The warning callout, with its label tab. */
+
+html[data-layout="blue"] .notes {
+  margin: 56px 0 40px;
+  padding: 0 24px 16px;
+  list-style: none;
+  background: #fff9c4;
+  border: 1px solid #ffeb3b;
+}
+
+html[data-layout="blue"] .notes::before {
+  position: relative;
+  top: -16px;
+  display: inline-block;
+  margin: 0 0 0 -25px;
+  padding: 8px 24px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.4;
+  background: #ffeb3b;
+  content: "Important";
+}
+
+html[data-layout="blue"] .notes li {
+  margin-bottom: 8px;
+}
+
+html[data-layout="blue"] .problem {
+  margin-bottom: 40px;
+  padding: 16px;
+  font-weight: 700;
+  background: #fff;
+  border: 4px solid #d5281b;
+}
+
+html[data-layout="blue"] #choices-list,
+html[data-layout="blue"] .saved-list {
+  margin-bottom: 40px;
+  background: #fff;
+  border: 1px solid #d8dde0;
+}
+
+html[data-layout="blue"] #choices-list button,
+html[data-layout="blue"] .saved-list button {
+  padding: 12px 24px;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid #d8dde0;
+}
+
+/* More: the expander. */
+
+html[data-layout="blue"] .more {
+  margin-bottom: 40px;
+  background: #fff;
+  border: 1px solid #d8dde0;
+  border-bottom-width: 4px;
+}
+
+html[data-layout="blue"] .more > summary {
+  display: block;
+  padding: 16px 24px 16px 60px;
+  color: #005eb8;
+  text-decoration: underline;
+  list-style: none;
+  background: linear-gradient(#fff, #fff) 31px 50% / 2px 12px no-repeat, linear-gradient(#fff, #fff) 26px 50% / 12px 2px no-repeat, radial-gradient(circle, #005eb8 12px, transparent 12.5px) 20px 50% / 24px 24px no-repeat;
+}
+
+html[data-layout="blue"] .more[open] > summary {
+  background: linear-gradient(#fff, #fff) 26px 50% / 12px 2px no-repeat, radial-gradient(circle, #005eb8 12px, transparent 12.5px) 20px 50% / 24px 24px no-repeat;
+}
+
+html[data-layout="blue"] .more > summary::-webkit-details-marker {
+  display: none;
+}
+
+html[data-layout="blue"] .more-body {
+  padding: 0 24px 24px;
+}
+
+html[data-layout="blue"] .more-body h2 {
+  margin: 24px 0 8px;
+  font-size: 20px;
+  line-height: 1.4;
+}
+
+html[data-layout="blue"] .more-body > p {
+  margin: 8px 0;
+}
+
+html[data-layout="blue"] .upcoming li {
+  padding: 8px 0;
+  border-bottom: 1px solid #d8dde0;
+}
+
+html[data-layout="blue"] .upcoming .off {
+  color: #4c6272;
+}
+
+html[data-layout="blue"] .row {
+  gap: 12px;
+  max-width: 34em;
+  margin-bottom: 12px;
+}
+
+html[data-layout="blue"] .row input,
+html[data-layout="blue"] .row select {
+  height: 40px;
+  padding: 4px;
+  background: #fff;
+  border: 2px solid #4c6272;
+  border-radius: 0;
+}
+
+html[data-layout="blue"] .row input:focus,
+html[data-layout="blue"] .row select:focus {
+  border-color: #212b32;
+  outline: 4px solid #ffeb3b;
+  outline-offset: 0;
+  box-shadow: inset 0 0 0 2px #212b32;
+}
+
+html[data-layout="blue"] .button {
+  display: inline-block;
+  margin-bottom: 4px;
+  padding: 6px 16px;
+  font-weight: 700;
+  color: #fff;
+  text-decoration: none;
+  background: #007f3b;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  box-shadow: 0 4px 0 #00401e;
+}
+
+html[data-layout="blue"] .button:hover {
+  color: #fff;
+  background: #00662f;
+}
+
+html[data-layout="blue"] .status {
+  color: #4c6272;
+}
+
+html[data-layout="blue"] .sources {
+  margin-top: 24px;
+}
+
+html[data-layout="blue"] .sources ul {
+  padding-left: 20px;
+}
+
+html[data-layout="blue"] .site-footer {
+  padding: 24px max(16px, calc((100% - 960px) / 2));
+  font-size: 14px;
+  line-height: 1.7;
+  color: #4c6272;
+  background: #d8dde0;
+  border-top: 4px solid #005eb8;
+}
+
+html[data-layout="blue"] .layouts {
+  gap: 4px 16px;
+  margin-top: 8px;
+}
+
+html[data-layout="blue"] .layouts button {
+  padding: 6px 0;
+  color: #4c6272;
+  text-decoration: underline;
+  background: none;
+  border: 0;
+}
+
+html[data-layout="blue"] .layouts button[aria-pressed="true"] {
+  font-weight: 700;
+  color: #212b32;
+  text-decoration: none;
+}
+
+@media (min-width: 40.0625em) {
+  html[data-layout="blue"] body {
+    font-size: 19px;
+    line-height: 1.4737;
+  }
+
+  html[data-layout="blue"] .site-head,
+  html[data-layout="blue"] .page {
+    margin: 0 32px;
+  }
+
+  html[data-layout="blue"] .site-head {
+    padding: 20px 0;
+  }
+
+  html[data-layout="blue"] .search {
+    flex: 0 1 300px;
+  }
+
+  html[data-layout="blue"] .page {
+    padding: 48px 0;
+  }
+
+  html[data-layout="blue"] .l-blue > h2,
+  html[data-layout="blue"] .choices h2,
+  html[data-layout="blue"] .none {
+    margin-bottom: 48px;
+    font-size: 48px;
+    line-height: 1.1667;
+  }
+
+  html[data-layout="blue"] .lede,
+  html[data-layout="blue"] .intro p {
+    margin-bottom: 48px;
+    font-size: 24px;
+    line-height: 1.3333;
+  }
+
+  html[data-layout="blue"] .care {
+    margin: 48px 0;
+  }
+
+  html[data-layout="blue"] .care-head {
+    padding: 16px 32px;
+  }
+
+  html[data-layout="blue"] .care-head h3,
+  html[data-layout="blue"] .notes::before,
+  html[data-layout="blue"] .more-body h2 {
+    font-size: 24px;
+    line-height: 1.3333;
+  }
+
+  html[data-layout="blue"] .care-arrow {
+    left: 38px;
+  }
+
+  html[data-layout="blue"] .care-body {
+    padding: 36px 32px 32px;
+  }
+
+  html[data-layout="blue"] .facts > div {
+    display: flex;
+  }
+
+  html[data-layout="blue"] .facts dt {
+    width: 30%;
+    padding-right: 24px;
+  }
+
+  html[data-layout="blue"] .notes {
+    margin: 64px 0 48px;
+    padding: 0 32px 24px;
+  }
+
+  html[data-layout="blue"] .notes::before {
+    margin-left: -33px;
+    padding: 8px 32px;
+  }
+
+  html[data-layout="blue"] .more > summary {
+    padding: 20px 32px 20px 68px;
+    background-position: 39px 50%, 34px 50%, 28px 50%;
+  }
+
+  html[data-layout="blue"] .more[open] > summary {
+    background-position: 34px 50%, 28px 50%;
+  }
+
+  html[data-layout="blue"] .more-body {
+    padding: 0 32px 32px;
+  }
+
+  html[data-layout="blue"] .site-footer {
+    padding: 32px max(32px, calc((100% - 960px) / 2));
+    font-size: 16px;
+  }
+}
+
+@media (min-width: 1024px) {
+  html[data-layout="blue"] .site-head,
+  html[data-layout="blue"] .page {
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 480px) {
+  html[data-layout="blue"] .upcoming li {
+    gap: 0.5rem;
+  }
+
+  html[data-layout="blue"] .upcoming li > span:first-child {
+    width: 5.5em;
+  }
+}

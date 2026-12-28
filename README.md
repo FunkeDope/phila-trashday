@@ -44,19 +44,20 @@ These match the City's notices for Thanksgiving and Christmas 2026 and the week 
 
 ## Layouts
 
-The page has six layouts, switched at the bottom and remembered in the browser. Each shows when to put the bins out, which bins and the pickup day, with anything different underneath. The rest is under More. `site/view.js` draws them, and each has a stylesheet in `site/looks/`.
+The page has seven layouts, switched at the bottom and remembered in the browser. Each shows when to put the bins out, which bins and the pickup day, with anything different underneath. The rest is under More. `site/view.js` draws them, and each has a stylesheet in `site/looks/`.
 
-Five take their look, sizes and colors from sites of 2012 to 2016, read from those sites' own source:
+Six follow a published design system, with that system's own sizes, colors and components. None uses a system's logo or its restricted fonts.
 
-| Layout | From | What it is |
+| Layout | Design system | What it is |
 | --- | --- | --- |
-| Narrow | Bootstrap 3's narrow jumbotron example | A 730px column, one grey block for the message, a green button |
-| Bar | analytics.usa.gov, Project Open Data | A navy bar with the search in it, a large light line, ruled sections |
-| Sidebar | The Minimal GitHub Pages theme | Name and search in a left column, the answer as a short document |
-| List | tom.preston-werner.com | Helvetica, a red name, a plain list with grey monospace dates |
-| Answer | isitchristmas.com | One word in big bold Arial |
+| Bar | U.S. Web Design System, as on analytics.usa.gov | A navy bar with the search in it, a large light line, ruled sections |
+| Material You | Google's Material Design 3 | A rounded search bar, a tonal card with a filled button, a list with icons |
+| Apple | Apple's Human Interface Guidelines for iOS | A large title, inset grouped lists, the system blue; light and dark |
+| Panel | GOV.UK Design System | A black header, a green panel for the answer, a summary list, warning text |
+| Blue | NHS.UK design system | A blue header with the search in it, a care card, a yellow callout |
+| Primer | GitHub's Primer | A dark header, a bordered box with a grey header row, flash messages |
 
-The sixth is Sticky note.
+The seventh is Sticky note. Material You uses Roboto (Apache 2.0), in `site/fonts/`.
 
 ## Reasons and sources
 
