@@ -135,7 +135,7 @@ npm run lint
 npm run test:e2e
 ```
 
-The browser tests (`test/e2e/`) build the site for a set time, stand in for the City's services, and check every design in Chrome, Firefox and Safari’s engine, on desktops and phones, light and dark, for WCAG 2.2 AA problems. `npm run test:coverage` shows what the Node tests cover.
+The browser tests (`test/e2e/`) build the site for a set time, stand in for the City's services, and check every design in Chrome, Firefox and Safari’s engine, on desktops and phones, light and dark, for WCAG 2.2 AA problems. They also check that every design fits a phone with text at twice the usual size. `npm run test:coverage` shows what the Node tests cover.
 
 ## Credit
 

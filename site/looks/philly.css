@@ -1306,6 +1306,24 @@ html[data-design="standard"] .site-footer a {
     font-size: 1.25em;
   }
 
+  .philly .alerts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .philly .alerts li {
+    gap: 0.6rem;
+    background-image: linear-gradient(90deg, #96c9ff 2rem, var(--sky) 2rem);
+  }
+
+  .philly .alerts li.is-change {
+    background-image: linear-gradient(90deg, #fbb9ad 2rem, var(--pink) 2rem);
+  }
+
+  .philly .alerts .icon {
+    flex-shrink: 0;
+    width: 2rem;
+  }
+
   .philly .button {
     height: auto;
     min-height: 2.9rem;
@@ -1374,6 +1392,58 @@ html[data-design="standard"] .site-footer a {
 
   .philly.schedule .schedule-change {
     overflow-wrap: anywhere;
+  }
+}
+
+/* The same on the smallest phones: long words like "Recycling" have to fit. */
+
+@media (max-width: 12rem) {
+  .philly .wrap {
+    padding-inline: 0.5rem;
+  }
+
+  .philly.philly .say {
+    font-size: 1rem;
+  }
+
+  .philly .say-when {
+    font-size: 1.1em;
+  }
+
+  .philly .week-days {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .philly.standard .calendar-month {
+    font-size: 0.6rem;
+  }
+
+  .philly.timeline .step {
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+    gap: 0 0.4rem;
+  }
+
+  .philly.timeline .step:nth-child(n) {
+    background-position-x: 0.8rem;
+  }
+
+  .philly.timeline .step-dot {
+    width: 1.75rem;
+    height: 1.75rem;
+    font-size: 0.8rem;
+  }
+
+  .philly.timeline .step-text {
+    padding: 0.4rem 0.5rem;
+  }
+
+  .philly.schedule :is(th, td) {
+    padding-inline: 0.15rem;
+    font-size: 0.65rem;
+  }
+
+  .philly.schedule td strong {
+    font-size: 0.7rem;
   }
 }
 
