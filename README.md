@@ -50,7 +50,7 @@ Each follows a published design system, with that system's own sizes, colors and
 
 | Layout | Design system | What it is |
 | --- | --- | --- |
-| Philly | The City of Philadelphia's Digital Standards and phila.gov theme | The parts of phila.gov's trash day page: a grey bar, an orange menu square on a dark blue header, a breadcrumb, a blue-ruled title, a bordered search field, grey status boxes, a light-blue box, a blue footer of links over a black bar |
+| Philly | The City of Philadelphia's Digital Standards and phila.gov theme | The parts of phila.gov's trash day page: an orange menu square on a dark blue header, a breadcrumb, a blue-ruled title, a bordered search field, grey status boxes, a light-blue box, a blue footer of links over a black bar |
 | Material You | Google's Material Design 3 | A rounded search bar, a tonal card with a filled button, a list with icons |
 | Apple | Apple's Human Interface Guidelines for iOS | A large title, inset grouped lists, the system blue; light and dark |
 

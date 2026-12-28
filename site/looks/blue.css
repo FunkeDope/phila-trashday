@@ -117,50 +117,6 @@ html[data-layout="blue"] .menu > summary:focus-visible {
   outline-offset: -5px;
 }
 
-/* The grey bar above the header. About is its one link, with an "i" after
-   it; it opens in the bar. */
-
-html[data-layout="blue"] .utility {
-  display: block;
-  /* About is added by script, so its room is kept from the first frame. */
-  min-height: 3rem;
-  padding: 0 var(--gutter);
-  background: var(--ghost-gray);
-}
-
-html[data-layout="blue"] .utility .about > summary {
-  min-height: 3rem;
-  font-family: var(--heading);
-  font-weight: 700;
-  line-height: 3rem;
-  color: var(--dark-ben-franklin);
-  text-decoration: underline;
-}
-
-html[data-layout="blue"] .utility .about > summary:hover {
-  color: var(--dark-gray);
-}
-
-html[data-layout="blue"] .utility .about > summary::after {
-  display: inline-block;
-  width: 1em;
-  height: 1em;
-  margin-left: 0.3em;
-  vertical-align: -0.14em;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%230f4d90'/%3E%3Cpath fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' d='M12 11v7M12 6.4v.2'/%3E%3C/svg%3E") center / contain no-repeat;
-  content: "";
-}
-
-html[data-layout="blue"] .utility .about p {
-  margin: 0;
-  padding-bottom: 0.75rem;
-  font-size: 0.9rem;
-}
-
-html[data-layout="blue"] .utility .about p:last-child {
-  padding-bottom: 1.25rem;
-}
-
 /* The header: an orange menu square, the name and a search mark on dark
    blue; under it the breadcrumb, the title, the heading and the search. */
 
@@ -220,23 +176,10 @@ html[data-layout="blue"] .site-name {
 }
 
 html[data-layout="blue"] .site-name a {
-  position: relative;
   display: inline-block;
-  padding: 0.75rem 0 0.75rem 2.3rem;
+  padding: 0.75rem 0;
   color: #fff;
   text-decoration: none;
-}
-
-/* A plain bin, not the City's bell. */
-html[data-layout="blue"] .site-name a::before {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  width: 1.7rem;
-  height: 1.95rem;
-  margin-top: -1.05rem;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath fill='%23f3c613' d='M135 0h178a24 24 0 0 1 22 15l9 17h80a24 24 0 0 1 0 48H24a24 24 0 0 1 0-48h80l9-17a24 24 0 0 1 22-15zM32 128h384v320a64 64 0 0 1-64 64H96a64 64 0 0 1-64-64V128zm96 64a16 16 0 0 0-16 16v224a16 16 0 0 0 32 0V208a16 16 0 0 0-16-16zm96 0a16 16 0 0 0-16 16v224a16 16 0 0 0 32 0V208a16 16 0 0 0-16-16zm96 0a16 16 0 0 0-16 16v224a16 16 0 0 0 32 0V208a16 16 0 0 0-16-16z'/%3E%3C/svg%3E") center / contain no-repeat;
-  content: "";
 }
 
 html[data-layout="blue"] .site-name a:hover {
@@ -981,16 +924,6 @@ html[data-layout="blue"] .site-footer .about p:last-child {
 
   html[data-layout="blue"] .site-name {
     font-size: 1.6rem;
-  }
-
-  html[data-layout="blue"] .site-name a {
-    padding-left: 2.75rem;
-  }
-
-  html[data-layout="blue"] .site-name a::before {
-    width: 2rem;
-    height: 2.3rem;
-    margin-top: -1.25rem;
   }
 
   /* The menu is a panel under its square, not the whole width. */

@@ -597,12 +597,8 @@ function wireLayouts() {
   });
 }
 
-// The parts of the page around the search that a layout may show: a copy of
-// About for a bar at the top, and links to the City's own pages.
+// The links to the City's own pages, which a layout may show.
 function wireChrome() {
-  const about = $('about').cloneNode(true);
-  about.removeAttribute('id');
-  $('utility').append(about);
   $('city-lookup').href = SOURCES.lookup.url;
   $('city-links').replaceChildren(...[SOURCES.holidays, SOURCES.rules, SOURCES.lookup, SOURCES.alerts].map((source) => (
     h('li', {}, sourceLink(source)))));
