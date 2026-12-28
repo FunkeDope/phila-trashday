@@ -757,8 +757,13 @@ html[data-layout="standard"] {
     outline: 0;
   }
 
-  .calendar-days .day[aria-pressed="true"] {
+  /* The day picked: its square is filled, or ringed if it has a color. */
+  .calendar-days .day[aria-pressed="true"]:not(.is-pickup) .day-number {
     background: var(--sky);
+  }
+
+  .calendar-days .day.is-pickup:not(.is-today)[aria-pressed="true"] .day-number {
+    box-shadow: 0 0 0 4px #96c9ff;
   }
 
   .calendar-month {
