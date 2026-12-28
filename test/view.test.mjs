@@ -72,3 +72,13 @@ test('every Philly design has the City’s header, with the orange menu', () => 
   assert.equal(menus.length, 1);
   assert.match(menus[0], /background: var\(--orange\)/);
 });
+
+test('a usual trash day comes with the night before it', () => {
+  for (const [name, night] of [['Friday', 'Thursday'], ['Tuesday', 'Monday'], ['Sunday', 'Saturday']]) {
+    const { normal } = buildModel({
+      data: { address: '1 MAIN ST', warning: '', primary_day: name, holidays: [], skipped: [], collections: [] },
+      closures: null, now: 0, today: '2026-12-28',
+    });
+    assert.equal(normal.first.night, night);
+  }
+});

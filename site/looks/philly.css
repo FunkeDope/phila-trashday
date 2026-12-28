@@ -567,12 +567,62 @@ html:not([data-layout="material"], [data-layout="apple"]) {
     height: 1.1rem;
   }
 
-  .usual-days li {
-    display: grid;
-    grid-template-columns: 0.95rem 6rem 1fr;
-    gap: 0.6rem;
-    align-items: center;
-    padding: 0.2rem 0;
+  /* The night to put it out is bold; the trash day after it isn't. */
+  .both {
+    width: 100%;
+    table-layout: fixed;
+    border-spacing: 0;
+    border-collapse: collapse;
+  }
+
+  .both th:first-child {
+    width: 6.1rem;
+  }
+
+  .both th:nth-child(2) {
+    width: 5.6rem;
+  }
+
+  .both :is(th, td) {
+    padding: 0.55rem 0.6rem 0.55rem 0;
+    line-height: 1.35;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .both th {
+    padding-block: 0.3rem;
+    font: 600 0.9rem/1.3 var(--heading);
+    border-bottom: 2px solid var(--navy);
+  }
+
+  .both :is(td:first-child, td:nth-child(2)) > :is(strong, span) {
+    display: block;
+  }
+
+  .both-what {
+    display: flex;
+    gap: 0.5rem;
+    align-items: baseline;
+  }
+
+  .both-what > .swatch {
+    flex-shrink: 0;
+    align-self: start;
+    margin-top: 0.2rem;
+  }
+
+  .both-what > .swatch.is-off {
+    margin-top: 0.65rem;
+  }
+
+  .both-what .icon {
+    fill: var(--navy);
+  }
+
+  .both .is-canceled .icon {
+    fill: var(--red);
   }
 
   .usual > a {
@@ -711,26 +761,6 @@ html[data-layout="standard"] {
     margin-bottom: 0.5rem;
   }
 
-  .standard-list li {
-    display: grid;
-    grid-template-columns: 6.6rem 0.95rem 1fr;
-    gap: 0.6rem;
-    padding: 0.6rem 0;
-    border-top: 1px solid var(--line);
-  }
-
-  .standard-list .swatch {
-    margin-top: 0.3rem;
-  }
-
-  .standard-list .swatch.is-off {
-    margin-top: 0.7rem;
-  }
-
-  .standard-list li:last-child {
-    border-bottom: 1px solid var(--line);
-  }
-
   .standard-change {
     display: block;
     color: var(--soft);
@@ -748,6 +778,10 @@ html[data-layout="standard"] {
     color: var(--soft);
   }
 
+  .calendar-days li {
+    border-top: 1px solid var(--line);
+  }
+
   .calendar-days .day {
     display: grid;
     justify-items: center;
@@ -762,6 +796,9 @@ html[data-layout="standard"] {
   }
 
   .calendar-month {
+    display: flex;
+    gap: 0.2rem;
+    align-items: center;
     height: 1rem;
     font-size: 0.75rem;
     font-weight: 700;
@@ -884,37 +921,6 @@ html[data-layout="standard"] {
 
   .bin-mark {
     fill: #fff;
-  }
-
-  .coming-list li {
-    display: grid;
-    grid-template-columns: 8rem 1fr;
-    align-items: center;
-    padding: 0.7rem 0;
-    border-top: 1px solid var(--line);
-  }
-
-  .coming-date {
-    display: grid;
-  }
-
-  .coming-date strong {
-    font: 700 1.1rem/1.3 var(--heading);
-  }
-
-  .coming-what {
-    display: flex;
-    gap: 0.6rem;
-    align-items: center;
-  }
-
-  .coming-what .icon {
-    height: 1.35rem;
-    fill: var(--navy);
-  }
-
-  .coming-list .is-off .icon {
-    fill: var(--red);
   }
 
   .wrap > .alerts {
@@ -1053,8 +1059,18 @@ html[data-layout="standard"] {
     font: 700 clamp(1.05rem, 5.2vw, 1.35rem)/1.25 var(--heading);
   }
 
+  .tile-pickup {
+    margin-top: 0.4rem;
+  }
+
+  .tile-usual .part {
+    margin: 0;
+  }
+
   .tile-say,
   .tile-week,
+  .tile-holiday,
+  .tile-usual,
   .alerts {
     grid-column: 1 / -1;
   }
@@ -1175,14 +1191,14 @@ html[data-layout="standard"] {
 /* Schedule */
 
 .philly.schedule {
-  table {
+  .schedule {
     width: 100%;
     overflow: hidden;
     border-spacing: 0;
     border: 1px solid var(--line);
   }
 
-  th {
+  .schedule th {
     padding: 0.75rem 0.6rem;
     font: 600 1rem/1.2 var(--heading);
     text-align: left;
@@ -1190,21 +1206,21 @@ html[data-layout="standard"] {
     background: var(--navy);
   }
 
-  td {
+  .schedule td {
     padding: 0.8rem 0.6rem;
     border-top: 1px solid var(--line);
   }
 
-  td strong {
+  .schedule td strong {
     display: block;
     font: 700 1.1rem/1.2 var(--heading);
   }
 
-  .is-next td {
+  .schedule .is-next td {
     background: var(--yellow);
   }
 
-  .is-off td {
+  .schedule .is-off td {
     background: var(--pink);
   }
 

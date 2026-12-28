@@ -217,8 +217,12 @@ p {
 }
 
 .upcoming li > span:first-child {
-  width: 6.5em;
-  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.upcoming li > span:first-child > *,
+.twice > :is(strong, span) {
+  display: block;
 }
 
 .upcoming li > span:last-child {

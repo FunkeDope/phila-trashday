@@ -868,10 +868,7 @@ html[data-layout="material"] .upcoming li:last-child {
 }
 
 html[data-layout="material"] .upcoming li > span:first-child {
-  flex-shrink: 0;
-  width: 88px;
   font-size: 14px;
-  font-weight: 500;
   line-height: 20px;
   letter-spacing: 0.1px;
 }
