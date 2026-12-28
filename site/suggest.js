@@ -9,6 +9,10 @@ import { expandType, normalizeAddress } from './address.js';
 const CARTO_URL = 'https://phl.carto.com/api/v2/sql';
 const TIMEOUT_MS = 15_000;
 
+// The records usually answer in under a second, but the same question can also
+// take ten or fail. It's asked again at these times until there's an answer.
+const ASK_AT_MS = [0, 1500, 4000];
+
 // The records keep a property that covers several numbers as a range, like
 // 1500-10 N BROAD ST. None covers more than a hundred.
 const LONGEST_RANGE = 98;
@@ -128,8 +132,9 @@ function fits(words, street) {
 export class Suggester {
   #loaded = new Map();
 
-  constructor(fetchFn = (...args) => fetch(...args)) {
+  constructor(fetchFn = (...args) => fetch(...args), askAt = ASK_AT_MS) {
     this.fetchFn = fetchFn;
+    this.askAt = askAt;
   }
 
   // suggest returns the addresses that fit query, or null if there's no
@@ -149,9 +154,28 @@ export class Suggester {
     return matchAddresses(await this.#loaded.get(number), parsed);
   }
 
+  // #load takes the first answer, and drops the other tries.
   async #load(number) {
+    const done = new AbortController();
+    const timers = [setTimeout(() => done.abort(), TIMEOUT_MS)];
+    try {
+      return await Promise.any(this.askAt.map(async (ms) => {
+        if (ms > 0) {
+          await new Promise((resolve) => {
+            timers.push(setTimeout(resolve, ms));
+          });
+        }
+        return this.#ask(number, done.signal);
+      }));
+    } finally {
+      timers.forEach(clearTimeout);
+      done.abort();
+    }
+  }
+
+  async #ask(number, signal) {
     const res = await this.fetchFn(`${CARTO_URL}?q=${encodeURIComponent(recordsQuery(number))}`, {
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal,
     });
     if (!res.ok) {
       throw new Error(`Carto answered ${res.status}`);

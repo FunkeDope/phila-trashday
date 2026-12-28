@@ -511,10 +511,12 @@ function wireSearch() {
   // isn't enough to go on. isCurrent tells whether it's still wanted.
   async function find(query, isCurrent) {
     let addresses = [];
+    let failure = null;
     try {
       addresses = await suggester.suggest(query);
-    } catch {
+    } catch (err) {
       // The city's lookup below may still know it.
+      failure = err;
     }
     if (addresses === null || addresses.length > 0) {
       return addresses;
@@ -531,10 +533,15 @@ function wireSearch() {
     try {
       const address = normalizeAddress(query);
       const properties = await lookup(address);
-      return (properties.length > 0 ? properties : await lookupSimilar(address)).slice(0, MAX_CHOICES).map((p) => p.address);
-    } catch {
-      return null;
+      addresses = (properties.length > 0 ? properties : await lookupSimilar(address)).slice(0, MAX_CHOICES).map((p) => p.address);
+    } catch (err) {
+      failure ??= err;
     }
+    // Finding none only means there are none if the records answered.
+    if (addresses.length === 0 && failure) {
+      throw failure;
+    }
+    return addresses;
   }
 
   input.addEventListener('input', async () => {
@@ -545,7 +552,20 @@ function wireSearch() {
     $('show').disabled = false;
     const search = ++searches;
     const isCurrent = () => search === searches;
-    const addresses = await find(input.value, isCurrent);
+    // The records can be slow, so it says when it's still looking.
+    const slow = setTimeout(() => {
+      if (isCurrent()) {
+        $('suggest-note').textContent = 'Searching…';
+      }
+    }, 400);
+    let addresses = null;
+    let hasFailed = false;
+    try {
+      addresses = await find(input.value, isCurrent);
+    } catch {
+      hasFailed = true;
+    }
+    clearTimeout(slow);
     if (!isCurrent()) {
       return;
     }
@@ -555,7 +575,9 @@ function wireSearch() {
       return;
     }
     close();
-    if (addresses) {
+    if (hasFailed) {
+      $('suggest-note').textContent = 'No suggestions right now. Type the full address and search.';
+    } else if (addresses) {
       $('suggest-note').textContent = `The City has no address starting with “${input.value.trim()}”. Check the number and direction.`;
     }
   });

@@ -82,11 +82,23 @@ test('each number is loaded once, and again after a failure', async () => {
   const suggester = new Suggester(async (...args) => {
     calls++;
     return answer(records, calls === 1 ? 503 : 200)(...args);
-  });
-  await assert.rejects(suggester.suggest('1500 n'), /503/);
+  }, [0]);
+  await assert.rejects(suggester.suggest('1500 n'));
   await suggester.suggest('1500 n');
   await suggester.suggest('1500 n b');
   assert.equal(calls, 2);
   assert.equal(await suggester.suggest('1500'), null);
   assert.equal(calls, 2);
+});
+
+test('a slow or failed answer is asked for again', async () => {
+  for (const first of [answer(records, 400), () => new Promise(() => {})]) {
+    let calls = 0;
+    const suggester = new Suggester((...args) => {
+      calls++;
+      return calls === 1 ? first(...args) : answer(records)(...args);
+    }, [0, 5, 10_000]);
+    assert.ok((await suggester.suggest('1500 n')).length > 0);
+    assert.equal(calls, 2);
+  }
 });
