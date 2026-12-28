@@ -400,17 +400,15 @@ function wireSearch() {
   });
 }
 
-// The layout switch, for trying the layouts side by side.
+// The layout switch.
 
 function layout() {
   return LAYOUTS.some((l) => l.id === store.layout) ? store.layout : LAYOUTS[0].id;
 }
 
 function wireLayouts() {
-  const buttons = LAYOUTS.map(({ id, name }, i) => h('button', {
+  const buttons = LAYOUTS.map(({ id, name }) => h('button', {
     type: 'button',
-    title: name,
-    'aria-label': `Layout ${i + 1}: ${name}`,
     'aria-pressed': String(id === layout()),
     onclick: () => {
       store.layout = id;
@@ -420,7 +418,7 @@ function wireLayouts() {
         render();
       }
     },
-  }, String(i + 1)));
+  }, name));
   $('layouts').replaceChildren(h('span', {}, 'Layout'), ...buttons);
   document.documentElement.dataset.layout = layout();
 }

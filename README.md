@@ -44,7 +44,7 @@ These match the City's notices for Thanksgiving and Christmas 2026 and the week 
 
 ## Layouts
 
-The page has five layouts, switched with the numbers at the bottom and remembered in the browser: Street sign, Newspaper, Receipt, Departure board and Sticky note, each with its own look. Each shows the next pickup, the bins and when to put them out, with anything different underneath. The rest is under More. They're in `site/view.js`.
+The page has two layouts, switched at the bottom and remembered in the browser: Basic, a plain page, and Sticky note. Each shows the next pickup, the bins and when to put them out, with anything different underneath. The rest is under More. They're in `site/view.js`.
 
 ## Reasons and sources
 
