@@ -46,8 +46,8 @@ npm test
 - Don't fetch anything from phila.gov that blocks scripts (`www.phila.gov`, `api.phila.gov/phila/trashday`), and don't work around the block.
 - The page builds the DOM with `textContent`, never `innerHTML`, and drops links that aren't `http` or `https`. Alerts and addresses are written elsewhere.
 - Every date and rule on the page cites the City page it comes from (`SOURCES` in `explain.js`). Quote the page's own words, and check them when changing a rule.
-- `site/model.js` works out everything the page shows, and `site/view.js` lays it out with Bootstrap's standard components. Facts and rules never go in `view.js`.
-- Use Bootstrap's classes as they are. `site/style.css` only has what Bootstrap doesn't: no custom colors, fonts or illustrations.
+- `site/model.js` works out everything the page shows, and `site/view.js` lays it out. Facts and rules never go in `view.js`.
+- The page answers one question, when trash day is. The day is the largest thing on it; everything else stays small and below it.
 - Explanations and sources stay one tap away from the answer, not repeated down a list.
 - Use relative URLs in `site/`.
 - Keep `internal/schedule` and `internal/ical` where they are, so upstream's fixes merge.

@@ -131,7 +131,7 @@ function render() {
     const saved = savedAddresses();
     $('intro-saved').hidden = saved.length === 0;
     $('intro-saved').replaceChildren(...saved.map((a) => (
-      h('button', { type: 'button', class: 'list-group-item list-group-item-action', onclick: () => actions.show(a.id) }, a.label ? `${a.label}: ${a.address}` : a.address))));
+      h('button', { type: 'button', onclick: () => actions.show(a.id) }, a.label ? `${a.label}: ${a.address}` : a.address))));
     return;
   }
   clear('');
@@ -164,7 +164,7 @@ function showChoices(properties) {
   $('choices').hidden = false;
   $('choices-more').hidden = properties.length <= MAX_CHOICES;
   $('choices-list').replaceChildren(...properties.slice(0, MAX_CHOICES).map((p) => (
-    h('button', { type: 'button', class: 'list-group-item list-group-item-action', onclick: () => showProperty(p, '') }, displayAddress(p.address)))));
+    h('button', { type: 'button', onclick: () => showProperty(p, '') }, displayAddress(p.address)))));
 }
 
 async function showAddress(address) {
@@ -280,7 +280,6 @@ function wireSearch() {
     options = addresses;
     list.replaceChildren(...addresses.map((address, i) => {
       const li = document.createElement('li');
-      li.className = 'list-group-item';
       li.id = `suggestion-${i}`;
       li.setAttribute('role', 'option');
       li.setAttribute('aria-selected', 'false');

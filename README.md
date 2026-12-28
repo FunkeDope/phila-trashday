@@ -85,8 +85,6 @@ npm test
 
 The schedule and holiday rules and the calendar writer are from [zackwag/phila-trashday](https://github.com/zackwag/phila-trashday). The holiday rules follow the `phila_gov` source in [Waste Collection Schedule](https://github.com/mampfes/hacs_waste_collection_schedule).
 
-The page is styled with [Bootstrap](https://getbootstrap.com), under the MIT License, with a copy in `site/vendor/`.
-
 This site isn't run by the City of Philadelphia.
 
 ## License
