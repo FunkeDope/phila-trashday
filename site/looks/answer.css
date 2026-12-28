@@ -1,0 +1,193 @@
+/* Answer: isitchristmas.com (2015). One word in 120pt bold Arial, centered
+   on a white page, and nothing else that matters. */
+
+html[data-layout="answer"] {
+  color-scheme: light;
+  --trash: #000;
+  --recycling: #000;
+}
+
+html[data-layout="answer"] body {
+  padding: 0 16px;
+  font: 16px/1.4 Arial, Helvetica, sans-serif;
+  color: #000;
+  text-align: center;
+  background: #fff;
+}
+
+html[data-layout="answer"] a,
+html[data-layout="answer"] .link {
+  color: #00e;
+}
+
+html[data-layout="answer"] .site-head {
+  max-width: 24em;
+  margin: 0 auto;
+  padding-top: 16px;
+}
+
+html[data-layout="answer"] .site-name {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+html[data-layout="answer"] .site-name a {
+  color: #767676;
+  text-decoration: none;
+}
+
+html[data-layout="answer"] .tagline {
+  display: none;
+}
+
+html[data-layout="answer"] .combo input,
+html[data-layout="answer"] .row input,
+html[data-layout="answer"] .row select {
+  height: 32px;
+  padding: 0 6px;
+  background: #fff;
+  border: 1px solid #767676;
+  border-radius: 0;
+}
+
+html[data-layout="answer"] #show,
+html[data-layout="answer"] .button,
+html[data-layout="answer"] #choices-list button,
+html[data-layout="answer"] .saved-list button,
+html[data-layout="answer"] .layouts button {
+  height: 32px;
+  padding: 0 10px;
+  color: #000;
+  text-decoration: none;
+  background: #efefef;
+  border: 1px solid #767676;
+  border-radius: 2px;
+}
+
+html[data-layout="answer"] #show {
+  margin-left: 4px;
+}
+
+html[data-layout="answer"] .button {
+  display: inline-flex;
+  align-items: center;
+}
+
+html[data-layout="answer"] .note {
+  margin-top: 4px;
+  font-size: 13px;
+  color: #767676;
+}
+
+html[data-layout="answer"] .q {
+  margin-top: 12vh;
+  font-size: 20px;
+}
+
+html[data-layout="answer"] .a {
+  font-size: clamp(96px, 34vw, 160px);
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+html[data-layout="answer"] .sub {
+  max-width: 26em;
+  margin: 0 auto;
+  font-size: 20px;
+}
+
+html[data-layout="answer"] .intro,
+html[data-layout="answer"] .problem,
+html[data-layout="answer"] .choices,
+html[data-layout="answer"] .none {
+  margin-top: 12vh;
+  font-size: 20px;
+}
+
+html[data-layout="answer"] .choices h2 {
+  font-size: 20px;
+}
+
+html[data-layout="answer"] #choices-list,
+html[data-layout="answer"] .saved-list {
+  max-width: 24em;
+  margin: 12px auto 0;
+}
+
+html[data-layout="answer"] #choices-list button,
+html[data-layout="answer"] .saved-list button {
+  margin-bottom: 4px;
+  font-size: 16px;
+}
+
+html[data-layout="answer"] .notes {
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+html[data-layout="answer"] .notes .note-change {
+  font-weight: 700;
+}
+
+html[data-layout="answer"] .more {
+  margin-top: 12vh;
+}
+
+html[data-layout="answer"] .more > summary {
+  display: inline-block;
+  list-style: none;
+  color: #00e;
+  text-decoration: underline;
+}
+
+html[data-layout="answer"] .more > summary::-webkit-details-marker {
+  display: none;
+}
+
+html[data-layout="answer"] .more-body {
+  max-width: 24em;
+  margin: 0 auto;
+  text-align: left;
+}
+
+html[data-layout="answer"] .more-body h2 {
+  margin: 20px 0 6px;
+  font-size: 16px;
+}
+
+html[data-layout="answer"] .more-body > p {
+  margin: 6px 0;
+}
+
+html[data-layout="answer"] .sources {
+  margin-top: 20px;
+}
+
+html[data-layout="answer"] .sources ul {
+  padding-left: 20px;
+}
+
+html[data-layout="answer"] .site-footer {
+  margin-top: 12vh;
+  padding-bottom: 24px;
+  font-size: 13px;
+  color: #767676;
+}
+
+html[data-layout="answer"] .layouts {
+  justify-content: center;
+  margin-top: 10px;
+}
+
+html[data-layout="answer"] .layouts button {
+  height: 28px;
+  font-size: 13px;
+}
+
+html[data-layout="answer"] .layouts button[aria-pressed="true"] {
+  color: #fff;
+  background: #000;
+  border-color: #000;
+}

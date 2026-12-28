@@ -33,7 +33,7 @@ npm test
 - `internal/schedule/`: the pickup, holiday and closure rules. Pure functions, no I/O.
 - `internal/ical/`: the iCalendar writer.
 - `internal/site/`: reads `closures.json` and writes the schedules and calendars.
-- `site/`: the page. `app.js` runs the search and `view.js` lays out the result; `dom.js` builds elements; the other modules don't touch the DOM. `suggest.js` matches what's typed with every address at the house number, and `explain.js` has the reason and source for each date.
+- `site/`: the page. `app.js` runs the search and `view.js` lays out the result, in the layout chosen; `style.css` has what the layouts share and `looks/` has one stylesheet for each, every rule under `html[data-layout="…"]`; `dom.js` builds elements; the other modules don't touch the DOM. `suggest.js` matches what's typed with every address at the house number, and `explain.js` has the reason and source for each date.
 
 ## Conventions
 
@@ -48,6 +48,7 @@ npm test
 - Every date and rule on the page cites the City page it comes from (`SOURCES` in `explain.js`). Quote the page's own words, and check them when changing a rule.
 - `site/model.js` works out everything the page shows, and `site/view.js` lays it out. Facts and rules never go in `view.js`.
 - The page answers one question, when trash day is. Each layout in `LAYOUTS` shows only the day, the bins, when to put them out and anything different; everything else goes under More.
+- A layout copies a real site's look: its fonts, sizes, colors and spacing come from that site's stylesheet, named at the top of the layout's file. Don't invent a look, and don't add rounded cards, tinted callouts or small uppercase labels a source doesn't have.
 - Explanations and sources stay one tap away from the answer, not repeated down a list.
 - Use relative URLs in `site/`.
 - Keep `internal/schedule` and `internal/ical` where they are, so upstream's fixes merge.

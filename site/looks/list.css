@@ -1,0 +1,229 @@
+/* List: tom.preston-werner.com (2012). Helvetica at 13.34px, a 40em column,
+   the name in dark red, and a plain list with grey monospace dates. */
+
+html[data-layout="list"] {
+  color-scheme: light;
+  --trash: #000;
+  --recycling: #00a;
+}
+
+html[data-layout="list"] body {
+  font: 14.67px/1.5 Helvetica, Arial, sans-serif;
+  color: #000;
+  background: #fff;
+}
+
+html[data-layout="list"] a,
+html[data-layout="list"] .link,
+html[data-layout="list"] .more > summary {
+  color: #00a;
+}
+
+html[data-layout="list"] a:hover,
+html[data-layout="list"] .link:hover {
+  color: #000;
+}
+
+html[data-layout="list"] .site-head,
+html[data-layout="list"] .page,
+html[data-layout="list"] .site-footer {
+  max-width: 42em;
+  margin: 0 auto;
+  padding: 0 1em;
+}
+
+html[data-layout="list"] .site-head {
+  margin-top: 3em;
+}
+
+html[data-layout="list"] .site-name {
+  margin: 0 0 1em;
+  font-size: 100%;
+  font-weight: 700;
+}
+
+html[data-layout="list"] .site-name a {
+  color: #a00;
+  text-decoration: none;
+}
+
+html[data-layout="list"] .tagline {
+  display: none;
+}
+
+html[data-layout="list"] .search {
+  max-width: 26em;
+  margin-bottom: 2em;
+}
+
+html[data-layout="list"] .combo input,
+html[data-layout="list"] .row input,
+html[data-layout="list"] .row select {
+  height: 2.1em;
+  padding: 0 0.4em;
+  background: #fff;
+  border: 1px solid #999;
+  border-radius: 0;
+}
+
+html[data-layout="list"] #show,
+html[data-layout="list"] .button {
+  height: 2.1em;
+  padding: 0 0.8em;
+  color: #000;
+  text-decoration: none;
+  background: #eee;
+  border: 1px solid #999;
+  border-radius: 0;
+}
+
+html[data-layout="list"] #show {
+  margin-left: 0.3em;
+}
+
+html[data-layout="list"] .button {
+  display: inline-flex;
+  align-items: center;
+}
+
+html[data-layout="list"] .note,
+html[data-layout="list"] .status {
+  color: #666;
+}
+
+html[data-layout="list"] .lede,
+html[data-layout="list"] .intro p,
+html[data-layout="list"] .problem,
+html[data-layout="list"] .none {
+  margin: 0 0 2em;
+}
+
+html[data-layout="list"] .l-list h2,
+html[data-layout="list"] .more-body h2,
+html[data-layout="list"] .choices h2 {
+  margin: 0 0 1em;
+  font-size: 100%;
+}
+
+html[data-layout="list"] .posts {
+  margin: 0 0 2em;
+  padding: 0;
+  list-style: none;
+}
+
+html[data-layout="list"] .posts li {
+  padding-left: 5.9em;
+  line-height: 1.75em;
+  text-indent: -5.9em;
+}
+
+html[data-layout="list"] .posts .d {
+  font-family: Monaco, Consolas, "Courier New", monospace;
+  font-size: 80%;
+  color: #aaa;
+}
+
+html[data-layout="list"] .posts .is-next {
+  font-weight: 700;
+}
+
+html[data-layout="list"] .posts .is-off {
+  color: #999;
+}
+
+html[data-layout="list"] .posts .is-off .d {
+  text-decoration: line-through;
+}
+
+html[data-layout="list"] .posts .why {
+  font-weight: 400;
+  color: #666;
+}
+
+/* The list already says what changed. */
+html[data-layout="list"] .notes .note-change,
+html[data-layout="list"] .coming {
+  display: none;
+}
+
+html[data-layout="list"] .notes {
+  margin: 0 0 2em;
+  padding: 0;
+  list-style: none;
+  color: #666;
+}
+
+html[data-layout="list"] #choices-list button,
+html[data-layout="list"] .saved-list button {
+  padding: 0.2em 0;
+  color: #00a;
+  text-decoration: underline;
+  background: none;
+  border: 0;
+}
+
+html[data-layout="list"] .more-body h2 {
+  margin-top: 1.5em;
+}
+
+html[data-layout="list"] .more-body > p {
+  margin: 1em 0;
+}
+
+html[data-layout="list"] .sources {
+  margin-top: 1.5em;
+}
+
+html[data-layout="list"] .sources ul {
+  padding-left: 1.5em;
+}
+
+html[data-layout="list"] .site-footer {
+  /* 42em and 1em of the page's text, at this size. */
+  max-width: 52.5em;
+  margin-top: 2em;
+  margin-bottom: 2em;
+  padding: 0 1.25em;
+  font-size: 80%;
+  color: #666;
+}
+
+html[data-layout="list"] .site-footer p {
+  padding-top: 1em;
+  border-top: 4px solid #eee;
+}
+
+html[data-layout="list"] .layouts {
+  gap: 0 1em;
+  margin-top: 0.5em;
+}
+
+html[data-layout="list"] .layouts button {
+  padding: 0.4em 0;
+  color: #00a;
+  text-decoration: underline;
+  background: none;
+  border: 0;
+}
+
+html[data-layout="list"] .layouts button[aria-pressed="true"] {
+  font-weight: 700;
+  color: #000;
+  text-decoration: none;
+}
+
+@media (max-width: 700px) {
+  html[data-layout="list"] .site-head {
+    margin-top: 1.5em;
+  }
+
+  html[data-layout="list"] input,
+  html[data-layout="list"] select {
+    font-size: 16px;
+  }
+
+  html[data-layout="list"] .layouts button {
+    padding: 0.8em 0;
+    font-size: 125%;
+  }
+}

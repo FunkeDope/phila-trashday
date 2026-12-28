@@ -1,14 +1,21 @@
-// Shows an address's trash day in one of two layouts. Each shows only the
-// day, the bins and when to put them out; the rest is behind "More".
+// Shows an address's trash day in one of six layouts. Each shows the day,
+// the bins and when to put them out; the rest is behind "More". Five follow
+// the look of sites from 2012 to 2016 (looks/*.css names them), and the sixth
+// is a sticky note.
 
 import { h, sourceLink, svg } from './dom.js';
 
 export const LAYOUTS = [
-  { id: 'basic', name: 'Basic' },
+  { id: 'narrow', name: 'Narrow' },
+  { id: 'bar', name: 'Bar' },
+  { id: 'sidebar', name: 'Sidebar' },
+  { id: 'list', name: 'List' },
+  { id: 'answer', name: 'Answer' },
   { id: 'note', name: 'Sticky note' },
 ];
 
 const upperFirst = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+const lowerFirst = (text) => text.charAt(0).toLowerCase() + text.slice(1);
 const weekday = (d) => d.long.split(',')[0];
 const isOff = (p) => p.state === 'canceled' || p.state === 'suspended';
 const kindsText = (kinds) => (kinds.length === 2 ? 'Trash and recycling' : upperFirst(kinds[0] ?? ''));
@@ -36,15 +43,7 @@ function evening({ goesOut }) {
   return goesOut.away < 7 ? `${weekday(goesOut)} night` : `${goesOut.short} at night`;
 }
 
-function outLine(model) {
-  const { next, goesOut } = model;
-  if (next.away === 0) {
-    return `Have it out by ${goesOut.until}`;
-  }
-  return `Put it out ${evening(model)} after ${goesOut.from}`;
-}
-
-// notes are the short lines for anything different, shown in both layouts.
+// notes are the short lines for anything different, shown in every layout.
 function notes(model) {
   const { next, missed, closures, warning } = model;
   const list = missed.map((p) => h('li', { class: 'note-change' }, p.alert
@@ -64,18 +63,110 @@ function notes(model) {
   return list.length > 0 && h('ul', { class: 'notes' }, list);
 }
 
-// The two layouts. Each returns the main answer.
+// when names the time to act, as a heading: Today, Tonight, Friday night.
+const when = (model) => (model.next.away === 0 ? 'Today' : upperFirst(evening(model)));
 
-function basic(model) {
+// what says what to do, as a sentence.
+function what({ next, goesOut }) {
+  const kinds = lowerFirst(kindsText(next.kinds));
+  return next.away === 0 ? `Have ${kinds} out by ${goesOut.until}.` : `Put out ${kinds} after ${goesOut.from}.`;
+}
+
+const pickupLine = (next) => (next.away === 0 ? 'Pickup is today.' : `Pickup is ${next.long}.`);
+
+// facts are the times for the next pickup, as label and value.
+function facts({ next, goesOut }) {
+  const out = goesOut.isTonight ? 'Tonight' : goesOut.away < 7 ? weekday(goesOut) : goesOut.short;
+  return [
+    next.away !== 0 && ['Put out', `${out} after ${goesOut.from}`],
+    ['Have out by', `${goesOut.until} ${next.away === 0 ? 'today' : weekday(next)}`],
+    ['Pickup', next.long],
+  ].filter(Boolean);
+}
+
+// why is the reason a pickup is different, or nothing.
+function why(p) {
+  if (p.alert) {
+    return p.alert.text;
+  }
+  if (isOff(p)) {
+    return p.holiday ? `${p.holiday} week` : '';
+  }
+  return p.usual ? `moved from ${weekday(p.usual)}${p.holiday ? ` for ${p.holiday}` : ''}` : '';
+}
+
+// The six layouts. Each returns the main answer.
+
+function narrow(model) {
+  return h(
+    'div',
+    { class: 'jumbotron' },
+    h('h2', {}, when(model)),
+    h('p', { class: 'lead' }, `${what(model)} ${pickupLine(model.next)}`),
+    h('p', {}, h('a', { class: 'btn-cta cal-link', href: model.calendar.webcal }, 'Add to calendar')),
+  );
+}
+
+function bar(model) {
   const { next } = model;
   return h(
     'div',
-    { class: 'l-basic' },
-    h('p', { class: 'b-label' }, next.away === 0 ? 'Pickup is today' : 'Next pickup'),
-    h('p', { class: 'b-day' }, next.long),
-    next.away !== 0 && h('p', { class: 'b-away' }, upperFirst(next.relative)),
-    h('p', { class: 'b-kinds' }, bins(next.kinds), kindsText(next.kinds)),
-    h('p', { class: 'b-out' }, `${outLine(model)}.`),
+    { class: 'l-bar' },
+    h('div', { class: 'big' },
+      h('h2', {}, when(model)),
+      h('p', {}, lowerFirst(what(model)).slice(0, -1))),
+    h('div', { class: 'sec' },
+      h('div', { class: 'sec-head' }, h('h3', {}, 'Next pickup'), h('small', {}, upperFirst(next.relative))),
+      h('dl', { class: 'cols' }, facts(model).map(([label, value]) => h('div', {}, h('dt', {}, label), h('dd', {}, value))))),
+  );
+}
+
+function sidebar(model) {
+  const { next } = model;
+  const title = next.away === 0
+    ? `${kindsText(next.kinds)} pickup is today`
+    : `${kindsText(next.kinds)} ${next.kinds.length === 2 ? 'go' : 'goes'} out ${evening(model)}`;
+  return h(
+    'div',
+    { class: 'l-doc' },
+    h('h2', {}, title),
+    h('table', {}, h('tbody', {}, facts(model).map(([label, value]) => h('tr', {}, h('th', { scope: 'row' }, label), h('td', {}, value))))),
+  );
+}
+
+function list(model) {
+  const { pickups, next } = model;
+  const day = (p) => {
+    const [name, rest] = p.short.split(', ');
+    const [month, date] = rest.split(' ');
+    return `${name} ${month} ${date.padStart(2, '0')}`;
+  };
+  return h(
+    'div',
+    { class: 'l-list' },
+    h('p', { class: 'lede' }, `${what(model)} ${pickupLine(next)}`),
+    h('h2', {}, 'Pickups'),
+    h('ul', { class: 'posts' }, pickups.slice(0, 6).map((p) => h('li', { class: `${p === next ? 'is-next' : ''}${isOff(p) ? ' is-off' : ''}` },
+      h('span', { class: 'd' }, day(p)), ' » ', isOff(p) ? 'No pickup' : kindsText(p.kinds),
+      why(p) && h('span', { class: 'why' }, ` (${why(p)})`)))),
+  );
+}
+
+function answer(model) {
+  const { next, goesOut } = model;
+  const kinds = kindsText(next.kinds);
+  let sub = `Next: ${evening(model)} after ${goesOut.from}, ${lowerFirst(kinds)}.`;
+  if (next.away === 0) {
+    sub = `${kinds}. Have it out by ${goesOut.until}.`;
+  } else if (goesOut.isTonight) {
+    sub = `${kinds}, after ${goesOut.from}. Pickup is tomorrow.`;
+  }
+  return h(
+    'div',
+    { class: 'l-answer' },
+    h('p', { class: 'q' }, next.away === 0 ? 'Is it trash day?' : 'Trash out tonight?'),
+    h('p', { class: 'a' }, next.away === 0 || goesOut.isTonight ? 'YES' : 'NO'),
+    h('p', { class: 'sub' }, sub),
   );
 }
 
@@ -92,7 +183,7 @@ function note(model) {
   );
 }
 
-const DRAW = { basic, note };
+const DRAW = { narrow, bar, sidebar, list, answer, note };
 
 // More: everything else, kept short.
 
@@ -101,14 +192,17 @@ function more(model, actions) {
   const upcoming = pickups.filter((p) => p !== next && !missed.includes(p)).slice(0, 4);
 
   const url = h('input', { type: 'text', readonly: true, value: calendar.url, 'aria-label': 'Calendar link' });
-  const add = h('a', { class: 'button', href: calendar.webcal }, 'Add to calendar');
+  const add = h('a', { class: 'button cal-link', href: calendar.webcal }, 'Add to calendar');
   const status = h('p', { class: 'status', role: 'status' });
   const alarm = h('select', {
     'aria-label': 'Reminder',
     onchange: () => {
       const links = actions.setAlarm(alarm.value);
       url.value = links.url;
-      add.href = links.webcal;
+      // The layout may link to the calendar too.
+      document.querySelectorAll('a.cal-link').forEach((a) => {
+        a.href = links.webcal;
+      });
     },
   }, calendar.alarms.map((a) => h('option', { value: a.value, selected: a.value === calendar.alarm }, a.value === 'off' ? 'No reminder' : `Reminder ${a.label}`)));
   const copy = h('button', {
@@ -133,9 +227,10 @@ function more(model, actions) {
     { class: 'more' },
     h('summary', {}, 'More'),
     h('div', { class: 'more-body' },
-      h('h2', {}, 'Coming up'),
-      h('ul', { class: 'upcoming' }, upcoming.map((p) => h('li', { class: isOff(p) ? 'off' : '' },
-        h('span', {}, p.short), isOff(p) ? h('span', {}, 'No pickup') : h('span', {}, bins(p.kinds), kindsText(p.kinds))))),
+      h('div', { class: 'coming' },
+        h('h2', {}, 'Coming up'),
+        h('ul', { class: 'upcoming' }, upcoming.map((p) => h('li', { class: isOff(p) ? 'off' : '' },
+          h('span', {}, p.short), isOff(p) ? h('span', {}, 'No pickup') : h('span', {}, bins(p.kinds), kindsText(p.kinds)))))),
       h('p', {}, `Usually ${usually}.`),
 
       h('h2', {}, 'Calendar'),
@@ -180,7 +275,7 @@ function sources({ normal, twice, goesOut, closures, holidayNote, sources: list 
 
 // render replaces what's in root with the schedule, in the named layout.
 export function render(root, model, actions, layout) {
-  const draw = DRAW[layout] ?? basic;
+  const draw = DRAW[layout] ?? narrow;
   root.replaceChildren(
     h('section', { class: 'answer', 'aria-label': 'Next pickup' }, model.next ? draw(model) : h('p', { class: 'none' }, 'No pickup scheduled.')),
     notes(model),
