@@ -1,8 +1,6 @@
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { DESIGNS } from '../site/designs/index.js';
 import { SOURCES } from '../site/explain.js';
 import { buildModel, weekOf } from '../site/model.js';
 
@@ -82,12 +80,4 @@ test('nothing ahead, and closures that couldn’t be read', () => {
 
 test('weeks start on Sunday', () => {
   assert.deepEqual([weekOf('2027-01-02')[0], weekOf('2027-01-02')[6], weekOf('2027-01-03')[0]], ['2026-12-27', '2027-01-02', '2027-01-03']);
-});
-
-test('every design in the menu has its files', () => {
-  for (const { id } of DESIGNS) {
-    for (const file of ['design.js', 'style.css']) {
-      assert.ok(existsSync(new URL(`../site/designs/${id}/${file}`, import.meta.url)), `${id}/${file}`);
-    }
-  }
 });

@@ -1,0 +1,54 @@
+/* Only what Bootstrap doesn't have. */
+
+.page {
+  max-width: 45rem;
+}
+
+/* Bootstrap's own rules set display. */
+[hidden] {
+  display: none !important;
+}
+
+.combo {
+  position: relative;
+}
+
+.suggestions {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 0.25rem);
+  left: 0;
+  right: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.suggestions li {
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.suggestions li[aria-selected="true"] {
+  color: #fff;
+  background: var(--bs-primary);
+}
+
+/* Bootstrap's accordion needs its script to track what's open. */
+summary.accordion-button::-webkit-details-marker {
+  display: none;
+}
+
+details:not([open]) > summary.accordion-button {
+  color: inherit;
+  background: none;
+  box-shadow: none;
+}
+
+details:not([open]) > summary.accordion-button::after {
+  background-image: var(--bs-accordion-btn-icon);
+  transform: none;
+}
+
+.accordion-body > :last-child {
+  margin-bottom: 0;
+}

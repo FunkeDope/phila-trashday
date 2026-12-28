@@ -1,15 +1,15 @@
-// Finds an address's schedule and hands it to the chosen design. The city's
+// Finds an address's schedule and hands it to view.js. The city's
 // records give an address's pickup days; the schedule for those days, and any
 // closures, are files on this site.
 
 import { displayAddress, normalizeAddress } from './address.js';
 import { lookup, lookupSimilar } from './ais.js';
-import { DESIGNS } from './designs/index.js';
 import { h } from './dom.js';
 import { buildModel } from './model.js';
 import { Store } from './saved.js';
 import { today } from './status.js';
 import { Suggester } from './suggest.js';
+import { render as draw } from './view.js';
 
 const DEFAULT_ALARM = '20:00';
 const ALARMS = [
@@ -43,8 +43,6 @@ const state = {
   data: null,
   // closures is closures.json, or null if it couldn't be read.
   closures: null,
-  // design is the module of the design being used.
-  design: null,
 };
 
 // copyField copies a text field's value and reports whether it worked. The
@@ -76,7 +74,7 @@ async function copyField(field) {
   return copied;
 }
 
-// What designs show and do
+// What the page shows and does
 
 function calendarLinks() {
   const alarm = ALARMS.some((a) => a.value === store.alarm) ? store.alarm : DEFAULT_ALARM;
@@ -133,14 +131,14 @@ function render() {
     const saved = savedAddresses();
     $('intro-saved').hidden = saved.length === 0;
     $('intro-saved').replaceChildren(...saved.map((a) => (
-      h('button', { type: 'button', onclick: () => actions.show(a.id) }, a.label ? `${a.label}: ${a.address}` : a.address))));
+      h('button', { type: 'button', class: 'list-group-item list-group-item-action', onclick: () => actions.show(a.id) }, a.label ? `${a.label}: ${a.address}` : a.address))));
     return;
   }
   clear('');
   const model = currentModel();
   $('address').value = model.address;
   $('result').hidden = false;
-  state.design.render($('result'), model, actions);
+  draw($('result'), model, actions);
   document.title = `${model.address}: Philadelphia trash day`;
 }
 
@@ -166,7 +164,7 @@ function showChoices(properties) {
   $('choices').hidden = false;
   $('choices-more').hidden = properties.length <= MAX_CHOICES;
   $('choices-list').replaceChildren(...properties.slice(0, MAX_CHOICES).map((p) => (
-    h('li', {}, h('button', { type: 'button', onclick: () => showProperty(p, '') }, displayAddress(p.address))))));
+    h('button', { type: 'button', class: 'list-group-item list-group-item-action', onclick: () => showProperty(p, '') }, displayAddress(p.address)))));
 }
 
 async function showAddress(address) {
@@ -282,6 +280,7 @@ function wireSearch() {
     options = addresses;
     list.replaceChildren(...addresses.map((address, i) => {
       const li = document.createElement('li');
+      li.className = 'list-group-item';
       li.id = `suggestion-${i}`;
       li.setAttribute('role', 'option');
       li.setAttribute('aria-selected', 'false');
@@ -390,75 +389,8 @@ function wireSearch() {
   });
 }
 
-// The menu and designs
-
-// loadStyles swaps in a design's styles, and waits for them so nothing is
-// shown half styled.
-function loadStyles(id) {
-  return new Promise((resolve, reject) => {
-    const link = h('link', { rel: 'stylesheet', href: siteURL(`designs/${id}/style.css`), 'data-design-styles': id });
-    link.addEventListener('load', () => resolve(link));
-    link.addEventListener('error', () => reject(new Error(`no styles for ${id}`)));
-    document.head.append(link);
-  });
-}
-
-async function useDesign(id) {
-  const [design, styles] = await Promise.all([import(`./designs/${id}/design.js`), loadStyles(id)]);
-  for (const old of document.querySelectorAll('link[data-design-styles]')) {
-    if (old !== styles) {
-      old.remove();
-    }
-  }
-  state.design = design;
-  $('result').replaceChildren();
-  document.documentElement.dataset.design = id;
-}
-
-function wireMenu() {
-  const button = $('menu-button');
-  const panel = $('menu');
-  const toggle = (open) => {
-    panel.hidden = !open;
-    button.setAttribute('aria-expanded', String(open));
-  };
-  button.addEventListener('click', () => toggle(panel.hidden));
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('.menu')) {
-      toggle(false);
-    }
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !panel.hidden) {
-      toggle(false);
-      button.focus();
-    }
-  });
-  $('designs').replaceChildren(...DESIGNS.map(({ id, name, about }) => h(
-    'label',
-    {},
-    h('input', {
-      type: 'radio', name: 'design', value: id, checked: id === chosenDesign(),
-      onchange: async () => {
-        store.design = id;
-        await useDesign(id);
-        if (state.data || !$('intro').hidden) {
-          render();
-        }
-      },
-    }),
-    h('span', {}, name, h('small', {}, about)),
-  )));
-}
-
-function chosenDesign() {
-  return DESIGNS.some((d) => d.id === store.design) ? store.design : DESIGNS[0].id;
-}
-
 async function start() {
   wireSearch();
-  wireMenu();
-  await useDesign(chosenDesign());
   const address = store.current || store.saved.find((a) => a.default)?.address;
   if (address) {
     await showAddress(address);

@@ -42,10 +42,6 @@ The city's holidays are computed for every year: the federal holidays, plus Good
 
 These match the City's notices for Thanksgiving and Christmas 2026 and the week of July 4, 2026.
 
-## Designs
-
-The page has three designs, chosen from its menu and remembered in the browser: Week, Cards and Agenda. They show the same information. Their fonts, [Radio Canada](https://github.com/cbcrc/radiocanadafonts), [Rubik](https://github.com/googlefonts/rubik) and [Overpass](https://github.com/RedHatOfficial/Overpass), are under the SIL Open Font License, with a copy beside each. Each is a directory in `site/designs/`, and `site/designs/index.js` lists them. The first is the default.
-
 ## Reasons and sources
 
 Each date can say why it is when it is, with a link to the City page the rule comes from. Those pages and what they say are in `site/explain.js`. An address gets a second weekly pickup if the City's record for it lists a second trash day.
@@ -88,6 +84,8 @@ npm test
 ## Credit
 
 The schedule and holiday rules and the calendar writer are from [zackwag/phila-trashday](https://github.com/zackwag/phila-trashday). The holiday rules follow the `phila_gov` source in [Waste Collection Schedule](https://github.com/mampfes/hacs_waste_collection_schedule).
+
+The page is styled with [Bootstrap](https://getbootstrap.com), under the MIT License, with a copy in `site/vendor/`.
 
 This site isn't run by the City of Philadelphia.
 

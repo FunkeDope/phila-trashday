@@ -5,58 +5,48 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://phl.carto.com https://api.phila.gov; img-src 'self' data:; base-uri 'none'; form-action 'self'">
   <meta name="referrer" content="no-referrer">
-  <meta name="description" content="Trash and recycling pickup days for any Philadelphia address, with holidays, closures and the City’s sources.">
+  <meta name="description" content="Trash and recycling pickup days for any Philadelphia address, with holidays and closures.">
   <title>Philadelphia trash day</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="style.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
-  <header class="site-header">
-    <div class="site-header-inner">
-      <a class="brand" href="./">Philly Trash Day</a>
-      <form class="search" id="search-form" role="search" autocomplete="off" novalidate>
-        <label class="visually-hidden" for="address">Address</label>
-        <div class="combo">
-          <input id="address" name="address" type="text" inputmode="search" spellcheck="false"
-            placeholder="Enter your address" role="combobox" aria-autocomplete="list"
-            aria-expanded="false" aria-controls="suggestions" required>
-          <ul class="suggestions" id="suggestions" role="listbox" aria-label="Matching addresses" hidden></ul>
-        </div>
-        <button type="submit" class="search-button" id="show">Look up</button>
-      </form>
-      <div class="menu">
-        <button type="button" class="menu-button" id="menu-button" aria-expanded="false" aria-controls="menu">Menu</button>
-        <div class="menu-panel" id="menu" hidden>
-          <fieldset class="menu-designs">
-            <legend>Design</legend>
-            <div id="designs"></div>
-          </fieldset>
-        </div>
-      </div>
+  <nav class="navbar bg-body-tertiary border-bottom">
+    <div class="container page">
+      <a class="navbar-brand" href="./">Philadelphia Trash Day</a>
     </div>
-  </header>
+  </nav>
 
-  <main>
-    <div class="messages">
-      <p class="search-note" id="suggest-note" role="status"></p>
-      <p class="search-error" id="search-error" role="alert" hidden></p>
-      <div class="choices" id="choices" role="group" aria-labelledby="choices-heading" hidden>
-        <h2 id="choices-heading">Which address?</h2>
-        <ul id="choices-list"></ul>
-        <p id="choices-more" hidden>There are more matches. Add the rest of the address to narrow them down.</p>
+  <main class="container page py-4">
+    <form id="search-form" role="search" autocomplete="off" novalidate>
+      <label class="form-label" for="address">Street address</label>
+      <div class="input-group combo">
+        <input class="form-control form-control-lg" id="address" name="address" type="text" inputmode="search"
+          spellcheck="false" placeholder="1234 Market St" role="combobox" aria-autocomplete="list"
+          aria-expanded="false" aria-controls="suggestions" required>
+        <button type="submit" class="btn btn-primary btn-lg" id="show">Search</button>
+        <ul class="suggestions list-group shadow" id="suggestions" role="listbox" aria-label="Matching addresses" hidden></ul>
       </div>
+      <p class="form-text" id="suggest-note" role="status"></p>
+    </form>
+
+    <p class="alert alert-danger" id="search-error" role="alert" hidden></p>
+    <div id="choices" role="group" aria-labelledby="choices-heading" hidden>
+      <h2 class="h5" id="choices-heading">Which address?</h2>
+      <div class="list-group" id="choices-list"></div>
+      <p class="form-text" id="choices-more" hidden>There are more matches. Add the rest of the address to narrow them down.</p>
     </div>
-    <section class="intro" id="intro" hidden>
-      <h1>When is trash day?</h1>
-      <p>Enter a Philadelphia address to see its next pickup, what goes out, and any change for holidays or closures.</p>
-      <nav class="intro-saved" id="intro-saved" aria-label="Saved addresses" hidden></nav>
-    </section>
-    <div class="result" id="result" hidden></div>
+    <div id="intro" hidden>
+      <p>Enter your address to see your next trash and recycling pickup, including holiday changes.</p>
+      <div id="intro-saved" class="list-group" hidden></div>
+    </div>
+    <div id="result" hidden></div>
   </main>
 
-  <footer class="site-footer">
-    <p>Pickup days, holidays and closures come from the City of Philadelphia. This site isn’t run by the City.</p>
+  <footer class="container page pb-4 text-body-secondary small">
+    Pickup days, holidays and closures come from the City of Philadelphia. This site isn’t run by the City.
   </footer>
 </body>
 </html>
