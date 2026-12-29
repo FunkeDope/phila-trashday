@@ -1,21 +1,69 @@
+import { readFile } from 'node:fs/promises';
+
 import { DESIGNS } from '../../site/designs/index.js';
 import { answer, expect, HOME, kept, properties, test, visit } from './site.mjs';
 
+// added presses a button that adds the calendar, and returns the file.
+async function added(page, button = page.getByRole('button', { name: 'Add to calendar' })) {
+  const [download] = await Promise.all([page.waitForEvent('download'), button.click()]);
+  expect(download.suggestedFilename()).toBe('trash-days.ics');
+  return readFile(await download.path(), 'utf8');
+}
+
+const triggers = (file) => [...new Set(file.match(/^TRIGGER:.*$/gm))].map((line) => line.trim());
+
 const OTHER = '1 S BROAD ST';
 
-test('the reminder changes the calendar links, and is remembered', async ({ page, request, baseURL }) => {
+test('the calendar is downloaded with a reminder at any time, which is remembered', async ({ page }) => {
   await visit(page, { address: HOME });
-  const add = page.getByRole('link', { name: 'Add to calendar' });
-  await expect(add).toHaveAttribute('href', /^webcal:\/\/.*\/phila-trashday\/calendars\/fri-tue\/2000\.ics$/);
-  await page.getByLabel('Reminder').selectOption('No reminder');
-  await expect(add).toHaveAttribute('href', /\/off\.ics$/);
+  const time = page.getByLabel('Reminder time');
+  await expect(time).toHaveValue('18:00');
+  const file = await added(page);
+  expect(file).toContain('BEGIN:VCALENDAR');
+  expect(triggers(file)).toEqual(['TRIGGER:-PT360M']);
+  await expect(page.locator('.remind .status')).toHaveText('Downloaded. Open the file to add it to your calendar.');
+
+  await time.fill('19:07');
+  await time.blur();
+  expect(triggers(await added(page))).toEqual(['TRIGGER:-PT293M']);
   await page.reload();
-  await expect(page.getByLabel('Reminder')).toHaveValue('off');
-  // Each choice has a calendar.
-  for (const value of await page.getByLabel('Reminder').locator('option').evaluateAll((options) => options.map((o) => o.value))) {
-    const res = await request.get(`${baseURL}calendars/fri-tue/${value.replace(':', '')}.ics`);
-    expect(await res.text(), value).toContain('BEGIN:VCALENDAR');
-  }
+  await expect(time).toHaveValue('19:07');
+
+  await page.getByLabel('Reminder', { exact: true }).selectOption('No reminder');
+  await expect(time).toBeHidden();
+  expect(triggers(await added(page))).toEqual([]);
+  await page.reload();
+  await expect(page.getByLabel('Reminder', { exact: true })).toHaveValue('off');
+  await page.getByLabel('Reminder', { exact: true }).selectOption('Remind me the day before');
+  await expect(time).toHaveValue('18:00');
+  expect(triggers(await added(page))).toEqual(['TRIGGER:-PT360M']);
+});
+
+for (const design of ['material', 'apple']) {
+  test(`${design} adds the calendar from the answer`, async ({ page }) => {
+    await visit(page, { address: HOME, design, alarm: '05:30' });
+    expect(triggers(await added(page, page.locator('.answer').getByRole('button')))).toEqual(['TRIGGER:-PT1110M']);
+    await expect(page.locator('.answer .status')).toContainText('Downloaded.');
+  });
+}
+
+test('it says so if the calendar doesn’t load', async ({ page }) => {
+  await visit(page, { address: HOME });
+  await page.evaluate(() => { window.fetch = () => Promise.reject(new TypeError('offline')); });
+  await page.getByRole('button', { name: 'Add to calendar' }).click();
+  await expect(page.locator('.remind .status')).toContainText('The calendar didn’t load.');
+});
+
+test('the link has the nearest reminder before the time picked, and says so', async ({ page, request }) => {
+  await page.addInitScript(() => {
+    navigator.clipboard.writeText = async (text) => { window.copied = text; };
+  });
+  await visit(page, { address: HOME, alarm: '18:59' });
+  await page.getByRole('button', { name: 'Copy link' }).click();
+  await expect(page.locator('.remind .status')).toHaveText('Copied. Its reminder is at 6:45 PM.');
+  const url = await page.evaluate(() => window.copied);
+  expect(url).toMatch(/calendars\/fri-tue\/1845\.ics$/);
+  expect(await (await request.get(url)).text()).toContain('BEGIN:VCALENDAR');
 });
 
 test('the calendar link is copied', async ({ page }) => {
@@ -26,7 +74,7 @@ test('the calendar link is copied', async ({ page }) => {
   await visit(page, { address: HOME });
   await page.getByRole('button', { name: 'Copy link' }).click();
   await expect(page.locator('.remind .status')).toHaveText('Copied.');
-  expect(await page.evaluate(() => window.copied)).toMatch(/calendars\/fri-tue\/2000\.ics$/);
+  expect(await page.evaluate(() => window.copied)).toMatch(/calendars\/fri-tue\/1800\.ics$/);
   await expect(page.getByLabel('Calendar link')).toBeHidden();
 });
 
@@ -92,7 +140,7 @@ test('what’s typed, open and focused is kept when the page updates', async ({ 
 
 test('changing the reminder doesn’t draw the page again', async ({ page }) => {
   await visit(page, { address: HOME });
-  await page.getByLabel('Reminder').selectOption('No reminder');
+  await page.getByLabel('Reminder', { exact: true }).selectOption('No reminder');
   await page.locator('#result h2').first().evaluate((h) => { h.dataset.mark = ''; });
   await page.clock.runFor(120_000);
   await expect(page.locator('#result h2[data-mark]')).toHaveCount(1);
@@ -121,8 +169,8 @@ test('the page works with storage blocked', async ({ page }) => {
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText('This browser doesn’t allow saving.')).toBeVisible();
   // What's picked still counts for this visit.
-  await page.getByLabel('Reminder').selectOption('No reminder');
-  await expect(page.getByRole('link', { name: 'Add to calendar' })).toHaveAttribute('href', /off\.ics$/);
+  await page.getByLabel('Reminder', { exact: true }).selectOption('No reminder');
+  expect(triggers(await added(page))).toEqual([]);
   await page.locator('#menu summary').click();
   await page.getByRole('button', { name: 'Curb' }).click();
   await expect(page.locator('.scene')).toBeVisible();

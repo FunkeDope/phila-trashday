@@ -12,6 +12,7 @@ import { displayAddress } from './address/address.js';
 import { lookup, lookupSimilar } from './address/ais.js';
 import { DESIGNS, designFor } from './designs/index.js';
 import { local, shortDate } from './lib/dates.js';
+import { DEFAULT_ALARM, feedAlarm, feedPath, isAlarm, saveFile, withAlarm } from './page/calendar.js';
 import { copyField } from './page/clipboard.js';
 import { wireMenu } from './page/menu.js';
 import { focusSaved, showChoices, showError, showIntro, showLoading, showResult, updateResult } from './page/screen.js';
@@ -20,13 +21,6 @@ import { sameLookup, Store } from './page/store.js';
 import { SOURCES } from './schedule/explain.js';
 import { applyClosures, shareLive } from './schedule/live.js';
 import { buildModel, showsSame } from './schedule/model.js';
-
-// The reminders there are calendars for, which cmd/generate writes.
-const ALARMS = [
-  ['18:00', 'Reminder 6 PM'], ['19:00', 'Reminder 7 PM'], ['20:00', 'Reminder 8 PM'],
-  ['21:00', 'Reminder 9 PM'], ['22:00', 'Reminder 10 PM'], ['off', 'No reminder'],
-].map(([value, label]) => ({ value, label }));
-const DEFAULT_ALARM = '20:00';
 
 // How long one reading of the City's alerts serves every address looked at.
 const LIVE_FOR_MS = 5 * 60 * 1000;
@@ -77,7 +71,7 @@ const state = {
   // design and alarm are what was picked. They're stored for the next visit,
   // but another tab may pick something else, or the browser store nothing.
   design: designFor(store.design),
-  alarm: ALARMS.some((a) => a.value === store.alarm) ? store.alarm : DEFAULT_ALARM,
+  alarm: isAlarm(store.alarm) ? store.alarm : DEFAULT_ALARM,
 };
 
 const live = shareLive(LIVE_FOR_MS);
@@ -91,10 +85,11 @@ function ask() {
 
 // What the page shows
 
-function calendarLinks() {
+// calendar is the reminder picked, and the link to subscribe with, whose own
+// reminder may be a little earlier.
+function calendar() {
   const { alarm } = state;
-  const url = siteURL(`calendars/${state.data.days}/${alarm.replace(':', '')}.ics`).toString();
-  return { alarm, url, webcal: url.replace(/^https?:/, 'webcal:') };
+  return { alarm, linkAlarm: feedAlarm(alarm), url: siteURL(feedPath(state.data.days, alarm)).toString() };
 }
 
 function savedAddresses() {
@@ -109,7 +104,7 @@ function currentModel() {
     ...model,
     // An old copy is only worth a warning if there's no newer one coming.
     closures: state.checking && !model.closures.isKnown ? { isKnown: true, isChecking: true, text: 'Checking for closures…' } : model.closures,
-    calendar: { alarms: ALARMS, ...calendarLinks() },
+    calendar: calendar(),
     saved: savedAddresses(),
   };
 }
@@ -151,13 +146,26 @@ function change(kept) {
 
 // What a design's controls do
 const actions = {
-  // setAlarm changes the reminder and returns the new calendar links.
+  // setAlarm changes the reminder and returns the calendar for it.
   setAlarm(value) {
     state.alarm = value;
     store.alarm = value;
     // The controls show it already.
     state.drawn = currentModel();
-    return calendarLinks();
+    return calendar();
+  },
+  // addCalendar downloads the calendar, and returns whether it could. It's a
+  // file rather than a webcal: link, which does nothing in a browser with no
+  // app set up to open one.
+  async addCalendar() {
+    const { alarm } = state;
+    try {
+      const feed = await get(feedPath(state.data.days, alarm), SCHEDULE_TIMEOUT_MS);
+      saveFile(withAlarm(await feed.text(), alarm), 'trash-days.ics');
+      return true;
+    } catch {
+      return false;
+    }
   },
   copy: copyField,
   save: (label) => change(store.add(state.data.address, label)),
@@ -277,13 +285,15 @@ async function showLooked(property, isCurrent) {
   store.remember({ address, days }, Date.now());
 }
 
-async function getJSON(path, timeout) {
+async function get(path, timeout) {
   const res = await fetch(siteURL(path), { cache: 'no-cache', signal: AbortSignal.timeout(timeout) });
   if (!res.ok) {
     throw new Error(`${path} answered ${res.status}`);
   }
-  return res.json();
+  return res;
 }
+
+const getJSON = async (path, timeout) => (await get(path, timeout)).json();
 
 // showProperty draws the schedule for a property's days, and returns whether
 // it did: not if the schedule didn't load, or another address was asked for

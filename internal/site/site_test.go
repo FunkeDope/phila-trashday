@@ -80,7 +80,7 @@ func TestMatchesServer(t *testing.T) {
 
 func TestWriteCoversEveryCombination(t *testing.T) {
 	dir := generate(t, nil, time.Date(2026, 12, 27, 12, 0, 0, 0, newYork(t)))
-	for pattern, want := range map[string]int{"schedules/*.json": 30, "calendars/*/*.ics": 180} {
+	for pattern, want := range map[string]int{"schedules/*.json": 30, "calendars/*/*.ics": 30 * 97} {
 		got, err := filepath.Glob(filepath.Join(dir, pattern))
 		if err != nil || len(got) != want {
 			t.Errorf("%s: got %d files (%v), want %d", pattern, len(got), err, want)
@@ -157,7 +157,7 @@ func TestClosures(t *testing.T) {
 
 func TestReminders(t *testing.T) {
 	dir := generate(t, nil, time.Date(2026, 12, 27, 12, 0, 0, 0, newYork(t)))
-	for name, want := range map[string]string{"1800": "TRIGGER:-PT6H", "2000": "TRIGGER:-PT4H", "2200": "TRIGGER:-PT2H", "off": ""} {
+	for name, want := range map[string]string{"0000": "TRIGGER:-PT24H", "1745": "TRIGGER:-PT6H15M", "1800": "TRIGGER:-PT6H", "2000": "TRIGGER:-PT4H", "2200": "TRIGGER:-PT2H", "off": ""} {
 		b, err := os.ReadFile(filepath.Join(dir, "calendars", "tue-fri", name+".ics"))
 		if err != nil {
 			t.Fatal(err)

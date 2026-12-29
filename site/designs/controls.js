@@ -2,38 +2,72 @@
 // for the calendar and the saved addresses, and the sources. Each design
 // places them itself.
 
+import { clockTime } from '../lib/dates.js';
 import { h, sourceLink } from '../lib/dom.js';
+import { DEFAULT_ALARM } from '../page/calendar.js';
 import { SOURCES } from '../schedule/explain.js';
 
 // dayPart is the end of the answer, which moves to the next line whole if it
 // doesn't fit.
 export const dayPart = (day) => h('span', { class: 'say-day' }, `(${day})`);
 
-// calendarParts are the controls for subscribing: when to be reminded, the
-// link to add, and the address to copy.
-export function calendarParts({ calendar }, actions) {
-  const url = h('input', { type: 'text', readonly: true, value: calendar.url, 'aria-label': 'Calendar link' });
-  const add = h('a', { class: 'button cal-link', href: calendar.webcal }, 'Add to calendar');
+// addParts are the button that adds the calendar, and what came of it.
+export function addParts(actions, look = 'button', text = 'Add to calendar') {
   const status = h('p', { class: 'status', role: 'status' });
-  const alarm = h('select', {
+  const add = h('button', {
+    type: 'button',
+    class: `${look} add-calendar`,
+    onclick: async () => {
+      status.textContent = await actions.addCalendar()
+        ? 'Downloaded. Open the file to add it to your calendar.'
+        : 'The calendar didn’t load. Check your connection and try again.';
+    },
+  }, text);
+  return { add, status };
+}
+
+// calendarParts are the controls for the calendar: whether and when to be
+// reminded, the button to add it, and the link to copy.
+export function calendarParts({ calendar }, actions) {
+  let { alarm, linkAlarm } = calendar;
+  const { add, status } = addParts(actions);
+  const url = h('input', { type: 'text', readonly: true, value: calendar.url, 'aria-label': 'Calendar link' });
+  const time = h('input', {
+    type: 'time',
+    required: true,
+    value: alarm === 'off' ? DEFAULT_ALARM : alarm,
+    hidden: alarm === 'off',
+    'aria-label': 'Reminder time',
+    // It's empty while a time is half typed.
+    onchange: () => time.value && set(time.value),
+    onblur: () => {
+      time.value ||= alarm;
+    },
+  });
+  const remind = h('select', {
     'aria-label': 'Reminder',
     onchange: () => {
-      const links = actions.setAlarm(alarm.value);
-      url.value = links.url;
-      // The design may link to the calendar elsewhere too.
-      document.querySelectorAll('a.cal-link').forEach((a) => {
-        a.href = links.webcal;
-      });
+      time.hidden = remind.value === 'off';
+      set(time.hidden ? 'off' : time.value);
     },
-  }, calendar.alarms.map((a) => h('option', { value: a.value, selected: a.value === calendar.alarm }, a.label)));
+  },
+  h('option', { value: 'on', selected: alarm !== 'off' }, 'Remind me the day before'),
+  h('option', { value: 'off', selected: alarm === 'off' }, 'No reminder'));
+  const set = (value) => {
+    const changed = actions.setAlarm(value);
+    ({ alarm, linkAlarm } = changed);
+    url.value = changed.url;
+    status.textContent = '';
+  };
   const copy = h('button', {
     type: 'button',
     class: 'button',
     onclick: async () => {
-      status.textContent = await actions.copy(url) ? 'Copied.' : 'Select the link and copy it.';
+      const text = await actions.copy(url) ? 'Copied.' : 'Select the link and copy it.';
+      status.textContent = alarm === linkAlarm ? text : `${text} Its reminder is at ${clockTime(linkAlarm)}.`;
     },
   }, 'Copy link');
-  return { url, add, alarm, copy, status };
+  return { url, add, remind, time, copy, status };
 }
 
 // savedName is a saved address with the name it was given.

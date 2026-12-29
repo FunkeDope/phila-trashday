@@ -72,7 +72,7 @@ func Write(dir string, closures []schedule.Closure, now time.Time) error {
 		if err := writeFile(filepath.Join(dir, "schedules", Slug(days)+".json"), body); err != nil {
 			return err
 		}
-		for _, r := range reminders {
+		for _, r := range reminders() {
 			var b bytes.Buffer
 			if err := ical.Write(&b, calendar(days, collections, r), now); err != nil {
 				return fmt.Errorf("encode %s calendar: %w", Slug(days), err)

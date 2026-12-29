@@ -104,7 +104,7 @@ html[data-design="apple"] :focus-visible {
 }
 
 html[data-design="apple"] .designs button:focus-visible,
-html[data-design="apple"] .ios-group a:focus-visible,
+html[data-design="apple"] .ios-group button:focus-visible,
 html[data-design="apple"] #choices-list button:focus-visible,
 html[data-design="apple"] .saved-list button:focus-visible,
 html[data-design="apple"] .more > summary:focus-visible,
@@ -463,7 +463,7 @@ html[data-design="apple"] #choices-list button:active,
 html[data-design="apple"] .saved-list button:active,
 html[data-design="apple"] .more-body .link:active,
 html[data-design="apple"] .more-body .button:active,
-html[data-design="apple"] .ios-actions a:active,
+html[data-design="apple"] .ios-actions button:active,
 html[data-design="apple"] .more > summary:active,
 html[data-design="apple"] .sources > summary:active,
 html[data-design="apple"] .about > summary:active {
@@ -606,8 +606,14 @@ html[data-design="apple"] .ios-actions {
   margin-top: 20px;
 }
 
-html[data-design="apple"] .ios-actions a {
+html[data-design="apple"] .ios-actions button {
   display: block;
+  width: 100%;
+  color: var(--tint);
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
 }
 
 /* Notices: rows with a round mark. */
@@ -740,6 +746,12 @@ html[data-design="apple"] .row select {
   cursor: pointer;
 }
 
+/* The time is on the line under the picker, with the line between them. */
+html[data-design="apple"] .row input[type="time"] {
+  flex: 1 1 100%;
+  border-top: 1px solid var(--separator);
+}
+
 /* Buttons are tinted text, as in a list. */
 html[data-design="apple"] .row .button {
   position: relative;
@@ -817,7 +829,7 @@ html[data-design="apple"] .about > summary + p {
   html[data-design="apple"] #choices-list button:hover,
   html[data-design="apple"] .saved-list button:hover,
   html[data-design="apple"] .more-body > .link:hover,
-  html[data-design="apple"] .ios-actions a:hover,
+  html[data-design="apple"] .ios-actions button:hover,
   html[data-design="apple"] .more > summary:hover,
   html[data-design="apple"] .sources > summary:hover,
   html[data-design="apple"] .about > summary:hover {

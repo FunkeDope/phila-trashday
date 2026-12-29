@@ -46,7 +46,7 @@ const basis = ({ record }) => h('p', { class: 'basis' },
 
 // more is everything else, kept short.
 function more(model, actions) {
-  const { url, add, alarm, copy, status: copied } = calendarParts(model, actions);
+  const { url, add, remind, time, copy, status: copied } = calendarParts(model, actions);
   const { others, form, status } = savedParts(model, actions);
   return h('details', { class: 'more' },
     h('summary', {}, 'More'),
@@ -59,7 +59,7 @@ function more(model, actions) {
       h('p', {}, `Usual: ${usualText(model.usual)}`),
 
       h('h2', {}, 'Calendar'),
-      h('div', { class: 'row' }, alarm, add),
+      h('div', { class: 'row' }, remind, time, add),
       h('div', { class: 'row' }, url, copy),
       copied,
 
@@ -75,7 +75,7 @@ function more(model, actions) {
 export function system(draw, { placesNotes = false } = {}) {
   return (model, actions) => [
     h('section', { class: 'answer', 'aria-label': 'Next trash day' },
-      model.next ? draw(model) : h('p', { class: 'none' }, 'No trash pickup scheduled')),
+      model.next ? draw(model, actions) : h('p', { class: 'none' }, 'No trash pickup scheduled')),
     !(placesNotes && model.next) && notes(model),
     model.next && basis(model),
     more(model, actions),

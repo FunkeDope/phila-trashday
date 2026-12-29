@@ -510,12 +510,12 @@ html[data-design="material"] .button {
 }
 
 html[data-design="material"] .m3-filled,
-html[data-design="material"] .button.cal-link {
+html[data-design="material"] .button.add-calendar {
   padding-left: 16px;
 }
 
 html[data-design="material"] .m3-filled::before,
-html[data-design="material"] .button.cal-link::before {
+html[data-design="material"] .button.add-calendar::before {
   width: 18px;
   height: 18px;
   background: currentColor;
@@ -526,6 +526,13 @@ html[data-design="material"] .button.cal-link::before {
 
 html[data-design="material"] .m3-filled {
   margin-top: 24px;
+  border: 0;
+  cursor: pointer;
+}
+
+html[data-design="material"] .m3-hero .status {
+  margin-top: 8px;
+  color: inherit;
 }
 
 html[data-design="material"] .button {
@@ -878,6 +885,7 @@ html[data-design="material"] .row select {
 }
 
 html[data-design="material"] .row select {
+  min-width: min(100%, 16rem);
   padding-right: 48px;
   appearance: none;
   background-image: var(--icon-drop);

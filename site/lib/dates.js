@@ -50,3 +50,9 @@ function formatter(options) {
 export const longDate = formatter({ weekday: 'long', month: 'long', day: 'numeric' });
 // shortDate is like "Sat, Jan 2".
 export const shortDate = formatter({ weekday: 'short', month: 'short', day: 'numeric' });
+
+// clockTime writes a time like "18:05" as "6:05 PM".
+export function clockTime(time) {
+  const [hour, minute] = time.split(':');
+  return `${hour % 12 || 12}:${minute} ${hour < 12 ? 'AM' : 'PM'}`;
+}

@@ -12,26 +12,28 @@ import (
 // refresh is how often the feeds ask subscribers to fetch them again.
 const refresh = time.Hour
 
-// reminder is a choice of calendar reminder: the hour the evening before a
-// pickup, or none.
+// reminderEvery is the time between the reminders there are feeds for. The
+// page puts any other time in the file it downloads (site/page/calendar.js).
+const reminderEvery = 15 * time.Minute
+
+// reminder is a choice of calendar reminder. alarm is its offset from the
+// start of the pickup day, so 8 PM the evening before is -4h, or nil for none.
 type reminder struct {
-	name string
-	hour int
+	name  string
+	alarm *time.Duration
 }
 
-// reminders are the choices the page offers, by file name.
-var reminders = []reminder{
-	{"1800", 18}, {"1900", 19}, {"2000", 20}, {"2100", 21}, {"2200", 22}, {"off", 0},
-}
-
-// alarm returns the reminder as an offset from the start of the pickup day,
-// so 8 PM is -4h.
-func (r reminder) alarm() *time.Duration {
-	if r.name == "off" {
-		return nil
+// reminders returns the choices, by file name: each time the day before a
+// pickup, like "1800", and "off".
+func reminders() []reminder {
+	const day = 24 * time.Hour
+	out := []reminder{{name: "off"}}
+	for at := time.Duration(0); at < day; at += reminderEvery {
+		offset := at - day
+		name := fmt.Sprintf("%02d%02d", int(at.Hours()), int(at.Minutes())%60)
+		out = append(out, reminder{name, &offset})
 	}
-	offset := time.Duration(r.hour-24) * time.Hour
-	return &offset
+	return out
 }
 
 // calendar returns the feed for days with the reminder r.
@@ -49,7 +51,7 @@ func calendar(days schedule.Days, collections []schedule.Collection, r reminder)
 			UID:     c.ID + "." + Slug(days) + "@phila-trashday",
 			Date:    c.Date,
 			Summary: c.Summary(),
-			Alarm:   r.alarm(),
+			Alarm:   r.alarm,
 		}
 		var notes []string
 		if c.Moved() {

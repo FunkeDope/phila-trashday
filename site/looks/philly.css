@@ -458,9 +458,14 @@ html:not([data-design="material"], [data-design="apple"]) .about > summary {
   width: 100%;
 }
 
-/* The picker has its own line, over two buttons that share one. */
+/* The picker and time share a line if they fit, over the two buttons. */
 .philly .remind select {
-  flex: 1 1 100%;
+  flex: 1 1 calc(100% - 9.5rem);
+  min-width: min(100%, 15rem);
+}
+
+.philly .remind .row > input {
+  flex: 1 1 9rem;
 }
 
 .philly .remind .button {

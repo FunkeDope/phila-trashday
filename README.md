@@ -96,8 +96,10 @@ The page is plain JavaScript modules, with nothing to compile. To add a module, 
 | Path | What |
 | --- | --- |
 | `schedules/{days}.json` | A year of pickups, with the holidays and skipped pickups. `days` is like `tue` or `tue-fri` |
-| `calendars/{days}/{reminder}.ics` | The same as a calendar, with a reminder the night before at `1800`, `1900`, `2000`, `2100` or `2200`, or `off` |
+| `calendars/{days}/{reminder}.ics` | The same as a calendar, with a reminder the day before at each quarter of an hour, like `1800` or `1815`, or `off` |
 | `data/closures.json` | The closures, the alert behind each one, and when alerts were last read |
+
+**Add to calendar** downloads the calendar as a file, with the reminder at any time picked (6 PM unless changed). A file doesn't update after it's added. **Copy link** gives the address of a feed to subscribe to, which does, with the reminder at the last quarter of an hour by the time picked.
 
 A pickup's ID is its usual date plus its slot, like `2026-11-11-primary`, so a calendar shows a moved pickup as moved. Calendars get holiday changes, but closures only as of the last deploy, so check the page for a closure.
 

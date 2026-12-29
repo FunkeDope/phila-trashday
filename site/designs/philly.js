@@ -45,10 +45,10 @@ export function usualDays(model) {
 }
 
 function remind(model, actions) {
-  const { url, add, alarm, copy, status } = calendarParts(model, actions);
+  const { url, add, remind: when, time, copy, status } = calendarParts(model, actions);
   // Copying shows the link only if it has to be copied by hand.
   url.hidden = true;
-  return section('remind', 'Remind me', h('div', { class: 'row' }, alarm, add, copy), url, status);
+  return section('remind', 'Remind me', h('div', { class: 'row' }, when, time, add, copy), url, status);
 }
 
 function saved(model, actions) {
