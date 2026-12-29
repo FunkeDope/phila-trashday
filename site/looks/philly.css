@@ -458,18 +458,20 @@ html:not([data-design="material"], [data-design="apple"]) .about > summary {
   width: 100%;
 }
 
-/* The picker and time share a line if they fit, over the two buttons. */
-.philly .remind select {
-  flex: 1 1 calc(100% - 9.5rem);
-  min-width: min(100%, 15rem);
+/* Two columns, so each button lines up with the field above it. */
+.philly .remind .row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.philly .remind .row > input {
-  flex: 1 1 9rem;
+.philly .remind .row > * {
+  width: 100%;
+  min-width: 0;
 }
 
-.philly .remind .button {
-  flex: 1 0 auto;
+/* With no reminder there's no time beside it. */
+.philly .remind select:has(+ [hidden]) {
+  grid-column: 1 / -1;
 }
 
 .philly .button {
@@ -1344,10 +1346,6 @@ html[data-design="standard"] .site-footer a {
     white-space: normal;
   }
 
-  .philly .remind .button {
-    flex-shrink: 1;
-  }
-
   .philly .week-days {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -1520,5 +1518,20 @@ html[data-design="standard"] .site-footer a {
 
   .philly.standard .day[aria-pressed="true"] .day-number {
     outline: 3px solid Highlight;
+  }
+}
+
+/* The buttons' text stays on one line in half a phone's width, and below that
+   everything has its own line. */
+@media (max-width: 26rem) {
+  .philly .remind .button {
+    padding: 0 0.4rem;
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 21.5rem) {
+  .philly .remind .row {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

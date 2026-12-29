@@ -41,7 +41,7 @@ export function calendarParts({ calendar }, actions) {
       set(time.hidden ? 'off' : time.value);
     },
   },
-  h('option', { value: 'on', selected: alarm !== 'off' }, 'Remind me the day before'),
+  h('option', { value: 'on', selected: alarm !== 'off' }, 'The day before'),
   h('option', { value: 'off', selected: alarm === 'off' }, 'No reminder'));
   const set = (value) => {
     const changed = actions.setAlarm(value);

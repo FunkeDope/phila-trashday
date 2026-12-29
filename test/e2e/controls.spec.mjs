@@ -37,7 +37,7 @@ test('the calendar is downloaded with a reminder at any time, which is remembere
   expect(triggers(await added(page))).toEqual([]);
   await page.reload();
   await expect(page.getByLabel('Reminder', { exact: true })).toHaveValue('off');
-  await page.getByLabel('Reminder', { exact: true }).selectOption('Remind me the day before');
+  await page.getByLabel('Reminder', { exact: true }).selectOption('The day before');
   await expect(time).toHaveValue('18:00');
   expect(triggers(await added(page))).toEqual(['TRIGGER:-PT360M']);
 });
@@ -48,6 +48,21 @@ for (const design of ['material', 'apple']) {
     expect(triggers(await added(page, page.locator('.answer').getByRole('button')))).toEqual(['TRIGGER:-PT1110M']);
   });
 }
+
+test('the calendar’s buttons line up with the fields above', async ({ page }) => {
+  await visit(page, { address: HOME });
+  const box = (locator) => locator.boundingBox();
+  const [picker, time, add, copy] = await Promise.all([
+    box(page.getByLabel('Reminder', { exact: true })), box(page.getByLabel('Reminder time')),
+    box(page.getByRole('button', { name: 'Add to calendar' })), box(page.getByRole('button', { name: 'Copy link' })),
+  ]);
+  for (const [field, button] of [[picker, add], [time, copy]]) {
+    expect(button.x).toBeCloseTo(field.x, 0);
+    expect(button.width).toBeCloseTo(field.width, 0);
+  }
+  expect(time.y).toBe(picker.y);
+  expect(copy.y).toBe(add.y);
+});
 
 const AGENTS = {
   Windows: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140.0.0.0',

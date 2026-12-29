@@ -58,7 +58,7 @@ function more(model, actions) {
           h('span', {}, isOff(p) ? change(p) : [h('span', { class: 'bins' }, p.kinds.map(bin)), kindsText(p.kinds)]))))),
       h('p', {}, `Usual: ${usualText(model.usual)}`),
 
-      h('h2', {}, 'Calendar'),
+      h('h2', {}, 'Remind me'),
       h('div', { class: 'row' }, remind, time, add),
       h('div', { class: 'row' }, url, copy),
       copied,
