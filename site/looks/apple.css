@@ -909,3 +909,9 @@ html[data-design="apple"] .about > summary + p {
     forced-color-adjust: none;
   }
 }
+
+html[data-design="apple"] .add-dialog {
+  color: var(--label);
+  background: var(--cell);
+  border-radius: 14px;
+}

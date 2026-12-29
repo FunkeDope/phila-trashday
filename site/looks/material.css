@@ -530,11 +530,6 @@ html[data-design="material"] .m3-filled {
   cursor: pointer;
 }
 
-html[data-design="material"] .m3-hero .status {
-  margin-top: 8px;
-  color: inherit;
-}
-
 html[data-design="material"] .button {
   color: var(--on-secondary-container);
   background: var(--secondary-container);
@@ -1101,4 +1096,22 @@ html[data-design="material"] .about p {
   html[data-design="material"] .designs button::before {
     background: HighlightText !important;
   }
+}
+
+html[data-design="material"] .add-dialog {
+  color: var(--on-surface);
+  background: var(--container-high);
+  border-radius: 28px;
+}
+
+html[data-design="material"] .add-body .link {
+  padding-right: 0;
+  padding-left: 0;
+}
+
+html[data-design="material"] .add-body li > .link {
+  min-height: 0;
+  font-size: inherit;
+  letter-spacing: inherit;
+  text-decoration: underline;
 }

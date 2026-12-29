@@ -11,26 +11,16 @@ import { SOURCES } from '../schedule/explain.js';
 // doesn't fit.
 export const dayPart = (day) => h('span', { class: 'say-day' }, `(${day})`);
 
-// addParts are the button that adds the calendar, and what came of it.
-export function addParts(actions, look = 'button', text = 'Add to calendar') {
-  const status = h('p', { class: 'status', role: 'status' });
-  const add = h('button', {
-    type: 'button',
-    class: `${look} add-calendar`,
-    onclick: async () => {
-      status.textContent = await actions.addCalendar()
-        ? 'Downloaded. Open the file to add it to your calendar.'
-        : 'The calendar didn’t load. Check your connection and try again.';
-    },
-  }, text);
-  return { add, status };
-}
+// addButton asks which calendar app to add the pickups to.
+export const addButton = (actions, look = 'button', text = 'Add to calendar') => (
+  h('button', { type: 'button', class: `${look} add-calendar`, 'aria-haspopup': 'dialog', onclick: actions.addCalendar }, text));
 
 // calendarParts are the controls for the calendar: whether and when to be
 // reminded, the button to add it, and the link to copy.
 export function calendarParts({ calendar }, actions) {
   let { alarm, linkAlarm } = calendar;
-  const { add, status } = addParts(actions);
+  const add = addButton(actions);
+  const status = h('p', { class: 'status', role: 'status' });
   const url = h('input', { type: 'text', readonly: true, value: calendar.url, 'aria-label': 'Calendar link' });
   const time = h('input', {
     type: 'time',

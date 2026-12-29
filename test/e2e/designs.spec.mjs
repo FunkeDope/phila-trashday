@@ -27,6 +27,9 @@ for (const { id, name } of DESIGNS) {
       await expect(page.locator('#result')).toContainText('May be delayed or suspended.');
       await openAll(page);
       await check(page);
+      await page.locator('.add-calendar').first().click();
+      await expect(page.getByRole('dialog')).toBeVisible();
+      await check(page);
     });
   }
 

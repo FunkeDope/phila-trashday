@@ -5,7 +5,11 @@ import { answer, expect, HOME, kept, properties, test, visit } from './site.mjs'
 
 // added presses a button that adds the calendar, and returns the file.
 async function added(page, button = page.getByRole('button', { name: 'Add to calendar' })) {
-  const [download] = await Promise.all([page.waitForEvent('download'), button.click()]);
+  await button.click();
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Outlook or another app' }).click()]);
+  await expect(page.getByRole('dialog').getByRole('status')).toHaveText('Downloaded. Open the file to add it.');
+  await page.getByRole('button', { name: 'Close' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   expect(download.suggestedFilename()).toBe('trash-days.ics');
   return readFile(await download.path(), 'utf8');
 }
@@ -21,7 +25,6 @@ test('the calendar is downloaded with a reminder at any time, which is remembere
   const file = await added(page);
   expect(file).toContain('BEGIN:VCALENDAR');
   expect(triggers(file)).toEqual(['TRIGGER:-PT360M']);
-  await expect(page.locator('.remind .status')).toHaveText('Downloaded. Open the file to add it to your calendar.');
 
   await time.fill('19:07');
   await time.blur();
@@ -43,7 +46,38 @@ for (const design of ['material', 'apple']) {
   test(`${design} adds the calendar from the answer`, async ({ page }) => {
     await visit(page, { address: HOME, design, alarm: '05:30' });
     expect(triggers(await added(page, page.locator('.answer').getByRole('button')))).toEqual(['TRIGGER:-PT1110M']);
-    await expect(page.locator('.answer .status')).toContainText('Downloaded.');
+  });
+}
+
+const AGENTS = {
+  Windows: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140.0.0.0',
+  Android: 'Mozilla/5.0 (Linux; Android 10; K) Chrome/140.0.0.0 Mobile',
+  iPhone: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Version/18.0 Mobile Safari',
+};
+for (const [name, userAgent] of Object.entries(AGENTS)) {
+  test(`${name} is offered the calendars it can open`, async ({ page }) => {
+    await page.addInitScript((value) => {
+      Object.defineProperty(navigator, 'userAgent', { value });
+      Object.defineProperty(navigator, 'maxTouchPoints', { value: value.includes('Windows') ? 0 : 5 });
+    }, userAgent);
+    await visit(page, { address: HOME });
+    await page.getByRole('button', { name: 'Add to calendar' }).click();
+    const google = new URL(await page.getByRole('link', { name: 'Google Calendar' }).getAttribute('href'));
+    if (name === 'Windows') {
+      expect(google.searchParams.get('cid')).toMatch(/^webcal:\/\/.*\/calendars\/fri-tue\/1800\.ics$/);
+    } else {
+      expect(google.searchParams.get('dates')).toBe('20270104T180000/20270104T180000');
+      expect(google.searchParams.get('recur')).toBe('RRULE:FREQ=WEEKLY;BYDAY=TH,MO');
+    }
+    const apple = page.getByRole('link', { name: 'Apple Calendar' });
+    if (name === 'iPhone') {
+      await expect(apple).toHaveAttribute('href', /^webcal:\/\/.*\/calendars\/fri-tue\/1800\.ics$/);
+    } else {
+      await expect(apple).toHaveCount(0);
+    }
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Add to calendar' })).toBeFocused();
   });
 }
 
@@ -51,7 +85,8 @@ test('it says so if the calendar doesn’t load', async ({ page }) => {
   await visit(page, { address: HOME });
   await page.evaluate(() => { window.fetch = () => Promise.reject(new TypeError('offline')); });
   await page.getByRole('button', { name: 'Add to calendar' }).click();
-  await expect(page.locator('.remind .status')).toContainText('The calendar didn’t load.');
+  await page.getByRole('button', { name: 'Outlook or another app' }).click();
+  await expect(page.getByRole('dialog').getByRole('status')).toContainText('The calendar didn’t load.');
 });
 
 test('the link has the nearest reminder before the time picked, and says so', async ({ page, request }) => {

@@ -257,6 +257,64 @@ p {
   border: 0;
 }
 
+/* The choice of calendar app. */
+.add-dialog {
+  width: min(26rem, 100vw - 2rem);
+  max-height: calc(100vh - 2rem);
+  padding: 0;
+  color: #111;
+  background: #fff;
+  border: 0;
+}
+
+.add-dialog::backdrop {
+  background: rgb(0 0 0 / 50%);
+}
+
+.add-body {
+  padding: 1.5rem;
+}
+
+.add-body h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+
+.add-body ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.add-body li {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid rgb(128 128 128 / 40%);
+}
+
+.add-body li > :first-child {
+  display: block;
+  padding: 0.3rem 0;
+  font-weight: 700;
+}
+
+.add-body li > a {
+  text-decoration: underline;
+}
+
+.add-body p {
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.add-body .status:not(:empty) {
+  margin: 0.75rem 0 0;
+}
+
+.add-body > .link {
+  margin-top: 0.75rem;
+}
+
 /* The menu in the header, which holds the design switch. */
 
 .menu {

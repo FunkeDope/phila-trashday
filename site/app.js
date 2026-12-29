@@ -12,6 +12,7 @@ import { displayAddress } from './address/address.js';
 import { lookup, lookupSimilar } from './address/ais.js';
 import { DESIGNS, designFor } from './designs/index.js';
 import { local, shortDate } from './lib/dates.js';
+import { showAdd } from './page/add.js';
 import { DEFAULT_ALARM, feedAlarm, feedPath, isAlarm, saveFile, withAlarm } from './page/calendar.js';
 import { copyField } from './page/clipboard.js';
 import { wireMenu } from './page/menu.js';
@@ -144,6 +145,18 @@ function change(kept) {
   return kept;
 }
 
+// download saves the calendar as a file, and returns whether it could.
+async function download() {
+  const { alarm } = state;
+  try {
+    const feed = await get(feedPath(state.data.days, alarm), SCHEDULE_TIMEOUT_MS);
+    saveFile(withAlarm(await feed.text(), alarm), 'trash-days.ics');
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 // What a design's controls do
 const actions = {
   // setAlarm changes the reminder and returns the calendar for it.
@@ -154,19 +167,7 @@ const actions = {
     state.drawn = currentModel();
     return calendar();
   },
-  // addCalendar downloads the calendar, and returns whether it could. It's a
-  // file rather than a webcal: link, which does nothing in a browser with no
-  // app set up to open one.
-  async addCalendar() {
-    const { alarm } = state;
-    try {
-      const feed = await get(feedPath(state.data.days, alarm), SCHEDULE_TIMEOUT_MS);
-      saveFile(withAlarm(await feed.text(), alarm), 'trash-days.ics');
-      return true;
-    } catch {
-      return false;
-    }
-  },
+  addCalendar: () => showAdd({ calendar: calendar(), model: state.drawn, page: siteURL('./').toString(), download }),
   copy: copyField,
   save: (label) => change(store.add(state.data.address, label)),
   makeDefault: () => change(store.makeDefault(state.data.address)),

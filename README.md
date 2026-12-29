@@ -99,7 +99,13 @@ The page is plain JavaScript modules, with nothing to compile. To add a module, 
 | `calendars/{days}/{reminder}.ics` | The same as a calendar, with a reminder the day before at each quarter of an hour, like `1800` or `1815`, or `off` |
 | `data/closures.json` | The closures, the alert behind each one, and when alerts were last read |
 
-**Add to calendar** downloads the calendar as a file, with the reminder at any time picked (6 PM unless changed). A file doesn't update after it's added. **Copy link** gives the address of a feed to subscribe to, which does, with the reminder at the last quarter of an hour by the time picked.
+**Add to calendar** asks which app (`site/page/add.js`):
+
+- **Apple Calendar**, on Apple devices, subscribes to a feed, with its reminder.
+- **Google Calendar** on a computer subscribes to a feed. Google ignores a feed's reminders, so a notification has to be set there. Its phone apps can't subscribe, so on a phone it opens a weekly event at the reminder's time, which doesn't follow holidays.
+- **Outlook or another app** downloads a file, which doesn't update after it's added.
+
+The reminder is at 6 PM unless changed. A file or a weekly event has the exact time picked, and a feed the last quarter of an hour by then. **Copy link** gives the feed's address.
 
 A pickup's ID is its usual date plus its slot, like `2026-11-11-primary`, so a calendar shows a moved pickup as moved. Calendars get holiday changes, but closures only as of the last deploy, so check the page for a closure.
 
