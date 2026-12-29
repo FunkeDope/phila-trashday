@@ -6,10 +6,11 @@ name: Pages
 on:
   push:
     branches: [main]
-  # Schedules and calendars go a year past the build, so without this they'd
-  # run out if the code didn't change.
+  # Subscribed calendars get closures only from a build, and go a year past it.
+  # These are about 6 AM, 3 PM and 9 PM in Philadelphia, and an hour later in
+  # daylight time, since the times are UTC.
   schedule:
-    - cron: "23 8 * * 1"
+    - cron: "7 2,11,20 * * *"
   workflow_dispatch: {}
 
 permissions:
