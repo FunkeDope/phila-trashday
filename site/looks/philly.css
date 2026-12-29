@@ -685,7 +685,14 @@ html[data-design="standard"] .site-footer a {
 .philly.standard .say :is(.say-what, .say-when) {
   display: inline;
   font: inherit;
+  font-weight: 400;
   letter-spacing: normal;
+}
+
+/* The night is what people look for. It's bold rather than underlined, since
+   an underline means a link. */
+.philly.standard .say-when > span:first-child {
+  font-weight: 700;
 }
 
 .philly.standard .standard-detail {
